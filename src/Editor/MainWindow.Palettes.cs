@@ -2988,6 +2988,9 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         // An external palette (.act) has no sprites of its own, so it shows sprite 0,0.
         // A character palette (group 1) also shows 0,0 when that sprite uses a group 1 palette
         var origin = file.Sprites.FirstOrDefault(s => s.Group == 0 && s.Index == 0 && VisibleRowOf(s) >= 0);
+        // Sprite 0,0 is only a stand-in for an .act, so a shown sprite with the same palette as 0,0 stays
+        if (pal.Source == PaletteSource.External && origin?.Palette is { } originPal
+            && PalettePreviewSprite() is { } current && ReferenceEquals(current.Palette, originPal)) return;
         var sprite = pal.Source == PaletteSource.External || (pal.IsCharacterPalette && origin?.Palette is { IsCharacterPalette: true })
             ? origin
             : file.Sprites.FirstOrDefault(s => ReferenceEquals(s.Palette, pal) && VisibleRowOf(s) >= 0);
