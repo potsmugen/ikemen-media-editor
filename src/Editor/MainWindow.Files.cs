@@ -59,11 +59,13 @@ public partial class MainWindow
         if (ForwardLinkNote(_file.Version, done: false) is { } forward)
         {
             CrashLog.Trace($"[sff] {_file.ForwardLinksOnLoad.Count} link(s) point at a later sprite");
+            MarkDirty(); // saving turns the links around, so Save is available before any edit
             ShowPopup("Links to Later Sprites", forward);
         }
         if (ForwardPaletteLinkNote(_file.Version, done: false) is { } forwardPalettes)
         {
             CrashLog.Trace($"[sff] {_file.ForwardPaletteLinksOnLoad.Count} palette link(s) point at a later palette");
+            MarkDirty(); // saving turns the links around, so Save is available before any edit
             ShowPopup("Links to Later Palettes", forwardPalettes);
         }
         if (StrayAlphaNote(done: false) is { } strayAlpha)
