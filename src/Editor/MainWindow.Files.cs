@@ -69,6 +69,7 @@ public partial class MainWindow
         if (StrayAlphaNote(done: false) is { } strayAlpha)
         {
             CrashLog.Trace($"[sff] {_file.StrayAlphaOnLoad.Count} palette(s) with invalid alpha in an SFF 2.0.0.0 file");
+            foreach (var p in _file.StrayAlphaOnLoad) CrashLog.Trace($"[sff]   palette {PaletteKey(_file, p)}");
             ShowPopup("Invalid Palette Alpha", strayAlpha);
         }
     }
@@ -80,9 +81,10 @@ public partial class MainWindow
         var stray = file.StrayAlphaOnLoad.Where(file.Palettes.Contains).ToList();
         if (stray.Count == 0) return null;
         string n = stray.Count == 1 ? "1 palette" : $"{stray.Count} palettes";
+        string keys = string.Join(", ", stray.Take(5).Select(p => PaletteKey(file, p))) + (stray.Count > 5 ? ", …" : "");
         return done
-            ? $"Wrote clean alpha values for {n}."
-            : $"Found and corrected invalid alpha values in {n}.";
+            ? $"Wrote clean alpha values for {n} ({keys})."
+            : $"Found and corrected invalid alpha values in {n} ({keys}).";
     }
 
     /// <summary>What saving does to palette links read pointing at a later palette; past tense once saved.

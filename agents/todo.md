@@ -13,6 +13,8 @@ before a release. Remove items once they're done or checked.
   display-vs-game difference. Deferred 2026-11-14.
 - When a file opens with a popup saying something was corrected automatically, Save should be
   available right away, before any manual change. Only for corrections a popup states outright.
+- When a file opens with invalid palette alpha, ask whether to correct it instead of correcting it
+  automatically and only noting it in a popup. Added 2026-11-27.
 
 ### Linux sandbox findings (2026-10-23)
 
