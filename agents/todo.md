@@ -13,8 +13,8 @@ before a release. Remove items once they're done or checked.
   display-vs-game difference. Deferred 2026-11-14.
 - When a file opens with a popup saying something was corrected automatically, Save should be
   available right away, before any manual change. Only for corrections a popup states outright.
-- When a file opens with invalid palette alpha, ask whether to correct it instead of correcting it
-  automatically and only noting it in a popup. Added 2026-11-27.
+  Done for invalid palette alpha and links to later sprites and palettes. The audit of other cases is in
+  features.md ("Changes made on open"); decide which of them, AIR first, should warn on open.
 
 ### Linux sandbox findings (2026-10-23)
 
@@ -26,6 +26,7 @@ Verified unless noted.
 
 ### Sprites and palettes
 
+- Bug: Follow palette stopped working (found 2026-11-27, cause unknown, not caused by the .act same-colors change). Seen after selecting several .act palettes, Shuffle on them, a Swap Colors on multiple selected palettes (13), and many Undos. Not seen in the log: no exception, only silent returns. Suspects: stale `_paletteOverride` or `_suppressEvents`, an active sprite filter, `RebuildPaletteList` replacing the rows (drops the multi-selection) once per palette in a multi-palette swap and its undo. Next: restart and retest with 2-3 palettes selected. If it works, it is stale state from the sequence; if not, check the Follow box and settings. Then add CrashLog.Trace at each silent return in FollowPalette and OnPaletteListSelected and repeat the sequence once.
 - Idea: opening a character .def could select sprite 0,0 and zoom it to fit, centered. Not decided or built.
   Open points: fit vs 100%; the canvas is hidden when another tab is active; character .defs only or all kinds.
 - Number boxes: Down with the number highlighted only dropped the highlight (Up stepped at once), seen in the Linux build's Resize dialog. App.StepNumberBoxesOnDown now clears the highlight first. Unconfirmed in the app until built: check Down and Up in the Resize and Change Group and Index dialogs.

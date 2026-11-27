@@ -344,7 +344,9 @@ public partial class MainWindow
                     .Where(p => !p.IsCharacterPalette && !file.Sprites.Any(s => ReferenceEquals(s.Palette, p))).ToList();
                 var forward = SffWriter.ForwardLinksTurnedOnSave(file);
                 var forwardPalettes = SffWriter.ForwardPaletteLinksTurnedOnSave(file);
-                var losingAlpha = SffWriter.PalettesLosingAlphaOnSave(file, file.Version);
+                // Read with invalid alpha and already corrected at load, plus any alpha a save would still drop
+                var losingAlpha = file.StrayAlphaOnLoad.Where(file.Palettes.Contains)
+                    .Concat(SffWriter.PalettesLosingAlphaOnSave(file, file.Version)).Distinct().ToList();
                 lines.Add(("SFF", null));
                 lines.Add(($"  Version: {file.Version}", null));
                 string? sffFileSize = FileSizeLine(_path, _dirty);

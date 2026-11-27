@@ -753,10 +753,11 @@ and constraints that are easy to miss when reading one code path in isolation.
   previous one (`V1LinksLosingPalette`).
 - **Links to later sprites on load** are recorded, listed in the Media Health Report, and
   turned around on save after a Save/Cancel prompt that also names v1 sprites that would
-  take the target's palette.
+  take the target's palette. The file opens marked changed, so Save is available.
 - **Links to later palettes on load** (SFF v2) are recorded in `ForwardPaletteLinksOnLoad`, shown
   in a "Links to Later Palettes" popup, listed in the Media Health Report, and turned around on a
   v2 save after the same Save/Cancel prompt. A v1 save drops palette links, so it just clears them.
+  The file opens marked changed, so Save is available.
 - **Find Similar** compares visible pixels after trimming transparent borders; axes and
   position don't score. It doesn't compare indexed with true-color sprites and skips
   borrowers, undecoded and fully transparent sprites. Thresholds are minimum matching shares
@@ -997,9 +998,9 @@ summaries; treat anything marked unverified as unknown.
   (`Dialogs.PromptPaletteAlphaLoss`), a save writes 0/255 and the session takes that on
   (`SffWriter.ApplyPaletteAlphaClean`), and Save As to 2.0.0.0 asks first
   (`SffWriter.PalettesLosingAlphaOnSave`). A 2.0.0.0 palette with other non-zero values there
-  (working/chun.sff) is kept in `SffFile.StrayAlphaOnLoad`: popup on load, Save/Cancel before saving.
-  The Media Health Report lists every palette the save writes without alpha, whether the values came
-  from the load or entered later. All-zero bytes are not reported. SFF v1 palettes are RGB only.
+  (working/chun.sff) is kept in `SffFile.StrayAlphaOnLoad`: popup on load (the file opens marked changed, so Save is available), no prompt before saving.
+  The Media Health Report lists the palettes read with invalid alpha (`StrayAlphaOnLoad`, until a save
+  clears it) and every palette the save would still write without alpha. All-zero bytes are not reported. SFF v1 palettes are RGB only.
 - LZ5 was reconstructed from mirrored excerpts because the Elecbyte wiki page
   is unavailable. Short packets recycle distance bits across groups of four;
   short and long distances are stored one less than the true distance (the
@@ -1416,6 +1417,37 @@ summaries; treat anything marked unverified as unknown.
   The warning red is picked per variant in code. Loopstart marks (timeline
   chevron, frame table "L") use `ThemeAccent`, like the interpolate arrows.
 
+
+### Changes made on open (audit 2026-11-27)
+
+What the loaders change on open, from a read of the source (subagent; four items spot-checked, the
+rest not). Only the first three open with a popup and the file marked changed.
+
+- **Popup, file marked changed:** links to later sprites, links to later palettes, invalid alpha in
+  2.0.0.0 palettes (`MainWindow.Files.cs`, `ApplyLoadedSff` caller).
+- **AIR (`AirParser.cs`), silent on open:** loop point reset, repeated Loopstart keeps the last,
+  unreadable lines and Interpolate past the last frame dropped, Copy Action frames dropped, invalid
+  Clsn dropped, box corners reordered, wrong-type Clsn lines retyped, bad scale/angle defaulted,
+  blend alpha clamped to 256, Shift-JIS/Windows-1252 decoded and saved as UTF-8. Trace log on open;
+  named at save and in the Media Health Report (not scale/angle/blend defaults, nor the action number).
+- **SFF v2 (`SffReader.cs`, `Decoder.cs`), silent:** palette color count taken from the data block,
+  2.0.1.0 all-zero alpha loaded opaque, palette link chains flattened, true-color sprites get no
+  palette link, PNG sprites cropped or padded to the node size, PNG8 own palette ignored, fully
+  transparent PNG32 pixels get RGB 0. Bad data and link loops become `DecodeError` (counted in status).
+- **SFF v1 (`SffV1Reader.cs`, `Pcx.cs`), silent:** list stops at count + 8, over-long subfile cut to
+  the file, same-palette flag takes the previous palette, index 0 alpha 0 and the rest 255, a
+  non-advancing next pointer ends the walk.
+- **Palettes:** `.act` always reversed, trailer ignored, byte order guessed, index 0 clear (asked at
+  save only). `.pal` and PCX palettes get index 0 clear. Standalone palettes move into an open SFF as
+  group 1 (trace only). Character `.act` palettes take their index from the .def (status count).
+- **SND:** over-long sound data cut and flagged unreadable (status); entry walk stops at a bad
+  offset or non-advancing pointer, silently.
+- **DEF:** `;` ends a value even in quotes, duplicate keys keep the last, `palN` keys that differ by
+  leading zeros keep the shorter, path separators normalized, case-only path mismatches replaced by
+  the match on disk (status).
+- **Recovery:** SFF version restored from the session string, true-color palette links kept,
+  dirty set unconditionally for AIR, SND and palette snapshots. Not corrections.
+- **No corrections:** `PaletteRgbaFile`, session loading (missing files skipped and listed).
 
 ## Auto Clsn2 experiments
 
