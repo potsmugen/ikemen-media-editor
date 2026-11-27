@@ -70,6 +70,7 @@ public partial class MainWindow
         {
             CrashLog.Trace($"[sff] {_file.StrayAlphaOnLoad.Count} palette(s) with invalid alpha in an SFF 2.0.0.0 file");
             foreach (var p in _file.StrayAlphaOnLoad) CrashLog.Trace($"[sff]   palette {PaletteKey(_file, p)}");
+            MarkDirty(); // the correction isn't on disk yet, so Save is available before any edit
             ShowPopup("Invalid Palette Alpha", strayAlpha);
         }
     }
@@ -82,9 +83,10 @@ public partial class MainWindow
         if (stray.Count == 0) return null;
         string n = stray.Count == 1 ? "1 palette" : $"{stray.Count} palettes";
         string keys = string.Join(", ", stray.Take(5).Select(p => PaletteKey(file, p))) + (stray.Count > 5 ? ", …" : "");
-        return done
-            ? $"Wrote clean alpha values for {n} ({keys})."
-            : $"Found and corrected invalid alpha values in {n} ({keys}).";
+        string what = done
+            ? $"Wrote clean alpha values for {n}."
+            : $"SFF {file.Version} has no palette alpha, so the values stored in {n} are invalid and were corrected on load.";
+        return $"{what}\nPalettes: {keys}";
     }
 
     /// <summary>What saving does to palette links read pointing at a later palette; past tense once saved.
@@ -138,7 +140,7 @@ public partial class MainWindow
     /// <summary>Asks before a save turns loaded forward links around; false = canceled.</summary>
     private async Task<bool> ConfirmForwardLinks(SffVersion version)
     {
-        var notes = new[] { ForwardLinkNote(version, done: false), ForwardPaletteLinkNote(version, done: false), StrayAlphaNote(done: false) }
+        var notes = new[] { ForwardLinkNote(version, done: false), ForwardPaletteLinkNote(version, done: false) }
             .OfType<string>().ToList();
         return notes.Count == 0
             || await Dialogs.Confirm(this, "Saving Will Change the File",
