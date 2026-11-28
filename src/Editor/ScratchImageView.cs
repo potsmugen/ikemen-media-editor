@@ -14,7 +14,7 @@ namespace Editor;
 /// wheel zooms it. Clicking it reports the color under the pointer, read from
 /// the decoded pixels this already has rather than reading back out of the
 /// displayed bitmap. Zoom and pan follow the sprite canvas's mouse buttons:
-/// wheel to zoom, middle-drag to pan, middle-click to put the view back,
+/// wheel to zoom, middle-drag to pan, middle-click to center the image,
 /// right-click for "Center Image in Canvas". The image stays on the panel
 /// like the canvas's sprite: panned no further than its own edges.
 /// </summary>
@@ -205,7 +205,7 @@ public class ScratchImageView : Control
 
         var p = e.GetCurrentPoint(this);
 
-        // Middle button, as on the sprite canvas: a click puts the view back, a drag pans it.
+        // Middle button, as on the sprite canvas: a click centers the image, a drag pans it.
         if (p.Properties.IsMiddleButtonPressed)
         {
             _panning = true;
@@ -259,8 +259,8 @@ public class ScratchImageView : Control
         _panning = false;
         Cursor = Cursor.Default;
         e.Pointer.Capture(null);
-        // A middle click that never traveled is a reset, the canvas's middle-click behavior.
-        if (!_panMoved) ResetView();
+        // A middle click that never traveled centers the image, as the canvases' does.
+        if (!_panMoved) CenterImage();
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)

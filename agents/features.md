@@ -240,7 +240,8 @@ and constraints that are easy to miss when reading one code path in isolation.
   dragging the sprite's axis or offset do not clamp the view.
 - **Canvas centering**: the sprite, animation and palette-preview canvas menus have Center Axis
   in Canvas (what a middle click does, `SpriteView.CenterAxis`) and Center Image in Canvas.
-  The reference image has no axis, so it has only Center Image in Canvas.
+  The reference image has no axis, so it has only Center Image in Canvas, and its middle click
+  does that: it centers the image at the current zoom, like the canvases.
 - **Paint history**: the pending session has its own undo, one step per stroke, fill, paste,
   selection drag, layer operation or layer show/hide. Undo past the start closes the empty
   session and continues in the main history. If `PaintUndoLimit` (default 100) dropped steps
