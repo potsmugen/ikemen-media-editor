@@ -19,6 +19,22 @@ public class SprMakerTests
     }
 
     [Fact]
+    public void SprMaker2DefaultsAreTheSafeStartingPoint()
+    {
+        // Not the tool's defaults: raw true color failed a MUGEN load test, and crop
+        // and palette dedupe change sprites and palettes without being asked.
+        var o = new SprMaker2Options();
+        Assert.False(o.AutoCrop);
+        Assert.False(o.DetectDuplicateSprites);
+        Assert.False(o.DetectDuplicatePalettes);
+        Assert.False(o.DiscardDuplicatePalettes);
+        Assert.Equal(SprMaker2Compress5.Lz5, o.Compress5);
+        Assert.Equal(SprMaker2Compress8.Rle8, o.Compress8);
+        Assert.Equal(SprMaker2Compress24.Png32, o.Compress24);
+        Assert.False(o.DecompressOnLoad);
+    }
+
+    [Fact]
     public void CloneIsIndependent()
     {
         var f = Sample(SffVersions.V2_1);
@@ -49,7 +65,7 @@ public class SprMakerTests
         try
         {
             var report = v2
-                ? SprMakerSave.Save(f, tmp, new SprMaker2Options { AutoCrop = true, DetectDuplicateSprites = true })
+                ? SprMakerSave.Save(f, tmp, new SprMaker2Options { AutoCrop = true, DetectDuplicateSprites = true, DetectDuplicatePalettes = false, DiscardDuplicatePalettes = false })
                 : SprMakerSave.Save(f, tmp, new SprMakerOptions { AutoCrop = true, LinkDuplicateSprites = true });
             Assert.Equal([SprMakerEventKind.SpriteLinked, SprMakerEventKind.SpriteCropped, SprMakerEventKind.CropFollower],
                 report.Events.Select(e => e.Kind));
@@ -249,7 +265,7 @@ public class SprMakerTests
         var tmp = Path.Combine(Path.GetTempPath(), $"sprmaker-{Guid.NewGuid():N}.sff");
         try
         {
-            SprMakerSave.Save(f, tmp, new SprMaker2Options { Compress5 = c5, Compress8 = c8 });
+            SprMakerSave.Save(f, tmp, new SprMaker2Options { Compress5 = c5, Compress8 = c8, AutoCrop = false });
             var nodes = Nodes(tmp);
             Assert.Equal((fmt8, 8), (nodes[0].Fmt, nodes[0].Depth)); // 256-color palette: 8-bit, even with pixels below 32
             Assert.Equal((fmt5, 5), (nodes[1].Fmt, nodes[1].Depth));
@@ -277,7 +293,7 @@ public class SprMakerTests
         {
             Assert.True(SprMaker2Options.Supports(SprMaker2Compress24.None));
             Assert.Empty(new SprMaker2Options { Compress24 = SprMaker2Compress24.None }.Unsupported());
-            SprMakerSave.Save(f, tmp, new SprMaker2Options { Compress24 = SprMaker2Compress24.None });
+            SprMakerSave.Save(f, tmp, new SprMaker2Options { Compress24 = SprMaker2Compress24.None, AutoCrop = false });
 
             var node = Nodes(tmp)[0];
             Assert.Equal((0, 24, 6u), (node.Fmt, node.Depth, node.Len));
@@ -305,7 +321,7 @@ public class SprMakerTests
         {
             Assert.True(SprMaker2Options.Supports(SprMaker2Compress24.Png24));
             Assert.Empty(new SprMaker2Options { Compress24 = SprMaker2Compress24.Png24 }.Unsupported());
-            SprMakerSave.Save(f, tmp, new SprMaker2Options { Compress24 = SprMaker2Compress24.Png24 });
+            SprMakerSave.Save(f, tmp, new SprMaker2Options { Compress24 = SprMaker2Compress24.Png24, AutoCrop = false });
 
             var node = Nodes(tmp)[0];
             Assert.Equal((11, 24), (node.Fmt, node.Depth));
@@ -331,7 +347,7 @@ public class SprMakerTests
         var tmp = Path.Combine(Path.GetTempPath(), $"sprmaker-{Guid.NewGuid():N}.sff");
         try
         {
-            SprMakerSave.Save(f, tmp, new SprMaker2Options { Compress24 = SprMaker2Compress24.Png32 });
+            SprMakerSave.Save(f, tmp, new SprMaker2Options { Compress24 = SprMaker2Compress24.Png32, AutoCrop = false });
 
             var node = Nodes(tmp)[0];
             Assert.Equal((12, 32), (node.Fmt, node.Depth));
@@ -428,7 +444,7 @@ public class SprMakerTests
         var tmp = Path.Combine(Path.GetTempPath(), $"sprmaker-{Guid.NewGuid():N}.sff");
         try
         {
-            SprMakerSave.Save(f, tmp, new SprMaker2Options { DecompressOnLoad = true });
+            SprMakerSave.Save(f, tmp, new SprMaker2Options { DecompressOnLoad = true, AutoCrop = false });
 
             var b = File.ReadAllBytes(tmp);
             uint ldataStart = BitConverter.ToUInt32(b, 52);
@@ -579,7 +595,7 @@ public class SprMakerTests
         var tmp = Path.Combine(Path.GetTempPath(), $"sprmaker-{Guid.NewGuid():N}.sff");
         try
         {
-            var report = SprMakerSave.Save(f, tmp, new SprMaker2Options { DetectDuplicatePalettes = true });
+            var report = SprMakerSave.Save(f, tmp, new SprMaker2Options { DetectDuplicatePalettes = true, DiscardDuplicatePalettes = false, AutoCrop = false });
             Assert.Equal([new SprMakerEvent(SprMakerEventKind.PaletteLinked, 1, 2, 1, 1)], report.Events);
             Assert.Equal(1, report.Palettes);
 
@@ -603,7 +619,7 @@ public class SprMakerTests
         var tmp = Path.Combine(Path.GetTempPath(), $"sprmaker-{Guid.NewGuid():N}.sff");
         try
         {
-            var report = SprMakerSave.Save(f, tmp, new SprMaker2Options { DetectDuplicatePalettes = true });
+            var report = SprMakerSave.Save(f, tmp, new SprMaker2Options { DetectDuplicatePalettes = true, DiscardDuplicatePalettes = false, AutoCrop = false });
             Assert.Equal(0, report.Palettes);
 
             var r = SffFile.Open(tmp);
@@ -623,7 +639,7 @@ public class SprMakerTests
         var tmp = Path.Combine(Path.GetTempPath(), $"sprmaker-{Guid.NewGuid():N}.sff");
         try
         {
-            var report = SprMakerSave.Save(f, tmp, new SprMaker2Options { DiscardDuplicatePalettes = true });
+            var report = SprMakerSave.Save(f, tmp, new SprMaker2Options { DiscardDuplicatePalettes = true, AutoCrop = false });
             Assert.Equal([new SprMakerEvent(SprMakerEventKind.PaletteDiscarded, 1, 2, 1, 1)], report.Events);
             Assert.Equal((1, 1), (report.Palettes, report.PalettesDiscarded));
 

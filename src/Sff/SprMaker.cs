@@ -57,10 +57,11 @@ public sealed class SprMakerOptions
 }
 
 /// <summary>
-/// SprMaker 2.01 (SFF v2) save options, named after its [Option] keys. Defaults are
-/// the tool's with no switches, where known (its txt2def template turns
-/// autocrop and palette dedupe on; the built-in defaults are unverified).
-/// Compress24 defaults to Png32; the built-in default is unverified.
+/// SprMaker 2.01 (SFF v2) save options, named after its [Option] keys. Defaults are a
+/// safe starting point, not the tool's own defaults: lz5/rle8 and PNG32 true color (raw
+/// true color failed a MUGEN load test), with autocrop and palette dedupe off because
+/// they silently change sprites and palettes. The tool's no-option and txt2def template
+/// values are recorded in features.md; the dialog can opt into them.
 /// </summary>
 public sealed class SprMaker2Options
 {

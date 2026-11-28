@@ -1597,6 +1597,33 @@ The editor's writers follow these tools where applicable.
   MD5 of the whole source PCX/PNG. The link node copies the target's node
   (size, format, data offset), length 0, axis shifted by the target's crop,
   and its palette index from its own usepal, so a v2 link keeps its palette.
+- **SprMaker 2.01 defaults** (verified 2026-11-28 by running
+  `working/sprmake2.exe` 2.01beta on temp .def files and reading the outputs back
+  with the editor's reader):
+  - With no `[Option]` keys and no switches everything is off: `sprite.compress.5`,
+    `.8` and `.24` are `none` (raw), and `sprite.autocrop`,
+    `sprite.detectduplicates`, `pal.detectduplicates`,
+    `pal.discardduplicates` and `sprite.decompressonload` are 0. A 5-bit and an
+    8-bit test file came out byte-for-byte the same size as runs with compression
+    explicitly `none`; autocrop, duplicate linking, palette dedupe and tdata only
+    changed the output when set to 1.
+  - Its `txt2def` template, embedded in the exe and shown on the doc page, is
+    `sprite.compress.5 = lz5`, `.8 = rle8`, `.24 = none`,
+    `sprite.decompressonload = 0`, `sprite.detectduplicates = 0`,
+    `sprite.autocrop = 1`, `pal.detectduplicates = 1`,
+    `pal.discardduplicates = 1`.
+  - Save Like SprMaker 2.01 starts from a third, safer set rather than either
+    tool default: lz5/rle8/PNG32 with autocrop, sprite dedupe, palette
+    dedupe/discard and decompress off (`SprMaker2Options`). The txt2def template
+    was tried as the dialog defaults on 2026-11-28 and reverted the same day: its
+    `sprite.compress.24 = none` writes raw true color, which the 2026-11-08 raw
+    test found unsafe in MUGEN (depth not narrowed down), and turning crop and
+    palette discard on makes a plain "save like" change sprite bounds, axes and
+    palettes without asking. The dialog still offers every template value, and
+    the settings remember a user's choice.
+  - The tool also accepts `png24` and `png32` for `sprite.compress.24`
+    (its option parser), though its page documents only `none` and calls
+    rle16/rle24 unavailable.
 - SprMaker 2.01 -V (very verbose) adds lines that -v omits, confirmed with a clean
   run (`working/sprmaker-reports/in2-ab.def` over `a.pcx`/`b.pcx`): "Auto pal for
   <file>" for every source, then "Reading palette from PCX/PNG/ACT file <file>." as
