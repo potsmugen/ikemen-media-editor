@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Sff;
 
@@ -54,6 +55,17 @@ public partial class MainWindow
         SpriteCanvas.SelectionMoveFinished += () => PaintStep("move selection");
         SpriteCanvas.ColorPicked += OnPaintColorPicked;
         SpriteCanvas.PaintColorChanged += RefreshPaintColorSquare;
+
+        // A mouse pick in the paint panel gives focus back to the canvas, so Space pans after it.
+        // Handled events too: Button marks the release handled on its way to its own Click.
+        foreach (var choice in new Control[]
+                 {
+                     PaintModeToggle, PencilToolButton, EraserToolButton, FillToolButton, EyedropperToolButton,
+                     ReplaceToolButton, SelectionToolButton, RectangleSelectButton, LassoSelectButton,
+                     PolygonSelectButton, MagicWandSelectButton, LayersToggle, BottomLayerButton, TopLayerButton,
+                     BottomLayerVisibleBox, TopLayerVisibleBox,
+                 })
+            choice.AddHandler(PointerReleasedEvent, OnCanvasChoiceReleased, RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
     private async void OnTogglePaintMode(object? sender, RoutedEventArgs e)
@@ -235,6 +247,20 @@ public partial class MainWindow
         LassoSelectButton.IsChecked = tag == "Lasso";
         MagicWandSelectButton.IsChecked = tag == "MagicWand";
         PolygonSelectButton.IsChecked = tag == "Polygon";
+    }
+
+    /// <summary>
+    /// Choosing a tool, shape, mode or layer with the mouse hands focus back to the canvas, so
+    /// Space pans straight away, as in image editors whose tool buttons never take focus.
+    /// On release, not press: Button.OnLostFocus clears IsPressed, which would cancel the click.
+    /// Keyboard activation raises no pointer release, so the button keeps focus.
+    /// A floated paint panel is its own window, so it keeps the focus it was given.
+    /// </summary>
+    private void OnCanvasChoiceReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (e.InitialPressMouseButton != MouseButton.Left) return;
+        if (sender is not Visual pressed || TopLevel.GetTopLevel(pressed) != TopLevel.GetTopLevel(SpriteCanvas)) return;
+        SpriteCanvas.Focus();
     }
 
     /// <summary>Right-click on the Sprites tab canvas: Eyedropper is a one-shot pick here, whatever tool is currently active.</summary>

@@ -129,8 +129,16 @@ and constraints that are easy to miss when reading one code path in isolation.
   using built-in cursors only: four-way move over a draggable sprite, box body or pixel
   selection; directional resize arrows on box handles; crosshair for paint/select tools and an
   armed pick. Empty canvas keeps the arrow and shows the hand only while panning, as in other
-  editors. Ctrl/Shift over a box (a selection toggle) shows the arrow.
+  editors, or while Space is held. Ctrl/Shift over a box (a selection toggle) shows the arrow.
   The sound waveform shows the I-beam while a sound is loaded, since a drag selects a range.
+- **Space+drag pans** from anywhere on a focused sprite, animation or palette-preview
+  canvas: sprite, box handle or empty space, so panning works at high zoom when the sprite
+  fills the view. The hand cursor shows while Space is held, and the space key is taken by the
+  canvas so it can't reach a button or list. A pan already under way keeps going until the
+  mouse is released, and losing focus clears the held key. Choosing a paint tool, select
+  shape, Paint Mode or a layer with the mouse hands focus back to the canvas, so Space works
+  straight after; keyboard activation leaves focus on the button, and a floated paint panel
+  keeps its own. Help > Keyboard Shortcuts lists it under Mouse.
 - **Panel widths start fitted**: a side panel with no saved width is fitted to its contents
   on its tab's first layout, inside `LayoutUpdated`, so the fixed XAML width never shows.
   Trimmed or wrapped text doesn't widen it, except button labels: every Button, ToggleButton

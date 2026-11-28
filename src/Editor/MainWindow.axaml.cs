@@ -2461,7 +2461,8 @@ public partial class MainWindow : Window
                 ("Shift+drag (Replace tool)", "Paint New to Old"));
             Add("Mouse",
                 ("Drag the sprite", "Move its axis"),
-                ("Drag empty space", "Pan; middle-click recenters"));
+                ("Drag empty space", "Pan; middle-click recenters"),
+                ("Space+drag", "Pan from anywhere on the canvas"));
             bool customize = await Dialogs.ShowShortcuts(this, "Keyboard Shortcuts",
                 sections.Select(s => (s.Section, s.Items.ToArray())).ToList());
             if (customize) await OpenPreferences("Shortcuts");

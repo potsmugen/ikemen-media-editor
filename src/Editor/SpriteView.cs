@@ -3,6 +3,7 @@ using Air;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
@@ -421,6 +422,7 @@ public class SpriteView : Control
     private Point _dragFrom;
 
     private bool _panning;
+    private bool _spaceHeld;
     private bool _draggingSprite;
     private BoxGrip _grip = BoxGrip.None;
     private int _boxPressIndex = -1;
@@ -1389,6 +1391,17 @@ public class SpriteView : Control
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (e.Key == Key.Space)
+        {
+            // The canvas owns Space while focused, so it can't reach a list or a button
+            if (!_spaceHeld)
+            {
+                _spaceHeld = true;
+                if (!DragInProgress && IsPointerOver) Cursor = PanCursor;
+            }
+            e.Handled = true;
+            return;
+        }
         if (e.Key is Key.LeftShift or Key.RightShift) SetInverseHeld(true);
         RefreshHoverCursorForKey(e, true);
         // Every Select shape: Esc cancels a shape in progress, else clears the selection.
@@ -1443,9 +1456,31 @@ public class SpriteView : Control
 
     protected override void OnKeyUp(KeyEventArgs e)
     {
+        if (e.Key == Key.Space)
+        {
+            if (_spaceHeld)
+            {
+                _spaceHeld = false;
+                // A pan already under way keeps the hand until the mouse is released
+                if (!DragInProgress && _lastMovePos is { } pos) Cursor = HoverCursor(pos, e.KeyModifiers);
+            }
+            e.Handled = true;
+            return;
+        }
         if (e.Key is Key.LeftShift or Key.RightShift) SetInverseHeld(false);
         RefreshHoverCursorForKey(e, false);
         base.OnKeyUp(e);
+    }
+
+    /// <summary>The Space key up is lost when the window loses focus (Alt+Tab), so the hand can't stick.</summary>
+    protected override void OnLostFocus(RoutedEventArgs e)
+    {
+        if (_spaceHeld)
+        {
+            _spaceHeld = false;
+            if (!DragInProgress) Cursor = Cursor.Default;
+        }
+        base.OnLostFocus(e);
     }
 
     /// <summary>Ctrl/Shift turn a box press into a selection toggle, so the hover cursor follows them.</summary>
@@ -1808,6 +1843,8 @@ public class SpriteView : Control
     /// <summary>The cursor for what a left press at p would start; mirrors OnPointerPressed's order.</summary>
     private Cursor HoverCursor(Point p, KeyModifiers modifiers)
     {
+        // Space turns the next press into a pan, whatever is underneath
+        if (_spaceHeld) return PanCursor;
         if (ArmedForExternalPick)
             return _bitmap is not null && SpriteRect().Contains(p) ? CrossCursor : Cursor.Default;
         if (ReadOnly) return Cursor.Default;
@@ -1866,10 +1903,23 @@ public class SpriteView : Control
         }
         if (!p.Properties.IsLeftButtonPressed) return;
 
+        // A pan is a pan whatever is underneath: sprite, box handle or empty canvas
+        if (_spaceHeld)
+        {
+            _dragFrom = p.Position;
+            _panning = true;
+            _clearSelectionOnClick = false;
+            Cursor = PanCursor;
+            e.Pointer.Capture(this);
+            InvalidateVisual();
+            return;
+        }
+
         // Ahead of the ReadOnly branch, not after it: an armed external pick is a pick
         // whatever the view would otherwise allow, and PalettePreview is ReadOnly, so
         // its pan-only branch would swallow the click and ColorPicked would never raise.
-        // SpriteCanvas is not ReadOnly, so moving this up changes nothing there.
+        // SpriteCanvas is not ReadOnly, so moving this up changes nothing there. Space is
+        // the one exception: a temporary pan leaves the arm set for the next plain click.
         if (ArmedForExternalPick)
         {
             ArmedForExternalPick = false;
@@ -2102,7 +2152,7 @@ public class SpriteView : Control
     private void OnTipTimer(object? sender, EventArgs e)
     {
         _tipTimer?.Stop();
-        if (IsPointerOver && !_panning && !_draggingSprite && !_painting) ToolTip.SetIsOpen(this, true);
+        if (IsPointerOver && !_panning && !_draggingSprite && !_painting && !_spaceHeld) ToolTip.SetIsOpen(this, true);
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)

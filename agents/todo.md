@@ -73,6 +73,22 @@ Select tool gaps against image editor conventions:
   Windows, Alt can focus the menu bar. Shift already adds, read when a shape starts.
 - Lasso and Polygon: Alt switches between freehand and polygon mid-shape.
 
+Mouse and key conventions from other image editors (2026-11-28):
+- Alt+click picks a color as a one-shot pick and leaves the active tool alone (Aseprite,
+  Photoshop, Clip Studio; GIMP and Krita use Ctrl+click, but macOS sends Ctrl+click as a
+  right-click, so Ctrl is out). No clash inside the app: Alt serves only Alt+Up/Down, the
+  menu access keys and the refused Alt+F4. Unverified: whether Avalonia's access-key
+  handler enters menu mode on Alt keydown, and whether the canvas can swallow it. Linux
+  window managers grab Alt+drag to move windows, so the pick must work without the drag.
+  Scoped against the Subtract item above: Alt+click picks with Pencil/Eraser/Fill/Replace,
+  Alt+drag stays Subtract for Select.
+- Shift+click draws a straight line from the last painted pixel, Pencil and Eraser only:
+  Shift already means add to selection (Select), inverse stroke (Replace) and 45° snap
+  (Polygon). Aseprite and GIMP show the line while Shift is held before the click;
+  Photoshop's preview behavior is unclear.
+- Single-letter tool keys (B, E, G, I, M) are standard in Aseprite and Photoshop and would
+  go through the Shortcuts table; there are no paint tool commands today.
+
 ### Animations and Clsn
 
 - Canvas and Export Animation: true arithmetic Subtract (render.go's reverse subtract) instead of
