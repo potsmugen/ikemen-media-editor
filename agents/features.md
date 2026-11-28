@@ -237,10 +237,12 @@ and constraints that are easy to miss when reading one code path in isolation.
   The View zoom commands and Ctrl++/Ctrl+-/Ctrl+0/Ctrl+9 act on the active tab's canvas; the
   menu items dim, with a tip, when that tab shows no sprite or has no canvas (Sounds).
 - **No overscroll**: panning, wheel/pinch zoom, Actual Size, Zoom to Fit, a restored tab view
-  and a canvas resize keep the sprite on the canvas, as Photoshop's hand tool does. A sprite
-  smaller than the canvas stays fully inside it; a larger one always covers it. The axis stays
-  inside too whenever it fits alongside the sprite. A sprite or frame change, Center Axis, and
-  dragging the sprite's axis or offset do not clamp the view.
+  and a canvas resize keep the sprite on the canvas, as Photoshop's hand tool does. The pixels
+  that are actually drawn stay fully inside the canvas when they fit, and cover it when they
+  don't: transparent margins are not image, so they can leave the canvas while the art stays in
+  view, and the scroll bars use the same bounds. The axis stays inside too whenever it fits
+  alongside the art. A sprite or frame change, Center Axis, and dragging the sprite's axis or
+  offset do not clamp the view.
 - **Canvas centering**: the sprite, animation and palette-preview canvas menus have Center Axis
   in Canvas (what a middle click does, `SpriteView.CenterAxis`) and Center Image in Canvas.
   The reference image has no axis, so it has only Center Image in Canvas, and its middle click

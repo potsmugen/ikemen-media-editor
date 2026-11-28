@@ -197,9 +197,12 @@ public class SpriteView : Control
 
     private Sprite? _sprite;
     private WriteableBitmap? _bitmap;
+    /// <summary>Bounds of the drawn pixels in sprite coordinates, or the whole sprite when none are drawn. Set by RefreshBitmap.</summary>
+    private Rect _content;
     /// <summary>_bitmap belongs to _bitmapCache, which disposes it.</summary>
     private bool _bitmapCached;
-    private Dictionary<(Sprite, Palette?, bool), WriteableBitmap>? _bitmapCache;
+    private readonly record struct CachedBitmap(WriteableBitmap Bitmap, Rect Content);
+    private Dictionary<(Sprite, Palette?, bool), CachedBitmap>? _bitmapCache;
 
     /// <summary>While on, decoded bitmaps are kept per sprite, palette and mask and reused.
     /// Only for when pixels can't change (playback); turning it off frees them.</summary>
@@ -210,8 +213,8 @@ public class SpriteView : Control
         {
             if (value) { _bitmapCache ??= new(); return; }
             if (_bitmapCache is null) return;
-            foreach (var bmp in _bitmapCache.Values)
-                if (!ReferenceEquals(bmp, _bitmap)) bmp.Dispose();
+            foreach (var entry in _bitmapCache.Values)
+                if (!ReferenceEquals(entry.Bitmap, _bitmap)) entry.Bitmap.Dispose();
             _bitmapCache = null;
             _bitmapCached = false; // the shown bitmap is ours again
         }
@@ -603,17 +606,50 @@ public class SpriteView : Control
         _grayInvertedBitmap?.Dispose();
         _bitmap = _invertedBitmap = _silhouetteBitmap = _grayInvertedBitmap = null;
         _bitmapCached = false;
+        _content = default;
         if (_sprite is not { Width: > 0, Height: > 0 } || !_sprite.HasPixels) return;
 
         if (_bitmapCache is not null)
         {
             var key = (_sprite, _palette, _showMask);
-            if (!_bitmapCache.TryGetValue(key, out _bitmap))
-                _bitmapCache[key] = _bitmap = MakeBitmap(_sprite, _sprite.ToBgra(_palette, _showMask));
+            if (!_bitmapCache.TryGetValue(key, out var entry))
+            {
+                var cached = _sprite.ToBgra(_palette, _showMask);
+                _bitmapCache[key] = entry = new CachedBitmap(
+                    MakeBitmap(_sprite, cached), OpaqueBounds(cached, _sprite.Width, _sprite.Height));
+            }
+            _bitmap = entry.Bitmap;
+            _content = entry.Content;
             _bitmapCached = true;
             return;
         }
-        _bitmap = MakeBitmap(_sprite, _sprite.ToBgra(_palette, _showMask));
+        var pixels = _sprite.ToBgra(_palette, _showMask);
+        _content = OpaqueBounds(pixels, _sprite.Width, _sprite.Height);
+        _bitmap = MakeBitmap(_sprite, pixels);
+    }
+
+    /// <summary>
+    /// Bounds of the pixels that are actually drawn, in sprite coordinates, or the whole
+    /// sprite when none are: transparent margins don't count as image for the clamp.
+    /// </summary>
+    private static Rect OpaqueBounds(byte[] bgra, int width, int height)
+    {
+        int x0 = width, y0 = -1, x1 = -1, y1 = -1;
+        for (int y = 0; y < height; y++)
+        {
+            int row = y * width * 4, first = -1, last = -1;
+            for (int x = 0; x < width; x++)
+                if (bgra[row + x * 4 + 3] != 0) { first = x; break; }
+            if (first < 0) continue;
+            for (int x = width - 1; x > first; x--)
+                if (bgra[row + x * 4 + 3] != 0) { last = x; break; }
+            if (last < 0) last = first;
+            if (first < x0) x0 = first;
+            if (last > x1) x1 = last;
+            if (y0 < 0) y0 = y;
+            y1 = y;
+        }
+        return x1 < 0 ? new Rect(0, 0, width, height) : new Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
     }
 
     /// <summary>Sets RGB to their average in place, keeping alpha as-is.</summary>
@@ -778,41 +814,55 @@ public class SpriteView : Control
     /// <summary>The displayed sprite's bounds on the canvas, including flip, scale and rotation.</summary>
     private Rect ImageBounds()
     {
-        if (_sprite is not { Width: > 0, Height: > 0 } || _bitmap is null) return default;
+        if (_sprite is not { Width: > 0, Height: > 0 } sprite || _bitmap is null) return default;
+        return ImageRect(new Rect(0, 0, sprite.Width, sprite.Height));
+    }
 
+    /// <summary>The drawn pixels' bounds on the canvas, including flip, scale and rotation.</summary>
+    private Rect ContentRect()
+    {
+        if (_sprite is not { Width: > 0, Height: > 0 } || _bitmap is null) return default;
+        return ImageRect(_content);
+    }
+
+    /// <summary>A rect in sprite pixels as it shows on the canvas, including flip, scale and rotation.</summary>
+    private Rect ImageRect(Rect source)
+    {
+        double z = Zoom;
         var image = SpriteRect();
-        if (FlipH || FlipV || ElementScaleX != 1 || ElementScaleY != 1 || ElementAngle != 0)
-        {
-            var local = LocalSpriteRect();
-            var transform = ElementTransform();
-            Point[] corners =
-            [
-                transform.Transform(new Point(local.Left, local.Top)),
-                transform.Transform(new Point(local.Right, local.Top)),
-                transform.Transform(new Point(local.Left, local.Bottom)),
-                transform.Transform(new Point(local.Right, local.Bottom)),
-            ];
-            double left = corners.Min(p => p.X), right = corners.Max(p => p.X);
-            double top = corners.Min(p => p.Y), bottom = corners.Max(p => p.Y);
-            image = new Rect(left, top, right - left, bottom - top);
-        }
-        return image;
+        if (!(FlipH || FlipV || ElementScaleX != 1 || ElementScaleY != 1 || ElementAngle != 0))
+            return new Rect(image.X + source.X * z, image.Y + source.Y * z, source.Width * z, source.Height * z);
+
+        var local = LocalSpriteRect();
+        var transform = ElementTransform();
+        var shown = new Rect(local.X + source.X * z, local.Y + source.Y * z, source.Width * z, source.Height * z);
+        Point[] corners =
+        [
+            transform.Transform(shown.TopLeft),
+            transform.Transform(shown.TopRight),
+            transform.Transform(shown.BottomLeft),
+            transform.Transform(shown.BottomRight),
+        ];
+        double left = corners.Min(p => p.X), right = corners.Max(p => p.X);
+        double top = corners.Min(p => p.Y), bottom = corners.Max(p => p.Y);
+        return new Rect(left, top, right - left, bottom - top);
     }
 
     /// <summary>
     /// Keeps the sprite from being panned out of the canvas, as Photoshop's hand tool does:
-    /// a sprite smaller than the canvas stays fully inside, and a larger one always covers
-    /// it, so empty canvas never shows past an edge. The axis stays inside too whenever it
-    /// fits alongside the sprite.
+    /// the drawn pixels stay fully inside when they fit, and cover the canvas when they don't,
+    /// so empty canvas never shows past an edge. Transparent margins don't count, so they can
+    /// leave the canvas while the art stays in view. The axis stays inside too whenever it
+    /// fits alongside the art.
     /// </summary>
     private void ClampPan()
     {
         if (_sprite is not { Width: > 0, Height: > 0 } || _bitmap is null) return;
         double viewWidth = Bounds.Width, viewHeight = Bounds.Height;
         if (viewWidth <= 0 || viewHeight <= 0) return;
-        var image = ImageBounds();
+        var image = ContentRect();
         var content = image.Union(new Rect(Origin.X, Origin.Y, 0, 0));
-        // Per axis: both when they fit, else just the sprite
+        // Per axis: both when they fit, else just the drawn pixels
         _pan = new Point(
             _pan.X + (content.Width <= viewWidth
                 ? ClampAxis(content.X, content.Width, viewWidth)
@@ -837,10 +887,10 @@ public class SpriteView : Control
     public event Action? ScrollInfoChanged;
     private (ScrollAxis, ScrollAxis) _scrollInfo;
 
-    /// <summary>Scroll state for a bar; Needed is false when the whole image is visible.</summary>
+    /// <summary>Scroll state for a bar; Needed is false when the whole image is visible. Same bounds as the clamp: drawn pixels, not transparent margins.</summary>
     public ScrollAxis GetScrollAxis(bool horizontal)
     {
-        var img = ImageBounds();
+        var img = ContentRect();
         double view = horizontal ? Bounds.Width : Bounds.Height;
         if (img.Width <= 0 || img.Height <= 0 || view <= 0) return default;
         double start = horizontal ? img.X : img.Y, size = horizontal ? img.Width : img.Height;
@@ -851,7 +901,7 @@ public class SpriteView : Control
     /// <summary>Pans so the viewport starts at this value on the axis, as GetScrollAxis reports it.</summary>
     public void ScrollTo(bool horizontal, double value)
     {
-        var img = ImageBounds();
+        var img = ContentRect();
         if (img.Width <= 0 || img.Height <= 0) return;
         double d = -value - (horizontal ? img.X : img.Y);
         _pan = horizontal ? new Point(_pan.X + d, _pan.Y) : new Point(_pan.X, _pan.Y + d);
