@@ -545,6 +545,9 @@ public class SpriteView : Control
 
     public double Zoom => _zoomable ? ZoomLevels[_zoomIdx] : 1;
 
+    /// <summary>Whether a sprite is shown that the view commands (Actual Size, Zoom to Fit) can act on.</summary>
+    public bool HasSprite => _sprite is { Width: > 0, Height: > 0 };
+
     /// <summary>Something to zoom: a sprite, or a view kept without one (an animation frame whose sprite is missing).</summary>
     private bool _zoomable;
 
@@ -735,12 +738,12 @@ public class SpriteView : Control
 
     public void ZoomToFit()
     {
-        if (_sprite is not { Width: > 0, Height: > 0 } || Bounds.Width < 16) return;
+        if (_sprite is not { Width: > 0, Height: > 0 } sprite || Bounds.Width < 16) return;
         double margin = 24;
         int best = 0;
         for (int i = 0; i < ZoomLevels.Length; i++)
-            if (_sprite.Width * ZoomLevels[i] <= Bounds.Width - margin &&
-                _sprite.Height * ZoomLevels[i] <= Bounds.Height - margin)
+            if (sprite.Width * ZoomLevels[i] <= Bounds.Width - margin &&
+                sprite.Height * ZoomLevels[i] <= Bounds.Height - margin)
                 best = i;
         _zoomIdx = best;
         _pan = default;

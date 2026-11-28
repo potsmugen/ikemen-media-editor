@@ -1821,6 +1821,23 @@ public partial class MainWindow : Window
     private void OnResetView(object? sender, RoutedEventArgs e) => ActiveCanvas?.ResetView();
     private void OnZoomFit(object? sender, RoutedEventArgs e) => ActiveCanvas?.ZoomToFit();
 
+    /// <summary>
+    /// Dims the zoom commands while they can't act: the Sounds tab has no canvas, and a
+    /// sprite tab with nothing shown has nothing to fit or size. Runs when the menu opens,
+    /// so the state can't go stale between tab, file and selection changes.
+    /// </summary>
+    private void OnViewMenuOpened(object? sender, RoutedEventArgs e)
+    {
+        bool can = ActiveCanvas?.HasSprite == true;
+        const string why = "Available when a sprite is shown in this tab";
+        foreach (var item in new[] { ZoomInItem, ZoomOutItem, ActualSizeItem, ZoomFitItem })
+        {
+            if (item is null) continue;
+            item.IsEnabled = can;
+            ToolTip.SetTip(item, can ? null : why);
+        }
+    }
+
     /// <summary>Focuses the open tab's main list (its selected row when shown), so arrows work without a click.</summary>
     private void FocusTabList()
     {

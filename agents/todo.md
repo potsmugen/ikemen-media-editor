@@ -226,11 +226,10 @@ in the app. Ordered by suggested priority.
   (`PaletteView.cs:77,249`) but has no `OnKeyDown`, so arrows do not move the swatch selection and
   fall through to focus navigation (unverified). Decide Shift/Home/End semantics (plain arrows
   alone are enough to start).
-- Zoom commands ignore the active tab: the four View items and Ctrl+±/0/9 are always enabled and
-  call `ActiveCanvas?.…`, which is null on Sounds, and `SyncViewMenu` never sets their enabled
-  state (`MainWindow.axaml.cs:1295,1811`). Disable them with a tip when no canvas responds. The
-  palette preview and reference image have no zoom percentage either (`UpdateCursorStatus` covers
-  tabs 0 and 2 only).
+- No zoom percentage for the palette preview or the reference image: `UpdateCursorStatus` covers
+  the sprite and animation canvases only (`MainWindow.axaml.cs:1772`), and the status field's
+  fixed sample fits one line ("Cursor: …, … | Zoom: …"). Adding the preview's would widen the
+  field and shrink the status message; decide whether to widen it, shorten the label, or leave it.
 - No edge auto-scroll while a selection, paint stroke or box drag is captured; the only way to
   reach past the edge is to zoom out first.
 - Palette preview zoom and pan are not per project tab: `ShowDocument` clears the preview and only
