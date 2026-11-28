@@ -1066,6 +1066,7 @@ public partial class MainWindow
         TimelineView.Show([], -1);
         UpdateFrameButtons();
 
+        StopPlayback(); // a looping preview would otherwise play on with no sound selected
         _snd = null;
         _sndPath = null;
         _sndDirty = false;

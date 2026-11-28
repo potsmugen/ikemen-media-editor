@@ -61,6 +61,7 @@ public partial class MainWindow
             if (!await ResolvePendingSoundEditsBeforeSwitch()) return;
             if (!await AskToSaveSnd()) return;
 
+            StopPlayback(); // a looping preview belongs to the file being replaced
             _snd = new SndFile();
             _sndPath = null;
             _sndDirty = false;
@@ -183,6 +184,7 @@ public partial class MainWindow
     {
         try
         {
+            StopPlayback(); // a looping preview belongs to the sound being replaced
             _snd = loaded ?? SndFile.Open(path);
             _sndPath = path;
             _sndDirty = false;

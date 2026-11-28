@@ -821,6 +821,8 @@ and constraints that are easy to miss when reading one code path in isolation.
   reject duplicate keys. Save As keeps the current path until the destination succeeds.
 - **Unreadable sounds** (a missing or broken data chunk) explain why in the detail line and
   disable Play, Loop, Trim to Selection and the edit buttons; Replace and Delete stay usable.
+- **Playback ends with the sound**: opening another sound file, starting New SND, closing the
+  tab or closing all files stops it, so a looping preview never plays on with nothing selected.
 - **Increase Loudness** raises quiet parts while keeping each clip's peak; LUFS is
   informational.
 - **Several sounds selected**: every edit, Export and Duplicate acts on all of them. Edits ask
