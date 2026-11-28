@@ -231,6 +231,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   zooms at the pointer.
   A canvas with nothing to zoom (no sprite shown, e.g. none loaded) resets to 100% and ignores
   zoom; an animation frame whose sprite is missing keeps its zoom (`Show(preserveZoom)`).
+  The reference image starts fitted to the panel width; a wheel step leaves the fit for the
+  nearest level below it (the smallest level when the fit is below all of them), and turning
+  down while fitted below them keeps the fitted view.
   The View zoom commands and Ctrl++/Ctrl+-/Ctrl+0/Ctrl+9 act on the active tab's canvas; the
   menu items dim, with a tip, when that tab shows no sprite or has no canvas (Sounds).
 - **No overscroll**: panning, wheel/pinch zoom, Actual Size, Zoom to Fit, a restored tab view

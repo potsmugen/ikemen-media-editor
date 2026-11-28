@@ -231,10 +231,6 @@ Verified by reading code; none of it is tried in the app yet. Ordered by suggest
 - Interaction thresholds are hardcoded where the app otherwise uses settings: palette drag and
   box threshold 6 px (`PaletteView.cs:325,336`), reference-image click slop 3 px
   (`ScratchImageView.cs:23`), Zoom to Fit margin 24 px (`SpriteView.cs:739`).
-- `ScratchImageView.StepZoom` changes the zoom state and returns without a redraw when the fitted
-  scale is below the smallest level and the wheel turns down, so drawing and hit-testing disagree
-  until the next invalidate (`ScratchImageView.cs:113-126`). Rare (image over 8× the panel width
-  at the default levels), but a real state bug.
 - No pixel grid aid exists (checkerboard, bounds, guides and selection outlines do). Decide whether
   it belongs in View next to Bounds and Guides.
 

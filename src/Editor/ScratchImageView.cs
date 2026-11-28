@@ -111,20 +111,24 @@ public class ScratchImageView : Control
         if (_width == 0) return;
         double before = Zoom;
 
+        int next;
         if (_zoomIdx == FitIndex)
         {
-            // Start one step below the fitted scale, so the first wheel click lands on a
+            // Start from the nearest step below the fitted scale, so the first wheel click lands on a
             // real step instead of jumping straight to the next one up.
             double fit = FitScale;
-            int below = 0;
+            int below = -1;
             for (int i = 0; i < levels.Length; i++)
                 if (levels[i] <= fit) below = i;
-            _zoomIdx = below;
-            if (_zoomIdx == 0 && delta < 0) return; // already past the smallest step
+            // Fitted below every step: nothing to zoom out to, so keep the fitted view.
+            if (below < 0 && delta < 0) return;
+            next = below < 0 ? 0 : Math.Clamp(below + delta, 0, levels.Length - 1);
         }
-
-        int next = Math.Clamp(_zoomIdx + delta, 0, levels.Length - 1);
-        if (next == _zoomIdx) return;
+        else
+        {
+            next = Math.Clamp(_zoomIdx + delta, 0, levels.Length - 1);
+            if (next == _zoomIdx) return;
+        }
         if (anchor is { } a)
         {
             // Keep the image point under the anchor; the ratio is from the shown scale, which may be the fitted one.
