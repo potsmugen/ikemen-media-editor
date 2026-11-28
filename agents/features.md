@@ -409,6 +409,10 @@ and constraints that are easy to miss when reading one code path in isolation.
 
 ### Sprites and palettes
 
+- **Swatch grid keyboard**: arrows on a focused grid move the selection by one swatch, Up and
+  Down by one 16-swatch row; Home and End go to the first and last color, and Shift extends the
+  range from the last click or step. A move counts as a click, so the color panel follows it.
+  Read-only grids select the same way.
 - **Before/After squares** top the color panel, with Commit/Reset under them; they cover every
   pending change in the panel. Before is the session start (what Reset restores), After the
   live color of the selected swatch. Holding Before draws every session-start color in the

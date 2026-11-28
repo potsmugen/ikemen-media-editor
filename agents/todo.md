@@ -214,18 +214,13 @@ Mouse and key conventions from other image editors (2026-11-28):
 
 ### Canvas interaction (audit 2026-11-28)
 
-Verified by reading code; interaction triggers (capture loss, focus navigation) are unverified
-in the app. Ordered by suggested priority.
+Verified by reading code; none of it is tried in the app yet. Ordered by suggested priority.
 
 - Reference image middle button: a click resets zoom and position to fit/top-left
   (`ScratchImageView.cs:236`), while the canvases center the axis at the current zoom
   (`SpriteView.cs:1935`) and Help > Mouse says "middle-click recenters"
   (`MainWindow.axaml.cs:2464`). Decide: center the image (keep zoom), or keep reset-to-fit and fix
   the Help row and the class doc.
-- The palette grid has no keyboard navigation: it is focusable and takes focus on press
-  (`PaletteView.cs:77,249`) but has no `OnKeyDown`, so arrows do not move the swatch selection and
-  fall through to focus navigation (unverified). Decide Shift/Home/End semantics (plain arrows
-  alone are enough to start).
 - No zoom percentage for the palette preview or the reference image: `UpdateCursorStatus` covers
   the sprite and animation canvases only (`MainWindow.axaml.cs:1772`), and the status field's
   fixed sample fits one line ("Cursor: …, … | Zoom: …"). Adding the preview's would widen the

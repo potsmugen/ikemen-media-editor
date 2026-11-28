@@ -28,6 +28,8 @@ public class PaletteView : Control
     private Palette? _palette;
     private readonly SortedSet<int> _selected = [];
     private int _anchor = -1;
+    /// <summary>Last swatch a keyboard step ended on, so Shift+arrow extends from there; -1 after a mouse or programmatic change.</summary>
+    private int _keyAt = -1;
     private int _pressedIndex = -1;
     private Point _pressPoint;
     private bool _dragArmed, _dragStarted, _collapseSelectionOnRelease;
@@ -98,6 +100,7 @@ public class PaletteView : Control
             _palette = palette;
             _selected.Clear();
             _anchor = -1;
+            _keyAt = -1;
             InvalidateMeasure();
         }
         InvalidateVisual();
@@ -157,6 +160,7 @@ public class PaletteView : Control
         _selected.Clear();
         _selected.Add(index);
         _anchor = index;
+        _keyAt = -1;
         InvalidateVisual();
     }
 
@@ -166,6 +170,7 @@ public class PaletteView : Control
         _selected.Clear();
         foreach (int i in indices) _selected.Add(i);
         _anchor = _selected.Count > 0 ? _selected.Max : -1;
+        _keyAt = -1;
         InvalidateVisual();
     }
 
@@ -209,6 +214,7 @@ public class PaletteView : Control
             if (_selected.Count == 0) return;
             _selected.Clear();
             _anchor = -1;
+            _keyAt = -1;
             InvalidateVisual();
         }
 
@@ -264,6 +270,7 @@ public class PaletteView : Control
             _boxStart = p.Position;
             _blankPress = !ctrlBlank;
             _pressedIndex = -1;
+            _keyAt = -1;
             _dragArmed = false;
             _collapseSelectionOnRelease = false;
             return;
@@ -289,17 +296,23 @@ public class PaletteView : Control
             {
                 _selected.Clear();
                 for (int i = Math.Min(_anchor, idx); i <= Math.Max(_anchor, idx); i++) _selected.Add(i);
+                _keyAt = idx;
             }
             else if (ctrl)
             {
                 if (!_selected.Remove(idx)) _selected.Add(idx);
                 _anchor = idx;
+                _keyAt = idx;
             }
-            else if (!insideSelection)
+            else
             {
-                _selected.Clear();
-                _selected.Add(idx);
-                _anchor = idx;
+                _keyAt = -1; // a plain press starts a new range for Shift
+                if (!insideSelection)
+                {
+                    _selected.Clear();
+                    _selected.Add(idx);
+                    _anchor = idx;
+                }
             }
         }
 
@@ -397,6 +410,59 @@ public class PaletteView : Control
         _dragStarted = false;
         _collapseSelectionOnRelease = false;
     }
+
+    /// <summary>
+    /// Keyboard selection over the swatches, as the lists have: arrows move one swatch (Up and
+    /// Down a whole 16-swatch row), Home and End jump to the first and last color, and Shift
+    /// extends the range from the last click or step. A move reports the swatch as a click does,
+    /// so the color panel follows it.
+    /// </summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (_palette is not { Colors.Length: > 0 } palette || !ClickSelects) return;
+        if (e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift)) return;
+        int count = palette.Colors.Length;
+        int at = KeyAt(count);
+        int? move = e.Key switch
+        {
+            Key.Left => at - 1,
+            Key.Right => at + 1,
+            Key.Up => at - 16,
+            Key.Down => at + 16,
+            Key.Home => 0,
+            Key.End => count - 1,
+            _ => null,
+        };
+        if (move is not { } target) return;
+        // The first arrow enters the grid at the first color instead of stepping past it.
+        if (_selected.Count == 0 && _anchor < 0) target = e.Key == Key.End ? count - 1 : 0;
+        target = Math.Clamp(target, 0, count - 1);
+        bool shift = !SingleSelect && e.KeyModifiers == KeyModifiers.Shift;
+        if (!shift && _selected.Count == 1 && _selected.Contains(target)) { e.Handled = true; return; }
+
+        _selected.Clear();
+        if (shift)
+        {
+            int fixedEnd = _anchor >= 0 && _anchor < count ? _anchor : at;
+            for (int i = Math.Min(fixedEnd, target); i <= Math.Max(fixedEnd, target); i++) _selected.Add(i);
+        }
+        else
+        {
+            _selected.Add(target);
+            _anchor = target;
+        }
+        _keyAt = target;
+        InvalidateVisual();
+        EntryClicked?.Invoke(target);
+        e.Handled = true;
+    }
+
+    /// <summary>Where an arrow starts from: the last keyboard step, else the click anchor, else the selection.</summary>
+    private int KeyAt(int count) =>
+        _keyAt >= 0 && _keyAt < count ? _keyAt
+        : _anchor >= 0 && _anchor < count ? _anchor
+        : _selected.Count > 0 ? Math.Min(_selected.Max, count - 1) : 0;
 
     /// <summary>Selects every swatch the box touches, added to the selection a Ctrl press started from.</summary>
     private void ApplyBoxSelection()
