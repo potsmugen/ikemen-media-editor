@@ -302,6 +302,11 @@ public class SpriteView : Control
     public event Action? PixelsPainted;
 
     private bool _painting;
+    /// <summary>Last point the stroke covered, so the next pointer sample can fill the gap between them</summary>
+    private Point? _lastStrokePoint;
+    /// <summary>While a stroke stamps its path, pixels changed wait for one refresh at the end of the move</summary>
+    private bool _deferPaintRefresh;
+    private bool _strokeChanged;
     /// <summary>Set when the stroke in progress is an Eyedropper pick: it moves the color but
     /// changes no pixel, so it must not open a pending paint session or mark the file changed.</summary>
     private bool _pickingStroke;
@@ -1626,7 +1631,59 @@ public class SpriteView : Control
             };
         }
         else return; // undecoded sprite: nothing to edit
-        if (changed) OnPixelsChanged(sprite);
+        if (!changed) return;
+        if (_deferPaintRefresh)
+        {
+            _strokeChanged = true; // ApplyStroke refreshes once the whole path is stamped
+            return;
+        }
+        OnPixelsChanged(sprite);
+    }
+
+    /// <summary>
+    /// Paints the whole path a pointer move crossed, not just its last sample.
+    /// A fast stylus sends few samples, and stamping only the endpoints leaves dots
+    /// </summary>
+    private void ApplyStroke(PointerEventArgs e)
+    {
+        var points = e.GetIntermediatePoints(this);
+        var to = points[points.Count - 1].Position;
+        Point? last = _lastStrokePoint;
+        _lastStrokePoint = to;
+
+        // Non-brush tools act once per move, as they always have; only brush stamps fill the path
+        if (!IsBrushTool)
+        {
+            ApplyTool(to);
+            return;
+        }
+
+        _strokeChanged = false;
+        _deferPaintRefresh = true;
+        try
+        {
+            foreach (var point in points)
+            {
+                if (last is not { } from)
+                {
+                    ApplyTool(point.Position);
+                }
+                else if (point.Position != from)
+                {
+                    // One sprite pixel of travel per stamp keeps the trail continuous at any zoom
+                    double step = Zoom > 0 ? Zoom : 1;
+                    int stamps = Math.Max(1, (int)Math.Ceiling(Point.Distance(from, point.Position) / step));
+                    for (int i = 1; i <= stamps; i++)
+                        ApplyTool(from + (point.Position - from) * (i / (double)stamps));
+                }
+                last = point.Position;
+            }
+        }
+        finally
+        {
+            _deferPaintRefresh = false;
+        }
+        if (_strokeChanged && _sprite is { } sprite) OnPixelsChanged(sprite);
     }
 
     private void OnPixelsChanged(Sprite sprite)
@@ -1993,6 +2050,7 @@ public class SpriteView : Control
             ReplaceAllStroke = ActiveTool == PaintTool.Replace && e.ClickCount >= 2;
             if (!_pickingStroke) PaintStrokeStarted?.Invoke();
             if (_inverseStroke) InverseReplaceStarted?.Invoke();
+            _lastStrokePoint = p.Position;
             if (ReplaceAllStroke) ReplaceAll();
             else
             {
@@ -2091,7 +2149,7 @@ public class SpriteView : Control
             else UpdateSelection(e.GetPosition(this));
             return;
         }
-        if (_painting) { ApplyTool(e.GetPosition(this)); return; }
+        if (_painting) { ApplyStroke(e); return; }
         if (_grip != BoxGrip.None) { DragBox(e.GetPosition(this)); return; }
         if (!_panning && !_draggingSprite) return;
 
@@ -2169,6 +2227,8 @@ public class SpriteView : Control
         }
         if (_painting)
         {
+            ApplyStroke(e); // the pen can lift before its last move arrives
+            _lastStrokePoint = null;
             _painting = false;
             if (_pickingStroke) _pickingStroke = false;
             else PaintStrokeFinished?.Invoke();
