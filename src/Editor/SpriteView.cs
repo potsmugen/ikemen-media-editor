@@ -702,6 +702,7 @@ public class SpriteView : Control
             _pan = new Point(a.X - (a.X - o.X) * ratio - Bounds.Width / 2, a.Y - (a.Y - o.Y) * ratio - Bounds.Height / 2);
         }
         _zoomIdx = next;
+        ClampPan();
         RefreshCursorPosition();
         ZoomChanged?.Invoke();
         InvalidateVisual();
@@ -715,6 +716,7 @@ public class SpriteView : Control
         {
             _zoomIdx = Math.Clamp(value.ZoomIndex, 0, ZoomLevels.Length - 1); // the zoom levels may have changed in settings
             _pan = value.Pan;
+            ClampPan();
             RefreshCursorPosition();
             ZoomChanged?.Invoke();
             InvalidateVisual();
@@ -725,6 +727,7 @@ public class SpriteView : Control
     {
         _pan = default;
         _zoomIdx = ZoomOne;
+        ClampPan();
         RefreshCursorPosition();
         ZoomChanged?.Invoke();
         InvalidateVisual();
@@ -741,6 +744,7 @@ public class SpriteView : Control
                 best = i;
         _zoomIdx = best;
         _pan = default;
+        ClampPan();
         RefreshCursorPosition();
         ZoomChanged?.Invoke();
         InvalidateVisual();
@@ -792,6 +796,37 @@ public class SpriteView : Control
         return image;
     }
 
+    /// <summary>
+    /// Keeps the sprite from being panned out of the canvas, as Photoshop's hand tool does:
+    /// a sprite smaller than the canvas stays fully inside, and a larger one always covers
+    /// it, so empty canvas never shows past an edge. The axis stays inside too whenever it
+    /// fits alongside the sprite.
+    /// </summary>
+    private void ClampPan()
+    {
+        if (_sprite is not { Width: > 0, Height: > 0 } || _bitmap is null) return;
+        double viewWidth = Bounds.Width, viewHeight = Bounds.Height;
+        if (viewWidth <= 0 || viewHeight <= 0) return;
+        var image = ImageBounds();
+        var content = image.Union(new Rect(Origin.X, Origin.Y, 0, 0));
+        // Per axis: both when they fit, else just the sprite
+        _pan = new Point(
+            _pan.X + (content.Width <= viewWidth
+                ? ClampAxis(content.X, content.Width, viewWidth)
+                : ClampAxis(image.X, image.Width, viewWidth)),
+            _pan.Y + (content.Height <= viewHeight
+                ? ClampAxis(content.Y, content.Height, viewHeight)
+                : ClampAxis(image.Y, image.Height, viewHeight)));
+    }
+
+    /// <summary>Distance to move a start coordinate into the range where the image covers the view or fits fully inside it.</summary>
+    private static double ClampAxis(double start, double size, double view)
+    {
+        // Not the scroll bar's range: that one is for -start, this one for start
+        double end = view - size;
+        return Math.Clamp(start, Math.Min(0, end), Math.Max(0, end)) - start;
+    }
+
     /// <summary>One scroll axis: viewport start relative to the image start, over the range that keeps the image touching the viewport.</summary>
     public readonly record struct ScrollAxis(double Min, double Max, double Value, double Viewport, bool Needed);
 
@@ -817,6 +852,7 @@ public class SpriteView : Control
         if (img.Width <= 0 || img.Height <= 0) return;
         double d = -value - (horizontal ? img.X : img.Y);
         _pan = horizontal ? new Point(_pan.X + d, _pan.Y) : new Point(_pan.X, _pan.Y + d);
+        ClampPan();
         RefreshCursorPosition();
         InvalidateVisual();
     }
@@ -1213,6 +1249,13 @@ public class SpriteView : Control
         double a = ch.ArmLength * s;
         ctx.DrawLine(pen, new Point(o.X - a, ly), new Point(o.X + a, ly));
         ctx.DrawLine(pen, new Point(lx, o.Y - a), new Point(lx, o.Y + a));
+    }
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        // A resize can leave a panned sprite beyond the new edge
+        ClampPan();
     }
 
     public override void Render(DrawingContext ctx)
@@ -2210,6 +2253,7 @@ public class SpriteView : Control
         {
             if (_clearSelectionOnClick && Point.Distance(p, _selectPressPos) > SelectDragThreshold) _clearSelectionOnClick = false;
             _pan += d;
+            ClampPan();
             _dragFrom = p;
             RefreshCursorPosition();
             InvalidateVisual();

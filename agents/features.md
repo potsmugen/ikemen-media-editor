@@ -226,6 +226,11 @@ and constraints that are easy to miss when reading one code path in isolation.
   zooms at the pointer.
   A canvas with nothing to zoom (no sprite shown, e.g. none loaded) resets to 100% and ignores
   zoom; an animation frame whose sprite is missing keeps its zoom (`Show(preserveZoom)`).
+- **No overscroll**: panning, wheel/pinch zoom, Actual Size, Zoom to Fit, a restored tab view
+  and a canvas resize keep the sprite on the canvas, as Photoshop's hand tool does. A sprite
+  smaller than the canvas stays fully inside it; a larger one always covers it. The axis stays
+  inside too whenever it fits alongside the sprite. A sprite or frame change, Center Axis, and
+  dragging the sprite's axis or offset do not clamp the view.
 - **Canvas centering**: the sprite, animation and palette-preview canvas menus have Center Axis
   in Canvas (what a middle click does, `SpriteView.CenterAxis`) and Center Image in Canvas.
   The reference image has no axis, so it has only Center Image in Canvas.
