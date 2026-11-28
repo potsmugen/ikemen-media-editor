@@ -376,6 +376,28 @@ public class PaletteView : Control
         _collapseSelectionOnRelease = false;
     }
 
+    /// <summary>
+    /// Ends a box or drag-out gesture whose pointer capture went away without a release.
+    /// The selection stays, since an interrupted press is not a click that clears it.
+    /// </summary>
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (_boxActive)
+        {
+            _boxActive = false;
+            InvalidateVisual();
+            BoxSelected?.Invoke();
+        }
+        _boxArmed = false;
+        _boxBase = null;
+        _blankPress = false;
+        _pressedIndex = -1;
+        _dragArmed = false;
+        _dragStarted = false;
+        _collapseSelectionOnRelease = false;
+    }
+
     /// <summary>Selects every swatch the box touches, added to the selection a Ctrl press started from.</summary>
     private void ApplyBoxSelection()
     {

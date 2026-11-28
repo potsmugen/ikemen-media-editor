@@ -139,6 +139,11 @@ and constraints that are easy to miss when reading one code path in isolation.
   shape, Paint Mode or a layer with the mouse hands focus back to the canvas, so Space works
   straight after; keyboard activation leaves focus on the button, and a floated paint panel
   keeps its own. Help > Keyboard Shortcuts lists it under Mouse.
+- **Interrupted drags**: when the pointer capture goes away without a release (another window
+  or a menu takes it, Alt+Tab), the sprite and animation canvas end the stroke, pan, axis or
+  offset drag, box edit or selection drag as if released, closing its undo step; the palette
+  grid ends its box and drag-out gesture and keeps the selection. Hovering afterward never
+  keeps painting or dragging.
 - **Panel widths start fitted**: a side panel with no saved width is fitted to its contents
   on its tab's first layout, inside `LayoutUpdated`, so the fixed XAML width never shows.
   Trimmed or wrapped text doesn't widen it, except button labels: every Button, ToggleButton

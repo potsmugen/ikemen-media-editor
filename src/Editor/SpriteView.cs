@@ -819,8 +819,8 @@ public class SpriteView : Control
                 : ClampAxis(image.Y, image.Height, viewHeight)));
     }
 
-    /// <summary>Distance to move a start coordinate into the range where the image covers the view or fits fully inside it.</summary>
-    private static double ClampAxis(double start, double size, double view)
+    /// <summary>Distance to move a start coordinate into the range where the image covers the view or fits fully inside it. Shared with the reference image.</summary>
+    internal static double ClampAxis(double start, double size, double view)
     {
         // Not the scroll bar's range: that one is for -start, this one for start
         double end = view - size;
@@ -2357,6 +2357,56 @@ public class SpriteView : Control
         _panning = _draggingSprite = false;
         e.Pointer.Capture(null);
         UpdateHoverCursor(e.GetPosition(this), e.KeyModifiers);
+    }
+
+    /// <summary>
+    /// Ends a drag whose pointer capture went away without a release (another window or a
+    /// menu took the pointer). Without this the stroke, pan or axis drag stayed live, so the
+    /// next hover kept painting or moving the axis. Mirrors OnPointerReleased, with no final
+    /// position to apply.
+    /// </summary>
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (!DragInProgress) return; // an ordinary hand-off, e.g. a polygon corner's press
+
+        if (_painting)
+        {
+            _painting = false;
+            _lastStrokePoint = null;
+            if (_pickingStroke) _pickingStroke = false;
+            else PaintStrokeFinished?.Invoke(); // closes the undo step, as a release would
+        }
+        if (_draggingSprite)
+        {
+            _draggingSprite = false;
+            if (DragChangesOffset) OffsetDragFinished?.Invoke();
+            else AxisDragFinished?.Invoke();
+        }
+        if (_grip != BoxGrip.None)
+        {
+            if (SelectedBox >= 0 && SelectedBox < Boxes.Count) Boxes[SelectedBox].Normalize();
+            BoxEditFinished?.Invoke();
+            _editingBoxes.Clear();
+            _grip = BoxGrip.None;
+            _boxPressIndex = -1;
+        }
+        if (_movingSelection)
+        {
+            _movingSelection = false;
+            if (_selectDragged) { SelectionMoved?.Invoke(); SelectionMoveFinished?.Invoke(); }
+        }
+        if (_selecting)
+        {
+            _selecting = false;
+            _lassoPoints = null; // no last point to close the path at
+            _selectAddBase = null;
+            SelectionChanged?.Invoke();
+        }
+        _clearSelectionOnClick = false; // an interrupted press is not a click that clears
+        _panning = false;
+        InvalidateVisual();
+        Cursor = _lastMovePos is { } pos ? HoverCursor(pos, KeyModifiers.None) : Cursor.Default;
     }
 
     /// <summary>

@@ -195,6 +195,8 @@ Mouse and key conventions from other image editors (2026-11-28):
 
 ### Controls and layout
 
+- Better starting values for panel sizes, or run Reset Panel Sizes automatically the first
+  time (or whenever a panel has no saved size). Undecided which.
 - Some way to increase/decrease values faster with the mouse (Shift+wheel?); design undecided.
 - Customizable shortcuts: see features.md "Keyboard shortcuts". It compiles, and column widths
   measure at the largest of the dialog, window and tab font sizes. Left:
@@ -205,6 +207,50 @@ Mouse and key conventions from other image editors (2026-11-28):
   its two options in one line above them, which is a third shape to weigh.
 - Panel section headings (Axis, Tools, Layers, Transform, Palette Tools, ...): tried bold like the import
   dialog's sections (2026-11-21); little gain, reverted. Try another way to set them apart.
+
+### Canvas interaction (audit 2026-11-28)
+
+Verified by reading code; interaction triggers (capture loss, focus navigation) are unverified
+in the app. Ordered by suggested priority.
+
+- The reference image is the only canvas that can be panned or shrunk out of view: no clamp in
+  `ScratchImageView` (`:214-226`) while canvases use `ClampPan` (`SpriteView.cs:805`). Fix: reuse
+  the per-axis clamp. No decision needed.
+- Reference image middle button: a click resets zoom and position to fit/top-left
+  (`ScratchImageView.cs:236`), while the canvases center the axis at the current zoom
+  (`SpriteView.cs:1935`) and Help > Mouse says "middle-click recenters"
+  (`MainWindow.axaml.cs:2464`). Decide: center the image (keep zoom), or keep reset-to-fit and fix
+  the Help row and the class doc.
+- The palette grid has no keyboard navigation: it is focusable and takes focus on press
+  (`PaletteView.cs:77,249`) but has no `OnKeyDown`, so arrows do not move the swatch selection and
+  fall through to focus navigation (unverified). Decide Shift/Home/End semantics (plain arrows
+  alone are enough to start).
+- Zoom commands ignore the active tab: the four View items and Ctrl+±/0/9 are always enabled and
+  call `ActiveCanvas?.…`, which is null on Sounds, and `SyncViewMenu` never sets their enabled
+  state (`MainWindow.axaml.cs:1295,1811`). Disable them with a tip when no canvas responds. The
+  palette preview and reference image have no zoom percentage either (`UpdateCursorStatus` covers
+  tabs 0 and 2 only).
+- No edge auto-scroll while a selection, paint stroke or box drag is captured; the only way to
+  reach past the edge is to zoom out first.
+- Palette preview zoom and pan are not per project tab: `ShowDocument` clears the preview and only
+  `SpriteView`/`AnimView` are stored (`MainWindow.ProjectTabs.cs:235,246`; `Document.cs:44`), so
+  switching files resets it to 100%.
+- The timeline reports nothing under the pointer; `FrameTickAt` (`Timeline.cs:194`) exists and
+  `OnPointerMoved` runs only while pressed (`Timeline.cs:330`). A hover readout in the status bar
+  would match the waveform.
+- Interaction thresholds are hardcoded where the app otherwise uses settings: palette drag and
+  box threshold 6 px (`PaletteView.cs:325,336`), reference-image click slop 3 px
+  (`ScratchImageView.cs:23`), Zoom to Fit margin 24 px (`SpriteView.cs:739`).
+- `ScratchImageView.StepZoom` changes the zoom state and returns without a redraw when the fitted
+  scale is below the smallest level and the wheel turns down, so drawing and hit-testing disagree
+  until the next invalidate (`ScratchImageView.cs:113-126`). Rare (image over 8× the panel width
+  at the default levels), but a real state bug.
+- No pixel grid aid exists (checkerboard, bounds, guides and selection outlines do). Decide whether
+  it belongs in View next to Bounds and Guides.
+
+Rest of the audit found sound: zoom anchoring and clamping on the sprite, animation and preview
+canvases; scroll-bar ranges, sync and disabled-at-fit; Space+drag and focus loss; per-tab views;
+no camera move on Show, frame change or playback; cursors and box handles; status/empty states.
 
 ### Other
 
