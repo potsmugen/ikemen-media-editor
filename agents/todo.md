@@ -3,6 +3,10 @@
 What's left to build, what hasn't been tried in the app yet, and what to do
 before a release. Remove items once they're done or checked.
 
+Don't add checks here for changes the maintainer is testing with you in the current session.
+Under "Not yet checked in the app" list only what is left untested, and only edge cases and
+risky paths: leave out basic smoke checks (it opens, it shows, it runs without error).
+
 ## To do
 
 ### On-load popups
@@ -213,9 +217,6 @@ Mouse and key conventions from other image editors (2026-11-28):
 Verified by reading code; interaction triggers (capture loss, focus navigation) are unverified
 in the app. Ordered by suggested priority.
 
-- The reference image is the only canvas that can be panned or shrunk out of view: no clamp in
-  `ScratchImageView` (`:214-226`) while canvases use `ClampPan` (`SpriteView.cs:805`). Fix: reuse
-  the per-axis clamp. No decision needed.
 - Reference image middle button: a click resets zoom and position to fit/top-left
   (`ScratchImageView.cs:236`), while the canvases center the axis at the current zoom
   (`SpriteView.cs:1935`) and Help > Mouse says "middle-click recenters"

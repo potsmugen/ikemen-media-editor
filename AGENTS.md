@@ -195,10 +195,7 @@ don't drop it to chase the new request.
 
 ## Test checklists
 
-Don't add checks to `agents/todo.md` for changes the maintainer is testing with you in
-the current session. List under "Not yet checked in the app" only what is left untested.
-List only edge cases and risky paths there. Leave out basic smoke checks (it opens, it shows, it
-runs without error, etc).
+What belongs in `agents/todo.md` and what not to write there is stated at the top of that file.
 
 ## Reference notes
 

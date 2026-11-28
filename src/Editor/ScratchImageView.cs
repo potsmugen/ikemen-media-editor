@@ -15,7 +15,8 @@ namespace Editor;
 /// the decoded pixels this already has rather than reading back out of the
 /// displayed bitmap. Zoom and pan follow the sprite canvas's mouse buttons:
 /// wheel to zoom, middle-drag to pan, middle-click to put the view back,
-/// right-click for "Center Image in Canvas".
+/// right-click for "Center Image in Canvas". The image stays on the panel
+/// like the canvas's sprite: panned no further than its own edges.
 /// </summary>
 public class ScratchImageView : Control
 {
@@ -132,8 +133,25 @@ public class ScratchImageView : Control
             _pan = new Point(a.X - (a.X - o.X) * ratio, a.Y - (a.Y - o.Y) * ratio);
         }
         _zoomIdx = next;
+        ClampPan();
         InvalidateMeasure();
         InvalidateVisual();
+    }
+
+    /// <summary>
+    /// Keeps the image from being panned out of the panel, the canvases' rule: an image
+    /// smaller than the panel stays fully inside, a larger one always covers it.
+    /// </summary>
+    private void ClampPan()
+    {
+        if (_bitmap is null || _width <= 0 || _height <= 0) return;
+        double viewWidth = Bounds.Width, viewHeight = Bounds.Height;
+        if (viewWidth <= 0 || viewHeight <= 0) return;
+        double z = Zoom;
+        var o = ImageOrigin;
+        _pan = new Point(
+            _pan.X + SpriteView.ClampAxis(o.X, _width * z, viewWidth),
+            _pan.Y + SpriteView.ClampAxis(o.Y, _height * z, viewHeight));
     }
 
     /// <summary>Back to the fitted view: the whole image across the panel, with no pan.</summary>
@@ -151,7 +169,15 @@ public class ScratchImageView : Control
         if (_width == 0 || _height == 0) return;
         double z = Zoom;
         _pan = new Point((Bounds.Width - _width * z) / 2, (Bounds.Height - _height * z) / 2);
+        ClampPan();
         InvalidateVisual();
+    }
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        // A resize can leave a panned image beyond the new edge
+        ClampPan();
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -220,6 +246,7 @@ public class ScratchImageView : Control
             var p = e.GetPosition(this);
             if (Point.Distance(p, _panFrom) > ClickSlop) _panMoved = true;
             _pan += p - _panFrom;
+            ClampPan();
             _panFrom = p;
             InvalidateVisual();
         }

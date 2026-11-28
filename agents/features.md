@@ -670,7 +670,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   two colors selected, and Swap Colors unless exactly two are selected. The
   disabled item's tooltip says why. Unavailable actions are disabled, not answered with a popup.
 - **Reference image view** keeps its own zoom, independent of the canvas and preview. Like the
-  canvas, it draws and hit-tests at the pan snapped to whole device pixels.
+  canvas, it draws and hit-tests at the pan snapped to whole device pixels, and panning, wheel or
+  pinch zoom, Center Image and a panel resize keep it on the panel the same way: a smaller image
+  stays fully inside, a larger one always covers it.
 - **Canvas background images** follow the view pan when Follow pan is on, keeping their
   position relative to the sprite; tiled images keep the same phase.
 - **Checkerboard** has its own Scale with zoom and Follow pan (CheckerFollowZoom/Pan, both off:
