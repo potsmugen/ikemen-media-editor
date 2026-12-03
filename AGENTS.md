@@ -87,6 +87,9 @@ and keep them current. Open, unchecked work is in `agents/todo.md`.
 
   While an animation interpolates, the line under the canvas shows the current offset, scale, angle and alpha, and now also shows the time.
   ```
+  - Types: `feat:` is new user-visible behavior or capability. `refactor:` keeps behavior
+    the same while moving, relabeling or replacing controls, settings or code. `fix:` is
+    wrong behavior or output. A noticeable UI cleanup is still a refactor.
 - Line endings follow the GitHub convention: the repo stores LF, and the Windows
   checkout has CRLF (Git autocrlf). Keep each file's existing line endings when
   editing (read and write in binary/newline-preserving mode), never convert a

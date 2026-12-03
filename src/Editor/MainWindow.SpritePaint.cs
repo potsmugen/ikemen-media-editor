@@ -948,11 +948,12 @@ public partial class MainWindow
     {
         if (LayersToggle is null) return;
         bool on = PaintModeToggle.IsChecked == true;
+        bool indexed = _current?.Indexed is not null;
         bool hasTop = _paintTopLayer is not null;
-        LayersToggle.IsEnabled = on && _current?.Indexed is not null;
+        LayersToggle.IsEnabled = on && indexed;
         LayerPanel.IsVisible = LayersShown;
         // Layers are indexed-only; Add Layer comes back with true-color layers.
-        AddLayerButton.IsEnabled = on && !hasTop && _current?.Indexed is not null;
+        AddLayerButton.IsEnabled = on && !hasTop && indexed;
         DeleteLayerButton.IsEnabled = MergeLayersButton.IsEnabled = on && hasTop;
         BottomLayerButton.IsEnabled = TopLayerButton.IsEnabled = on && hasTop;
         BottomLayerButton.IsChecked = hasTop && !_paintOnTop; // no top layer: nothing to pick, so nothing shown as picked
@@ -961,5 +962,19 @@ public partial class MainWindow
         BottomLayerVisibleBox.IsChecked = _paintBottomVisible;
         TopLayerVisibleBox.IsEnabled = on && hasTop;
         TopLayerVisibleBox.IsChecked = _paintTopVisible;
+
+        // Tooltips say why a control is dimmed, not just what it does.
+        ToolTip.SetTip(LayersToggle, !on ? "Turn on Paint Mode first"
+            : !indexed ? "Layers are only for indexed sprites"
+            : "Shows the layer tools. Turning it off merges the visible layers.");
+        ToolTip.SetTip(BottomLayerButton, hasTop ? "The sprite's own pixels" : "Add a top layer first");
+        ToolTip.SetTip(TopLayerButton, hasTop
+            ? "An overlay above the sprite's own pixels; Commit merges it into the sprite" : "Add a top layer first");
+        ToolTip.SetTip(AddLayerButton, !indexed ? "Layers are only for indexed sprites"
+            : hasTop ? "There is already a top layer" : "Adds an empty top layer");
+        ToolTip.SetTip(DeleteLayerButton, hasTop ? "Discards the top layer's pixels" : "Add a top layer first");
+        ToolTip.SetTip(MergeLayersButton, hasTop ? "Flattens the visible layers into the bottom layer" : "Add a top layer first");
+        ToolTip.SetTip(BottomLayerVisibleBox, hasTop ? null : "Add a top layer first");
+        ToolTip.SetTip(TopLayerVisibleBox, hasTop ? "Hidden layers are left out of the sprite" : "Add a top layer first");
     }
 }

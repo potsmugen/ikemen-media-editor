@@ -644,15 +644,22 @@
                       </Border>
                     </StackPanel>
                     <Border Height="1" Background="{DynamicResource ThemeLine}" Margin="0,4" IsHitTestVisible="False" />
-                    <TextBlock Text="Layers" Foreground="{DynamicResource ThemeMutedText}" />
-                    <ToggleButton x:Name="LayersToggle" Content="Layers" Click="OnToggleLayers" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="Shows the layer tools. Turning it off merges the visible layers." />
+                    <CheckBox x:Name="LayersToggle" Content="Layers" Click="OnToggleLayers" IsEnabled="False"
+                              ToolTip.Tip="Shows the layer tools. Turning it off merges the visible layers." />
                     <Border x:Name="LayerPanel" IsVisible="False">
                       <StackPanel Spacing="{DynamicResource UiButtonGap}">
-                        <Grid ColumnDefinitions="*,Auto,*">
-                          <ToggleButton Grid.Column="0" x:Name="BottomLayerButton" Content="Bottom" Tag="Bottom" Click="OnSelectPaintLayer" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="Paint tools draw on the bottom layer" />
-                          <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
-                          <ToggleButton Grid.Column="2" x:Name="TopLayerButton" Content="Top" Tag="Top" Click="OnSelectPaintLayer" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                        ToolTip.Tip="Paint tools draw on the top layer, which Commit merges into the sprite" />
+                        <TextBlock Text="Active layer:" Foreground="{DynamicResource ThemeMutedText}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                          <RadioButton Grid.Column="0" x:Name="BottomLayerButton" Content="Bottom" GroupName="PaintLayer" Tag="Bottom" Click="OnSelectPaintLayer" IsEnabled="False"
+                                       HorizontalAlignment="Left" ToolTip.Tip="The sprite's own pixels" />
+                          <CheckBox Grid.Column="1" x:Name="BottomLayerVisibleBox" Content="Show" Click="OnBottomLayerVisibleChanged" IsEnabled="False" IsChecked="True"
+                                    ToolTip.Tip="Hidden layers are left out of the sprite" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto">
+                          <RadioButton Grid.Column="0" x:Name="TopLayerButton" Content="Top" GroupName="PaintLayer" Tag="Top" Click="OnSelectPaintLayer" IsEnabled="False"
+                                       HorizontalAlignment="Left" ToolTip.Tip="An overlay above the sprite's own pixels; Commit merges it into the sprite" />
+                          <CheckBox Grid.Column="1" x:Name="TopLayerVisibleBox" Content="Show" Click="OnTopLayerVisibleChanged" IsEnabled="False" IsChecked="True"
+                                    ToolTip.Tip="Hidden layers are left out of the sprite" />
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto,*">
                           <Button Grid.Column="0" x:Name="AddLayerButton" Content="Add Layer" Click="OnAddPaintLayer" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -663,9 +670,6 @@
                         </Grid>
                         <Button x:Name="MergeLayersButton" Content="Merge" Click="OnMergeLayers" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 ToolTip.Tip="Flattens the visible layers into the bottom layer" />
-                        <CheckBox x:Name="BottomLayerVisibleBox" Content="Show bottom" Click="OnBottomLayerVisibleChanged" IsEnabled="False" IsChecked="True" />
-                        <CheckBox x:Name="TopLayerVisibleBox" Content="Show top" Click="OnTopLayerVisibleChanged" IsEnabled="False" IsChecked="True"
-                                  ToolTip.Tip="Hidden layers are left out of the sprite" />
                       </StackPanel>
                     </Border>
                   </StackPanel>

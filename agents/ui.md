@@ -27,6 +27,9 @@ https://plugins.jetbrains.com/docs/intellij/checkbox.html)
   clear from the label, use two radio buttons instead.
 - Start a radio group with a group label ending in a colon. If the group can be turned on or
   off, a checkbox or radio button serves as its label.
+- Match the control to the job: a button invokes an action, a checkbox is an on/off for one
+  setting or a whole section (the Layers header), and a one-of-N choice is a radio group or a
+  segmented control (Bottom/Top).
 
 Labels (radio button, checkbox and other control labels)
 - Sentence capitalization, no ending punctuation, imperative verbs, no negation, short.

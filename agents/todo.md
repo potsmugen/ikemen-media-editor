@@ -73,6 +73,10 @@ Verified unless noted.
   buttons vs the sprite Flip/Rotate, what a lift leaves behind, clip vs shift at the edges.
 
 Select tool gaps against image editor conventions:
+- Dragging inside an existing selection moves the marquee only today (a floating paste moves
+  its block). Check the convention in image editors: does the Select tool move the outline,
+  or lift and move the selected pixels? Decide whether a modifier or a separate Move action
+  moves the pixels, and what a lift leaves behind.
 - Subtract for every Select shape (Alt in Photoshop, Ctrl in GIMP). Decide the modifier; on
   Windows, Alt can focus the menu bar. Shift already adds, read when a shape starts.
 - Lasso and Polygon: Alt switches between freehand and polygon mid-shape.
