@@ -47,7 +47,7 @@ public sealed class Settings
     // in settings.json can't wedge the editor.
 
     // General
-    public const int DefaultMaxRecentFiles = 10, DefaultUndoLimit = 200, DefaultSplashMilliseconds = 1000;
+    public const int DefaultMaxRecentFiles = 20, DefaultUndoLimit = 200, DefaultSplashMilliseconds = 1000;
     public const double DefaultUndoMergeSeconds = 1, DefaultTabDragThresholdPixels = 6;
     public const double DefaultDragScrollEdgePixels = 32, DefaultDragScrollRowsPerSecond = 30;
     /// <summary>Scroll bars shrink to a thin line when the pointer leaves (Avalonia's auto-hide).
