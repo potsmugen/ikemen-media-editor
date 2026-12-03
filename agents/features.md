@@ -179,10 +179,17 @@ and constraints that are easy to miss when reading one code path in isolation.
   active. The first click's square is undone first so no pixel is replaced twice, and both
   clicks are one undo step, "replace all".
 - **Selection and paste**: Paste floats the block where it was copied and switches to Select.
-  Dragging it past the sprite's edge clips the off-canvas part until Commit, and transparent
-  pasted pixels leave the pixels under them. Delete clears the floating block and puts back the
-  pixels it covered, as a floating selection does in an image editor; the selection is
-  cleared with it, and Undo puts the pasted block back. The selection shows only with the Select tool;
+  Nothing is written into the sprite until Commit: the canvas draws the block over the sprite,
+  transparent pasted pixels show what is under them, and dragging only moves it (past the
+  sprite's edge too, clipped until Commit). Delete drops the block and leaves the pixels under it
+  alone; the selection is cleared with it, and Undo puts the pasted block back. Copy takes the
+  floating block itself, not the pixels under it, and a Magic Wand click or the canvas right-click
+  pick sees the block, not what it covers. Starting another
+  selection, stroke, tool, palette merge or layer operation stamps a still-floating block first
+  (with layers on it is already stamped); Render Sprite Blending off draws the block opaque like
+  the sprite, except pixels that Commit leaves as the ones under them. With layers on, Paste
+  stamps into the active layer at once and every
+  drag restamps it, as the block has to land in a layer. The selection shows only with the Select tool;
   switching tools or leaving Paint Mode clears it. With every Select shape, Esc cancels a
   shape in progress (a Rectangle or Lasso drag, Polygon corners), else clears the selection;
   it can't be undone, and a selection being moved ignores it. Copy needs a selection, Paste a
@@ -250,7 +257,7 @@ and constraints that are easy to miss when reading one code path in isolation.
   The reference image has no axis, so it has only Center Image in Canvas, and its middle click
   does that: it centers the image at the current zoom, like the canvases.
 - **Paint history**: the pending session has its own undo, one step per stroke, fill, paste
-  (and its delete), selection drag, layer operation or layer show/hide. Undo past the start closes the empty
+  (and its move, stamp and delete), selection drag, layer operation or layer show/hide. Undo past the start closes the empty
   session and continues in the main history. If `PaintUndoLimit` (default 100) dropped steps
   and changes remain, Undo stops with a status note. Commit records one main step.
 - **Pending sessions**: paint and sound edits apply live, commit as one undo step, and ask

@@ -215,7 +215,9 @@ public partial class MainWindow
                 await Dialogs.ShowMessage(this, "Cannot Merge Palettes", "Every selected SFF palette is a link. Unlink one first.");
                 return;
             }
-            if (!await SettlePendingColorAdjust() || !ReferenceEquals(_file, file)) return;
+            // A float or stroke session must become pixels before the merge remaps them
+            if (!await SettlePendingColorAdjust() || !await ResolvePendingPaintBeforeSwitch()
+                || !ReferenceEquals(_file, file)) return;
 
             var users = PlanPaletteMergeUsers(file, chosen);
             if (users.Blocked.Count > 0)

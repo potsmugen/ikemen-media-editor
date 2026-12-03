@@ -1010,6 +1010,7 @@ public partial class MainWindow
         CancelPaletteLinkPick(restoreSelection: false);
         _paintBaseline = null;
         _paintBaselineSprite = null;
+        _floatingPaste = null;
         ClearPaintHistory();
         PaintCommitButton.IsEnabled = PaintResetButton.IsEnabled = false;
         _soundEditBaseline = null;

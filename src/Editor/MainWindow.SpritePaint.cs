@@ -31,7 +31,13 @@ public partial class MainWindow
     private bool _paintBaselineDirty;
     private Sprite? _paintBaselineSprite;
     private (PaintPixels Pixels, int Width, int Height, int X, int Y, bool[]? Mask)? _pixelClipboard;
-    private (Sprite Sprite, PaintPixels Before, int Width, int Height, int SourceWidth, PaintPixels Block)? _floatingPaste;
+    /// <summary>
+    /// A pasted block that is still floating. StampedBefore is set only when layers forced an
+    /// immediate stamp, since the block then has to land in the active layer; otherwise the
+    /// sprite's pixels are untouched until Commit.
+    /// </summary>
+    private sealed record FloatingPasteState(Sprite Sprite, FloatingPaste Block, PaintPixels? StampedBefore);
+    private FloatingPasteState? _floatingPaste;
 
     /// <summary>The base layer while a top layer exists; null otherwise. Holds the sprite's own pixels, without the top.</summary>
     private byte[]? _paintBaseLayer;
@@ -52,7 +58,7 @@ public partial class MainWindow
         SpriteCanvas.SelectionChanged += OnSelectionChanged;
         SpriteCanvas.SelectionStarted += SettleFloatingPaste;
         SpriteCanvas.SelectionMoved += OnSelectionMoved;
-        SpriteCanvas.SelectionMoveFinished += () => PaintStep("move selection");
+        SpriteCanvas.SelectionMoveFinished += OnSelectionMoveFinished;
         SpriteCanvas.ColorPicked += OnPaintColorPicked;
         SpriteCanvas.PaintColorChanged += RefreshPaintColorSquare;
 
@@ -74,7 +80,7 @@ public partial class MainWindow
         {
             if (PaintModeToggle.IsChecked != true && _paintBaseline is not null)
             {
-                if (!PendingPaintChanged())
+                if (!PaintHasContentToKeep())
                 {
                     DropPendingPaint(); // nothing to keep
                 }
@@ -112,6 +118,7 @@ public partial class MainWindow
         if (!on)
         {
             SettleFloatingPaste();
+            SpriteCanvas.SetFloatingPaste(null);
             SpriteCanvas.SetSelection(null);
         }
         UpdateSelectionControls();
@@ -357,22 +364,41 @@ public partial class MainWindow
 
     private void OnSelectionChanged() => UpdateSelectionControls();
 
+    private void OnSelectionMoveFinished()
+    {
+        PaintStep("move selection");
+        // A move is a pending change of its own, so it counts as unsaved after a save.
+        if (_floatingPaste is not null) MarkPaintPendingDirty();
+    }
+
     private void OnSelectionMoved()
     {
         if (_floatingPaste is not { } floating || !ReferenceEquals(floating.Sprite, _current)
-            || SpriteCanvas.Selection is not { } selection || ActivePaintPixels() is not { } target)
+            || SpriteCanvas.Selection is not { } selection)
             return;
         var sprite = floating.Sprite;
-        // Rebuilt from the pre-paste pixels each time, so a block dragged off the edge comes back intact.
-        var pixels = floating.Before.Snapshot();
-        int bpp = pixels.TrueColor ? 4 : 1;
-        StampPixels(floating.Block.Data, floating.SourceWidth * bpp, floating.Width, floating.Height,
-            pixels.Data, bpp, sprite.Width, sprite.Height, selection.X, selection.Y);
-        Array.Copy(pixels.Data, target.Data, pixels.Data.Length);
-        RecomposePaintLayers();
-        sprite.PixelsDirty = true;
-        SpriteCanvas.Show(sprite, ActivePalette(), _showMask);
-        MarkPaintPendingDirty();
+        floating.Block.X = selection.X;
+        floating.Block.Y = selection.Y;
+        if (floating.StampedBefore is { } before)
+        {
+            if (ActivePaintPixels() is not { } target) return;
+            // Rebuilt from the pre-paste pixels each time, so a block dragged off the edge comes back intact.
+            var pixels = before.Snapshot();
+            int bpp = pixels.TrueColor ? 4 : 1;
+            StampPixels(floating.Block.Data, floating.Block.Width * bpp,
+                Math.Min(floating.Block.Width, sprite.Width), Math.Min(floating.Block.Height, sprite.Height),
+                pixels.Data, bpp, sprite.Width, sprite.Height, selection.X, selection.Y);
+            Array.Copy(pixels.Data, target.Data, pixels.Data.Length);
+            RecomposePaintLayers();
+            sprite.PixelsDirty = true;
+            SpriteCanvas.Show(sprite, ActivePalette(), _showMask);
+            MarkPaintPendingDirty();
+        }
+        else
+        {
+            // Only the block's place changes; the pixels stay as they were until Commit.
+            SpriteCanvas.SetFloatingPaste(floating.Block);
+        }
         UpdateSelectionControls();
     }
 
@@ -434,32 +460,52 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Delete on a floating paste removes the pasted pixels and reveals what they covered,
-    /// like clearing a floating selection in an image editor. The selection goes with it,
-    /// since it only bounded the paste, and the session records the removal, so Undo brings
-    /// the pasted pixels back.
+    /// Delete on a floating paste drops the block, like clearing a floating selection in an
+    /// image editor. A block that was stamped already (layers on) puts back what it covered.
+    /// The selection goes with it, since it only bounded the paste, and the session records
+    /// the removal, so Undo brings the block back.
     /// </summary>
     private bool DeleteFloatingPaste()
     {
         if (_floatingPaste is not { } floating || !ReferenceEquals(floating.Sprite, _current)) return false;
-        if (ActivePaintPixels() is not { } target || target.Data.Length != floating.Before.Data.Length
-            || target.TrueColor != floating.Before.TrueColor) return false;
+        bool stamped = floating.StampedBefore is not null;
+        if (floating.StampedBefore is { } before)
+        {
+            if (ActivePaintPixels() is not { } target || target.Data.Length != before.Data.Length
+                || target.TrueColor != before.TrueColor) return false;
 
-        Array.Copy(floating.Before.Data, target.Data, target.Data.Length);
+            Array.Copy(before.Data, target.Data, target.Data.Length);
+            RecomposePaintLayers(); // the block may have gone into a layer
+        }
+
         _floatingPaste = null;
+        SpriteCanvas.SetFloatingPaste(null);
         SpriteCanvas.SetSelection(null); // the marquee only bounded the paste
-        RecomposePaintLayers(); // the block may have gone into a layer
-        floating.Sprite.PixelsDirty = PaintSessionHasChanges() || _paintBaselineDirty;
-        SpriteCanvas.Show(floating.Sprite, ActivePalette(), _showMask);
+        if (stamped)
+        {
+            floating.Sprite.PixelsDirty = PaintSessionHasChanges() || _paintBaselineDirty;
+            SpriteCanvas.Show(floating.Sprite, ActivePalette(), _showMask);
+        }
         PaintStep("delete paste");
         SyncDirtyFromUndo();
-        StatusText.Text = "Deleted the pasted selection; the pixels under it are back.";
+        StatusText.Text = floating.StampedBefore is null
+            ? "Deleted the floating selection."
+            : "Deleted the pasted selection; the pixels under it are back.";
         return true;
     }
 
     private void OnCopySelection(object? sender, RoutedEventArgs e)
     {
         if (_current is not { Width: int w, Height: int h } sprite || SpriteCanvas.Selection is not { } selection) return;
+        // A floating block is not in the pixels yet, so Copy takes the block itself.
+        if (_floatingPaste is { } floating && ReferenceEquals(floating.Sprite, sprite))
+        {
+            var block = floating.Block;
+            _pixelClipboard = (new PaintPixels(block.Data, block.TrueColor), block.Width, block.Height, block.X, block.Y, block.Mask);
+            UpdateSelectionControls();
+            StatusText.Text = $"Copied selection {block.Width}×{block.Height}.";
+            return;
+        }
         if (PaintPixels.From(sprite) is not { } pixels) return;
         int bpp = pixels.TrueColor ? 4 : 1;
         var copy = new byte[selection.Width * selection.Height * bpp]; // off-canvas and off-lasso parts stay transparent
@@ -478,7 +524,9 @@ public partial class MainWindow
     /// <summary>
     /// Pastes the clipboard back at the spot it was copied from, as a floating
     /// selection, switching to the Select tool so it can be dragged right away.
-    /// Clamped to the sprite if it has shrunk since the copy.
+    /// Clamped to the sprite if it has shrunk since the copy. The block is only
+    /// drawn until Commit, unless layers are on: then it has to land in the
+    /// active layer at once.
     /// </summary>
     private void OnPasteSelection(object? sender, RoutedEventArgs e)
     {
@@ -494,20 +542,30 @@ public partial class MainWindow
         int y = Math.Clamp(clip.Y, 0, sprite.Height - height);
 
         OnPaintStrokeStarted(); // also settles any earlier floating paste
-        var beforePaste = target.Snapshot();
-        int bpp = target.TrueColor ? 4 : 1;
-        StampPixels(clip.Pixels.Data, clip.Width * bpp, width, height, target.Data, bpp, sprite.Width, sprite.Height, x, y);
-        RecomposePaintLayers();
+        bool layersOn = _paintBaseLayer is not null;
+        PaintPixels? beforePaste = null;
+        if (layersOn)
+        {
+            beforePaste = target.Snapshot();
+            int bpp = target.TrueColor ? 4 : 1;
+            StampPixels(clip.Pixels.Data, clip.Width * bpp, width, height, target.Data, bpp, sprite.Width, sprite.Height, x, y);
+            RecomposePaintLayers();
+            sprite.PixelsDirty = true;
+        }
 
-        _floatingPaste = (sprite, beforePaste, width, height, clip.Width, new PaintPixels(clip.Pixels.Data, target.TrueColor));
+        var block = new FloatingPaste(clip.Pixels.Data, target.TrueColor, clip.Width, clip.Height, clip.Mask, x, y);
+        _floatingPaste = new FloatingPasteState(sprite, block, beforePaste);
+        SpriteCanvas.SetFloatingPaste(layersOn ? null : block);
         OnSelectPaintTool(SelectionToolButton, new RoutedEventArgs());
-        SpriteCanvas.SetSelection(new PixelSelection(x, y, clip.Width, clip.Height, clip.Mask)); // clamped and cropped like width/height
-        sprite.PixelsDirty = true;
-        SpriteCanvas.Show(sprite, ActivePalette(), _showMask);
+        // Kept unclamped so the marquee matches a block that hangs past the sprite's edge
+        SpriteCanvas.SetSelection(new PixelSelection(x, y, clip.Width, clip.Height, clip.Mask), clampToSprite: false);
+        if (layersOn) SpriteCanvas.Show(sprite, ActivePalette(), _showMask);
         MarkPaintPendingDirty();
         PaintStep("paste");
         SyncPaintButtons();
-        StatusText.Text = $"Pasted floating selection {width}×{height}. Drag it, then commit.";
+        StatusText.Text = layersOn
+            ? $"Pasted floating selection {width}×{height}. Drag it, then commit."
+            : $"Pasted floating selection {width}×{height}. Move it freely; Commit stamps it.";
     }
 
     private void OnCommitPaint(object? sender, RoutedEventArgs e) => CommitPendingPaint();
@@ -538,6 +596,7 @@ public partial class MainWindow
             return;
         }
 
+        StampFloatingPaste(); // a block that was only drawn becomes pixels now
         bool changed = PaintPixels.From(sprite) is { } after && !before.Same(after);
         if (changed)
         {
@@ -556,6 +615,7 @@ public partial class MainWindow
         _paintBaseline = null;
         _paintBaselineSprite = null;
         _floatingPaste = null;
+        SpriteCanvas.SetFloatingPaste(null);
         ClearPaintLayers(); // the sprite already shows the flattened result
         ClearPaintHistory();
         SyncPaintButtons();
@@ -578,6 +638,7 @@ public partial class MainWindow
         _paintBaseline = null;
         _paintBaselineSprite = null;
         _floatingPaste = null;
+        SpriteCanvas.SetFloatingPaste(null);
         ClearPaintLayers();
         ClearPaintHistory();
         SyncPaintButtons();
@@ -601,12 +662,16 @@ public partial class MainWindow
         _paintBaseline is { } before && _paintBaselineSprite is not null
         && PaintPixels.From(_paintBaselineSprite) is { } now && !before.Same(now);
 
+    /// <summary>Worth asking about when leaving: pixels changed or a block floats. An empty layer alone is dropped.</summary>
+    private bool PaintHasContentToKeep() => PendingPaintChanged() || _floatingPaste is not null;
+
     /// <summary>Ends a pending session without applying or undoing it: its baseline no longer matches the sprite.</summary>
     private void DissolvePaintSession()
     {
         _paintBaseline = null;
         _paintBaselineSprite = null;
         _floatingPaste = null;
+        SpriteCanvas.SetFloatingPaste(null);
         ClearPaintLayers();
         ClearPaintHistory();
         SyncPaintButtons();
@@ -623,7 +688,7 @@ public partial class MainWindow
     private async Task<bool> ResolvePendingPaintBeforeSwitch()
     {
         if (_paintBaseline is null) return true;
-        if (!PendingPaintChanged())
+        if (!PaintHasContentToKeep())
         {
             DropPendingPaint(); // nothing to commit, e.g. only an empty layer was added
             return true;
@@ -715,6 +780,7 @@ public partial class MainWindow
         if (RefuseBorrowerEdit(sprite, "add a layer to")) return;
 
         EnsurePaintHistory();
+        SettleFloatingPaste(); // the layer starts from what is already there
         CapturePaintBaseline();
         _paintBaseLayer = (byte[])pixels.Clone();
         _paintTopLayer = new byte[pixels.Length];
@@ -810,8 +876,50 @@ public partial class MainWindow
     /// <summary>The pixels of the layer the tools draw on, or null when there is no top layer (the sprite's own pixels are used).</summary>
     private byte[]? ActivePaintLayerPixels() => _paintOnTop ? _paintTopLayer : _paintBaseLayer;
 
-    /// <summary>A stroke, paste or drag can't be half-finished across a layer change, so it is settled first.</summary>
-    private void SettleFloatingPaste() => _floatingPaste = null;
+    /// <summary>
+    /// A stroke, paste, selection or layer change can't be half-finished across it, so a
+    /// floating paste is settled first: a block that was only drawn is stamped now, and a
+    /// block that layers already stamped just stops floating.
+    /// </summary>
+    private void SettleFloatingPaste()
+    {
+        if (_floatingPaste is not { } floating) return;
+        if (floating.StampedBefore is null) StampFloatingPaste();
+        else
+        {
+            _floatingPaste = null;
+            SpriteCanvas.SetFloatingPaste(null);
+        }
+    }
+
+    /// <summary>Turns a floating block into pixels at its current place, as Commit does.</summary>
+    private void StampFloatingPaste()
+    {
+        if (_floatingPaste is not { StampedBefore: null } floating) return;
+        EnsurePaintHistory(); // the stamp becomes a step of its own
+        var sprite = floating.Sprite;
+        var block = floating.Block;
+        if (!ReferenceEquals(sprite, _current) || ActivePaintPixels() is not { } target
+            || target.TrueColor != block.TrueColor)
+        {
+            // The sprite can't take the block anymore; drop it rather than paint it somewhere else.
+            _floatingPaste = null;
+            SpriteCanvas.SetFloatingPaste(null);
+            return;
+        }
+
+        int bpp = block.TrueColor ? 4 : 1;
+        StampPixels(block.Data, block.Width * bpp, Math.Min(block.Width, sprite.Width),
+            Math.Min(block.Height, sprite.Height), target.Data, bpp, sprite.Width, sprite.Height, block.X, block.Y);
+        RecomposePaintLayers();
+        sprite.PixelsDirty = true;
+        _floatingPaste = null;
+        SpriteCanvas.SetFloatingPaste(null);
+        SpriteCanvas.Show(sprite, ActivePalette(), _showMask);
+        MarkPaintPendingDirty();
+        PaintStep("stamp paste");
+        SyncPaintButtons();
+    }
 
     /// <summary>Re-flattens, points the canvas at the active layer, and redraws after the layers change.</summary>
     private void AfterPaintLayersChanged()

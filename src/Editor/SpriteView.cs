@@ -71,6 +71,21 @@ public readonly record struct PixelSelection(int X, int Y, int Width, int Height
 }
 
 /// <summary>
+/// A pasted block floating over the sprite until it is stamped or dropped. X and Y are
+/// sprite coordinates and change as the block is dragged; the pixels themselves don't.
+/// </summary>
+public sealed class FloatingPaste(byte[] data, bool trueColor, int width, int height, bool[]? mask, int x, int y)
+{
+    public byte[] Data { get; } = data;
+    public bool TrueColor { get; } = trueColor;
+    public int Width { get; } = width;
+    public int Height { get; } = height;
+    public bool[]? Mask { get; } = mask;
+    public int X { get; set; } = x;
+    public int Y { get; set; } = y;
+}
+
+/// <summary>
 /// The pixel data Paint Mode edits: a sprite's indexed bytes (one per pixel,
 /// index 0 transparent) or its true-color bytes (BGRA, four per pixel, a zeroed
 /// pixel transparent — what the eraser writes and what 24-bit sources arrive
@@ -302,6 +317,67 @@ public class SpriteView : Control
     /// </summary>
     public byte[]? PaintTarget { get; set; }
 
+    private FloatingPaste? _floatingPaste;
+    private WriteableBitmap? _floatingBitmap;
+    /// <summary>The block data and palette _floatingBitmap was built from.</summary>
+    private byte[]? _floatingBitmapData;
+    private Palette? _floatingBitmapPalette;
+    private bool _floatingBitmapShowMask;
+
+    /// <summary>Draws a pasted block over the sprite, or clears it with null. Its X and Y may change between calls.</summary>
+    public void SetFloatingPaste(FloatingPaste? paste)
+    {
+        _floatingPaste = paste;
+        RebuildFloatingBitmap();
+        InvalidateVisual();
+    }
+
+    private void RebuildFloatingBitmap()
+    {
+        if (_floatingPaste is not { Width: > 0, Height: > 0 } floating)
+        {
+            _floatingBitmap?.Dispose();
+            _floatingBitmap = null;
+            _floatingBitmapData = null;
+            _floatingBitmapPalette = null;
+            return;
+        }
+        if (ReferenceEquals(_floatingBitmapData, floating.Data) && ReferenceEquals(_floatingBitmapPalette, _palette)
+            && _floatingBitmapShowMask == _showMask) return;
+
+        _floatingBitmap?.Dispose();
+        var bgra = new byte[floating.Width * floating.Height * 4];
+        if (floating.TrueColor)
+        {
+            Array.Copy(floating.Data, bgra, Math.Min(floating.Data.Length, bgra.Length));
+            if (_showMask)
+                for (int i = 3; i < bgra.Length; i += 4)
+                    if (bgra[i] != 0) bgra[i] = 255; // raw view; alpha 0 still leaves what is under it
+        }
+        else
+        {
+            var colors = _palette?.Colors ?? [];
+            int count = Math.Min(floating.Width * floating.Height, floating.Data.Length);
+            for (int i = 0; i < count; i++)
+            {
+                int index = floating.Data[i];
+                if (index == Sprite.TransparentIndex) continue; // Commit leaves what is under it
+                var c = index < colors.Length ? colors[index] : default;
+                bgra[i * 4] = c.B;
+                bgra[i * 4 + 1] = c.G;
+                bgra[i * 4 + 2] = c.R;
+                bgra[i * 4 + 3] = _showMask ? (byte)255 : c.A;
+            }
+        }
+        _floatingBitmap = new WriteableBitmap(new PixelSize(floating.Width, floating.Height),
+            new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Unpremul);
+        using (var fb = _floatingBitmap.Lock())
+            System.Runtime.InteropServices.Marshal.Copy(bgra, 0, fb.Address, bgra.Length);
+        _floatingBitmapData = floating.Data;
+        _floatingBitmapPalette = _palette;
+        _floatingBitmapShowMask = _showMask;
+    }
+
     /// <summary>Raised after a paint tool changes pixels and before the canvas redraws, so the owner can flatten layers first.</summary>
     public event Action? PixelsPainted;
 
@@ -378,13 +454,20 @@ public class SpriteView : Control
     /// <summary>The current rectangular pixel selection, if any.</summary>
     public PixelSelection? Selection => _selection;
 
-    /// <summary>Sets a pixel selection, clamped to the currently displayed sprite.</summary>
-    public void SetSelection(PixelSelection? selection)
+    /// <summary>
+    /// Sets a pixel selection, clamped to the currently displayed sprite. A floating paste's
+    /// marquee passes clampToSprite false, since the block may hang past the sprite's edge.
+    /// </summary>
+    public void SetSelection(PixelSelection? selection, bool clampToSprite = true)
     {
         _polygonPoints = null; // switching tools, leaving Paint Mode or pasting drops a polygon in progress
         if (selection is null || _sprite is null)
         {
             _selection = null;
+        }
+        else if (!clampToSprite)
+        {
+            _selection = selection.Value;
         }
         else
         {
@@ -584,12 +667,14 @@ public class SpriteView : Control
             _selection = null;
             _polygonPoints = null;
             _selectAddBase = null;
+            SetFloatingPaste(null); // a block belongs to the sprite it was pasted into
             SelectionChanged?.Invoke();
             UpdateSelectionTimer();
         }
         _palette = palette;
         _showMask = showMask;
         RefreshBitmap();
+        RebuildFloatingBitmap(); // a new palette repaints a floating block
         InvalidateVisual();
     }
 
@@ -1353,6 +1438,14 @@ public class SpriteView : Control
             if (ShowBounds) ctx.DrawRectangle(EdgePen, InsetFor(dst, EdgePen.Thickness));
         }
 
+        // The floating block sits over the sprite; a transparent pasted pixel shows what is under it.
+        if (_floatingPaste is { } floating && _floatingBitmap is not null)
+        {
+            var sr = SpriteRect();
+            ctx.DrawImage(_floatingBitmap, new Rect(0, 0, floating.Width, floating.Height),
+                new Rect(sr.X + floating.X * Zoom, sr.Y + floating.Y * Zoom, floating.Width * Zoom, floating.Height * Zoom));
+        }
+
         if (hasOnion && OnionOnTop) DrawOnionImage();
 
         var clsn = ClsnStyle.Current;
@@ -1700,6 +1793,31 @@ public class SpriteView : Control
     {
         if (_sprite is not { } sp) return;
         if (!TryPixelAt(p, out int x, out int y)) return;
+        // A floating block draws over the sprite: pick what it would stamp, not the pixel under it.
+        if (_floatingPaste is { } floating
+            && x >= floating.X && y >= floating.Y && x < floating.X + floating.Width && y < floating.Y + floating.Height)
+        {
+            int b = (y - floating.Y) * floating.Width + (x - floating.X);
+            int bpp = floating.TrueColor ? 4 : 1;
+            int o = b * bpp;
+            if (o + bpp <= floating.Data.Length)
+            {
+                if (floating.TrueColor)
+                {
+                    if (floating.Data[o + 3] != 0)
+                    {
+                        ColorPickedValue?.Invoke(new Rgba(floating.Data[o + 2], floating.Data[o + 1], floating.Data[o], floating.Data[o + 3]));
+                        return;
+                    }
+                }
+                else if (floating.Data[o] != Sprite.TransparentIndex)
+                {
+                    PaintColorIndex = floating.Data[o];
+                    ColorPicked?.Invoke(PaintColorIndex);
+                    return;
+                }
+            }
+        }
         int i = y * sp.Width + x;
 
         if (sp.Indexed is { } idx)
@@ -2665,6 +2783,8 @@ public class SpriteView : Control
     /// </summary>
     private void StartMagicWand(Point point, bool addToSelection = false)
     {
+        // Settle a floating paste first, so the wand picks the visible block it just stamped
+        SelectionStarted?.Invoke();
         if (_sprite is not { } sprite || PaintPixels.From(sprite) is not { } pixels) return; // layers are indexed-only, so on true color the wand reads the sprite
         if (!TryPixelAt(point, out int x, out int y)) return;
         byte[] data = pixels.TrueColor ? pixels.Data : PaintTarget ?? pixels.Data;
@@ -2672,7 +2792,6 @@ public class SpriteView : Control
         _selection = addToSelection && _selection is { } existing
             ? UnionSelections(existing, wand)
             : wand;
-        SelectionStarted?.Invoke();
         SelectionChanged?.Invoke();
         InvalidateVisual();
         UpdateSelectionTimer();

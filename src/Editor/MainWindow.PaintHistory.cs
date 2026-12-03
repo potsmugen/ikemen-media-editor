@@ -10,8 +10,11 @@ namespace Editor;
 /// </summary>
 public partial class MainWindow
 {
-    /// <summary>The sprite's pixels and the layers at one point in the session. Layers stay indexed-only.</summary>
-    private sealed record PaintState(PaintPixels Pixels, bool Dirty, byte[]? Base, byte[]? Top, bool TopVisible, bool BottomVisible);
+    /// <summary>A floating paste as the session recorded it: where the block is, and the pixels it draws.</summary>
+    private sealed record FloatState(int X, int Y, byte[] Data, bool TrueColor, int Width, int Height, bool[]? Mask);
+
+    /// <summary>The sprite's pixels, the layers and any floating paste at one point in the session. Layers stay indexed-only.</summary>
+    private sealed record PaintState(PaintPixels Pixels, bool Dirty, byte[]? Base, byte[]? Top, bool TopVisible, bool BottomVisible, FloatState? Float);
 
     private readonly List<PaintState> _paintStates = [];
     /// <summary>_paintStepNames[i] turns _paintStates[i] into _paintStates[i + 1].</summary>
@@ -22,21 +25,33 @@ public partial class MainWindow
     private bool CanPaintUndo => _paintStatePos > 0 && ReferenceEquals(_paintHistorySprite, _current);
     private bool CanPaintRedo => _paintStatePos >= 0 && _paintStatePos < _paintStates.Count - 1 && ReferenceEquals(_paintHistorySprite, _current);
 
-    /// <summary>The session differs from where it started: pixels changed, or a top layer exists.</summary>
-    private bool PaintSessionHasChanges() => PendingPaintChanged() || _paintTopLayer is not null;
+    /// <summary>The session differs from where it started: pixels changed, a top layer exists, or a block is floating.</summary>
+    private bool PaintSessionHasChanges() => PendingPaintChanged() || _paintTopLayer is not null || _floatingPaste is not null;
 
     private static byte[]? CloneOrNull(byte[]? b) => b is null ? null : (byte[])b.Clone();
 
     private PaintState? CapturePaintState() => _current is { } sprite && PaintPixels.From(sprite) is { } pixels
         ? new PaintState(pixels.Snapshot(), sprite.PixelsDirty, CloneOrNull(_paintBaseLayer), CloneOrNull(_paintTopLayer),
-            _paintTopVisible, _paintBottomVisible)
+            _paintTopVisible, _paintBottomVisible, CaptureFloatState())
         : null;
+
+    /// <summary>Only a block that is really floating counts; one layers already stamped is in the pixels.</summary>
+    private FloatState? CaptureFloatState() =>
+        _floatingPaste is { StampedBefore: null } floating
+            ? new FloatState(floating.Block.X, floating.Block.Y, floating.Block.Data, floating.Block.TrueColor,
+                floating.Block.Width, floating.Block.Height, floating.Block.Mask)
+            : null;
 
     private static bool Same(byte[]? a, byte[]? b) => a is null ? b is null : b is not null && a.AsSpan().SequenceEqual(b);
 
+    /// <summary>Same block and place; the block's pixels never change while it floats.</summary>
+    private static bool SameFloat(FloatState? a, FloatState? b) =>
+        a is null ? b is null
+        : b is not null && a.X == b.X && a.Y == b.Y && ReferenceEquals(a.Data, b.Data);
+
     private static bool SameState(PaintState a, PaintState b) =>
         a.Pixels.Same(b.Pixels) && Same(a.Base, b.Base) && Same(a.Top, b.Top)
-        && a.TopVisible == b.TopVisible && a.BottomVisible == b.BottomVisible;
+        && a.TopVisible == b.TopVisible && a.BottomVisible == b.BottomVisible && SameFloat(a.Float, b.Float);
 
     /// <summary>Call before a change: makes sure the history starts at the current state of this sprite.</summary>
     private void EnsurePaintHistory()
@@ -126,8 +141,21 @@ public partial class MainWindow
         _paintTopVisible = state.TopVisible;
         _paintBottomVisible = state.BottomVisible;
         _paintOnTop = _paintOnTop && _paintTopLayer is not null;
-        _floatingPaste = null;
-        SpriteCanvas.SetSelection(null);
+        if (state.Float is { } floating)
+        {
+            var block = new FloatingPaste(floating.Data, floating.TrueColor, floating.Width, floating.Height,
+                floating.Mask, floating.X, floating.Y);
+            _floatingPaste = new FloatingPasteState(sprite, block, null);
+            SpriteCanvas.SetFloatingPaste(block);
+            SpriteCanvas.SetSelection(new PixelSelection(floating.X, floating.Y, floating.Width, floating.Height, floating.Mask),
+                clampToSprite: false);
+        }
+        else
+        {
+            _floatingPaste = null;
+            SpriteCanvas.SetFloatingPaste(null);
+            SpriteCanvas.SetSelection(null);
+        }
         SpriteCanvas.PaintTarget = ActivePaintLayerPixels();
         SpriteCanvas.Show(sprite, ActivePalette(), _showMask);
         SyncPaintLayerControls();
