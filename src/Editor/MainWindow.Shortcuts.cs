@@ -36,6 +36,8 @@ public partial class MainWindow
         ["SelectAll"] = SelectAllCurrentList,
         ["Copy"] = CopyBoxesOrFrames,
         ["Paste"] = PasteBoxesOrFrames,
+        ["CopySelection"] = CopyPixelSelection,
+        ["PasteSelection"] = PastePixelSelection,
         ["Find"] = () => OnFocusFind(this, new RoutedEventArgs()),
         ["ActualSize"] = () => OnResetView(this, new RoutedEventArgs()),
         ["ZoomToFit"] = () => OnZoomFit(this, new RoutedEventArgs()),
@@ -50,6 +52,18 @@ public partial class MainWindow
         ["PreviousSound"] = () => StepSound(-1),
         ["NextSound"] = () => StepSound(1),
     };
+
+    /// <summary>Copy Selection shortcut: only in Paint Mode, like the Select panel's Copy button.</summary>
+    private void CopyPixelSelection()
+    {
+        if (PaintModeToggle?.IsChecked == true) OnCopySelection(null, new RoutedEventArgs());
+    }
+
+    /// <summary>Paste Selection shortcut: only in Paint Mode, like the Select panel's Paste button.</summary>
+    private void PastePixelSelection()
+    {
+        if (PaintModeToggle?.IsChecked == true) OnPasteSelection(null, new RoutedEventArgs());
+    }
 
     /// <summary>Ctrl+O for whichever tab is active, like Save: .sff, palette files, .air or .def, .snd.</summary>
     private void OpenCurrentTab()

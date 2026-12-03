@@ -205,6 +205,12 @@ Mouse and key conventions from other image editors (2026-11-28):
 - Customizable shortcuts: see features.md "Keyboard shortcuts". It compiles, and column widths
   measure at the largest of the dialog, window and tab font sizes. Left:
   - Check the "Animations tab" command fits at large font scales.
+- Audit every Copy/Paste path and give each a configurable shortcut in the Shortcuts table:
+  Animations Clsn and frames, paint pixel selections, actions, sounds and palettes. Check the same
+  rules everywhere: what is copied, where it pastes, what it replaces or clears, one undo step, and
+  enabled state plus tooltip when there is nothing to copy or the kinds don't match. Paint
+  selections now have Copy Selection/Paste Selection on Ctrl+C/Ctrl+V (Sprites scope); look at them
+  with the rest and add the missing ones.
 - Dialog option descriptions: consider a smaller muted line under each option in dialogs with
   radio options (Find Similar Sprites, Align With Onion Skin), instead of tooltips. Both used
   that once (a SemiBold label over a ThemeMutedText line). The SFF v1 Palette dialog explains

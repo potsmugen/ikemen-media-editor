@@ -120,6 +120,8 @@ public static class Shortcuts
         new("SelectAll", "Edit", "Select all rows in the focused list, or the palette colors", ShortcutScope.Everywhere, "Ctrl+A"),
         new("Copy", "Edit", "Copy Clsn or frames", ShortcutScope.AnimationsTab, "Ctrl+C"),
         new("Paste", "Edit", "Paste Clsn or frames", ShortcutScope.AnimationsTab, "Ctrl+V"),
+        new("CopySelection", "Edit", "Copy pixel selection", ShortcutScope.SpritesTab, "Ctrl+C"),
+        new("PasteSelection", "Edit", "Paste pixel selection", ShortcutScope.SpritesTab, "Ctrl+V"),
         new("Find", "Edit", "Filter (current tab's list)", ShortcutScope.Everywhere, "Ctrl+F", InTextBoxes: true),
         new("ActualSize", "View", "Actual size", ShortcutScope.Everywhere, "Ctrl+0"),
         new("ZoomToFit", "View", "Zoom to fit", ShortcutScope.Everywhere, "Ctrl+9"),
