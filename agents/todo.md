@@ -33,7 +33,6 @@ Verified unless noted.
 - Bug: Follow palette stopped working (found 2026-11-27, cause unknown, not caused by the .act same-colors change). Seen after selecting several .act palettes, Shuffle on them, a Swap Colors on multiple selected palettes (13), and many Undos. Not seen in the log: no exception, only silent returns. Suspects: stale `_paletteOverride` or `_suppressEvents`, an active sprite filter, `RebuildPaletteList` replacing the rows (drops the multi-selection) once per palette in a multi-palette swap and its undo. Next: restart and retest with 2-3 palettes selected. If it works, it is stale state from the sequence; if not, check the Follow box and settings. Then add CrashLog.Trace at each silent return in FollowPalette and OnPaletteListSelected and repeat the sequence once.
 - Idea: opening a character .def could select sprite 0,0 and zoom it to fit, centered. Not decided or built.
   Open points: fit vs 100%; the canvas is hidden when another tab is active; character .defs only or all kinds.
-- Number boxes: Down with the number highlighted only dropped the highlight (Up stepped at once), seen in the Linux build's Resize dialog. App.StepNumberBoxesOnDown now clears the highlight first. Unconfirmed in the app until built: check Down and Up in the Resize and Change Group and Index dialogs.
 - Test and revisit the nearest-color alpha threshold: pixels below
   NearestColorAlphaThreshold (settings.json, default 32) map to index 0. Check
   against real sprites and the official tools.
@@ -108,8 +107,6 @@ Mouse and key conventions from other image editors (2026-11-28):
 
 ### Sounds
 
-- Import multiple .wav files at once from the Import button; it takes one today. Same rule as a
-  file drop: file-name order, next free number in the target group, one undo step.
 - Add a low-pass filter for sounds (slope and dialog design undecided).
 - Add a high-pass filter for sounds (slope and dialog design undecided).
 
@@ -208,6 +205,10 @@ Mouse and key conventions from other image editors (2026-11-28):
 - Better starting values for panel sizes, or run Reset Panel Sizes automatically the first
   time (or whenever a panel has no saved size). Undecided which.
 - Some way to increase/decrease values faster with the mouse (Shift+wheel?); design undecided.
+- Investigate Ctrl/Cmd+drag left/right on a number field to scrub its value, with Shift for steps
+  of 10, as Photoshop and Clip Studio Paint do. Suggested 2026-12-03, e.g. Off X in the frames
+  table. Decide the modifier per platform, the step, and whether every NumberBox gets it or only
+  the frame table and canvas panels.
 - Customizable shortcuts: see features.md "Keyboard shortcuts". It compiles, and column widths
   measure at the largest of the dialog, window and tab font sizes. Left:
   - Check the "Animations tab" command fits at large font scales.
@@ -269,17 +270,6 @@ no camera move on Show, frame change or playback; cursors and box handles; statu
 
 Built, but not tried by the maintainer yet.
 
-### Select Colors Used by This Sprite (Palettes tab, preview right-click menu)
-
-- Not compiled yet. Replaces the swatch selection with the colors the previewed sprite uses (index 0 left out); the first one becomes the edited color. A linked sprite uses its target's pixels. Hidden for true-color sprites. A pending slider adjustment is discarded first, like any swatch click.
-
-### Shuffle (Palettes tab, under the Adjustments sliders)
-
-- Not compiled yet. Shuffle a selection: each press is a new alternative of the colors before the first press; a slider move, Invert or another operation starts a new base; Reset restores everything.
-- Near-grays (chroma under 5% of what sRGB allows at their lightness) get one shared random hue. Check the 5% cutoff and the darken (25%) and brighten (15%) limits on real palettes, including pale tints near white.
-- Skin is not detected: a palette has no labels, and a hue rule would hit orange clothing and miss non-human skin. Leave skin out of the selection instead (Select Colors Used by This Sprite, then Ctrl+click skin off).
-- Tune the settings.json defaults (hue gap 30°, neighbor hue gap 45°, darken 25%, brighten 15%, saturation 30%, gray tint 50%) on real palettes.
-
 ### Shown palette in a multi-selection (2026-11-19)
 
 - Shift+click upward from the anchor: the clicked (top) row is shown, not the range's far end.
@@ -327,13 +317,6 @@ Built, but not tried by the maintainer yet.
 - Recover a crashed session that holds a true-color sprite: it comes back linked to its palette
   as before.
 
-### Convert Color Depth
-
-- A sprite with links outside the selection asks first; the links follow. A selected link whose
-  original isn't selected is listed in Sprites Skipped.
-- In v1 and 2.0.0.0 files the item is dimmed and its tooltip says why.
-  Linux 2026-11-17: dimmed in a v1 file (kfm - old.sff); the tooltip and a 2.0.0.0 file were not checked.
-
 ### Sprite depth follows its palette (MUGEN crash fix)
 
 - Convert one palette's depth (e.g. 0,2 to 16 or 64 colors) with its sprites untouched, save, and
@@ -352,25 +335,11 @@ Built, but not tried by the maintainer yet.
 - Test Tiled pixel smoothing at high zoom (ImageBrush may ignore
   nearest-neighbor).
 
-### Follow palette and .act
-
-- Not compiled yet. Selecting an external .act with Follow palette on shows sprite 0,0. Check an SFF with no 0,0 (preview stays), and 0,0 hidden by the sprite filter.
-
-### Clsn index number
-
-- Not compiled yet. The index hides when the text plus padding doesn't fit inside the line. Check thick Clsn lines, with scale-with-zoom on and off.
-
-### Color picker
-
-- Not compiled yet. Clicking outside a color picker keeps the live color, like OK. On the Palettes tab the color should stay pending until Commit.
-
 ### Sprites and palettes
 
 - SFF v1 Replace with the image's own palette (sprites_org.sff 6001,6): 6001,7-11 switch to
   the new palette at once, the status line counts them, one Undo restores all, and save and
   reopen show the same colors. Unshared sprites after it keep theirs.
-- Save Original File is disabled for temp palettes; it used to fall through to Export.
-  Linux 2026-11-17: dimmed on an SFF palette; no temp palette was tried.
 - Find Unused Palettes > Delete These Palettes: confirm text, linked palettes keep their
   colors, one undo step restores colors and the edited palette.
 - Links to later sprites: open a file that has some (sprites_org.sff 6001?): load popup, Health
@@ -396,16 +365,11 @@ Built, but not tried by the maintainer yet.
 
 ### Sounds
 
-- An unreadable sound disables Play, Loop, Trim to Selection and the edit buttons;
-  Replace and Delete stay enabled.
 - Use a popup progress dialog for very long, cancellable multi-item operations,
   following Auto Clsn2 For All's cancellable progress window. Multi-selection
   actions now show status-bar progress under the busy lock and run to completion;
   a popup is only for operations that should also be cancelable. Decide which need
   it and verify cancellation leaves their data unchanged.
-
-- Drop onto a filtered list and below the last row; sprite and sound drops with no file open show
-  the status line, and a non-importable type still shows the not-allowed cursor.
 
 ## Before release
 

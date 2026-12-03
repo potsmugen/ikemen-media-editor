@@ -1817,7 +1817,7 @@
               <Grid DockPanel.Dock="Bottom" RowDefinitions="Auto,Auto" Margin="0,6,0,0">
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
                   <Button Grid.Column="0" x:Name="SoundImportButton" Content="Import…" HorizontalAlignment="Stretch" Click="OnAddSound"
-                          ToolTip.Tip="Adds a sound from a .wav" />
+                          ToolTip.Tip="Adds .wav files as new sounds after the selected one" />
                   <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
                   <Button Grid.Column="2" x:Name="SoundExportButton" Content="Export…" HorizontalAlignment="Stretch" Click="OnExportSound"
                           ToolTip.Tip="Saves the selected sound as a .wav" />

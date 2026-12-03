@@ -719,7 +719,8 @@ and constraints that are easy to miss when reading one code path in isolation.
   supported; true-color sprites can't be exported as PCX.
 - **New sprite and sound numbers**: Add from Image, Import from Sheet, Add Sound and Duplicate
   use the selected item's group and the first free number after its number, wrapping to the
-  lowest free one (`NextFreeNumber`). Add from Image also copies the selected sprite's axis.
+  lowest free one (`NextFreeNumber`). Add Sound takes several .wavs at once, in file-name order,
+  as one undo step. Add from Image also copies the selected sprite's axis.
   Palettes > Import follows the selected palette the same way, or 1,1 up when none is selected.
 - **Sprite Tools** has an Axis section (arrow pad above Presets and Shift, Align With Onion Skin) and, under a hairline, a
   Transform section (Crop, Resize Canvas, Resize, Flip, Rotate). Find Similar Sprites is in the

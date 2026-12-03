@@ -515,8 +515,7 @@ public partial class MainWindow
                 if (row >= 0 && row < _visibleSounds.Count) SoundList.SelectedIndex = row;
             }
 
-            var wavs = paths.Select(p => (Bytes: File.ReadAllBytes(p), Name: Path.GetFileName(p))).ToList();
-            AddSoundsFromWavs(wavs);
+            AddSoundsFromWavs(ReadWavs(paths));
         }
         catch (Exception ex)
         {
@@ -1251,14 +1250,32 @@ public partial class MainWindow
         try
         {
             if (_snd is null) return;
-            if (await PickWav("Add Sound from .wav") is not { } wav) return;
-            AddSoundsFromWavs([wav]);
+            if (await PickWavs("Add Sounds from .wav") is not { } wavs) return;
+            AddSoundsFromWavs(wavs);
         }
         catch (Exception ex)
         {
             await Failed("OnAddSound", ex);
         }
     }
+
+    /// <summary>Picks .wav files for Add, in file-name order as a drop reads them.</summary>
+    private async Task<List<(byte[] Bytes, string Name)>?> PickWavs(string title)
+    {
+        var files = await PickOpen(new FilePickerOpenOptions
+        {
+            Title = title,
+            AllowMultiple = true,
+            FileTypeFilter = [WavType],
+        });
+        var paths = files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
+        return paths.Count == 0 ? null : ReadWavs(paths);
+    }
+
+    /// <summary>Reads .wav files in file-name order, shared by the Import button and a drop.</summary>
+    private static List<(byte[] Bytes, string Name)> ReadWavs(IEnumerable<string> paths) =>
+        [.. paths.Select(p => (Bytes: File.ReadAllBytes(p), Name: Path.GetFileName(p)))
+            .OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>
     /// Adds .wav files as new sounds after the selected one, shared with a drop on the list.
