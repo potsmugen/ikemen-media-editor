@@ -3,13 +3,15 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Editor;
 
 // Drag to reorder in the sprite, palette and sound lists: pressing a selected row drags the
-// whole selection, and a drop moves it as one block in list order. While dragging, the list
+// whole selection, and a drop moves it as one block in list order. The sprite and sound lists
+// also accept image and .wav files dropped from outside the editor. While dragging, the list
 // scrolls when the pointer is in its top or bottom edge band.
 public partial class MainWindow
 {
@@ -62,6 +64,24 @@ public partial class MainWindow
         try { await DragDrop.DoDragDrop(e, data, DragDropEffects.Move); }
         finally { StopDragScroll(); }
     }
+
+    /// <summary>Files the sprite, palette and sound lists accept from outside the editor, next to their own rows.</summary>
+    private static readonly string[] SpriteDropExtensions = [".png", ".pcx", ".gif"];
+    private static readonly string[] SoundDropExtensions = [".wav"];
+    private static readonly string[] PaletteDropExtensions = [".rgba", ".act", ".pal", ".png", ".pcx"];
+
+    /// <summary>Local paths of the dropped files with one of these extensions, in file-name order.</summary>
+    private static List<string> DroppedFiles(DragEventArgs e, string[] extensions)
+    {
+        if (e.Data.GetFiles() is not { } files) return [];
+        return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()
+            .Where(p => extensions.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase))
+            .OrderBy(p => Path.GetFileName(p), StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>Shows the Copy cursor for dropped files the list can import.</summary>
+    private static void AcceptFileDrop(DragEventArgs e, string[] extensions) =>
+        e.DragEffects = DroppedFiles(e, extensions).Count > 0 ? DragDropEffects.Copy : DragDropEffects.None;
 
     /// <summary>Shared DragOver for the row lists: allows the move for its format and tracks the pointer for edge scrolling.</summary>
     private void ListDragOver(ListBox list, DragEventArgs e, string format)

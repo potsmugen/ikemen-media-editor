@@ -1835,65 +1835,75 @@ public partial class MainWindow
         try
         {
             if (await PickImages("Add Sprite from Image", allowMultiple: true) is not { } picked) return;
-            if (await ExpandPicked(picked) is not { } sources) return;
-            int count = sources.Sum(s => s.Count);
-
-            var file = _file;
-            var axisFrom = _current;
-            int group = _current?.Group ?? 0;
-            int number = NextFreeIndex(group, _current?.Index ?? -1);
-            var previous = file.PaletteBefore(_current is null ? file.Sprites.Count - 1 : file.PositionOf(_current));
-
-            if (await PromptImport($"Add Sprite from Image{(count == 1 ? "" : "s")}", sources, count, file, previous,
-                    askPlacement: true, group, number, group) is not { } choices) return;
-
-            CrashLog.Trace($"OnAddSprite: {count} sprite(s) into group {choices.Group} from number {choices.Number}");
-            var plan = BuildPlan(choices);
-            var prepared = new ImageImport.PreparedOwnPaletteImport?[sources.Count];
-            var reductions = new List<string>();
-            if (!plan.TrueColor && plan.OwnPalette)
-                for (int i = 0; i < sources.Count; i++)
-                {
-                    var source = sources[i];
-                    if (source.Frames is not null) continue;
-                    CrashLog.Trace($"OnAddSprite: palette preflight start {source.Name}");
-                    var watch = Stopwatch.StartNew();
-                    prepared[i] = ImageImport.PrepareOwnPalette(source.Bytes!);
-                    CrashLog.Trace($"OnAddSprite: palette preflight done {source.Name}: {prepared[i]!.Width}x{prepared[i]!.Height}, "
-                        + $"medianCut={prepared[i]!.RequiresMedianCut}, {watch.ElapsedMilliseconds} ms");
-                    if (prepared[i]!.RequiresMedianCut) reductions.Add(source.Name);
-                }
-
-            if (reductions.Count > 0)
-            {
-                CrashLog.Trace($"OnAddSprite: awaiting median-cut confirmation for {reductions.Count} image(s)");
-                if (!await Dialogs.ConfirmMedianCut(this, reductions))
-                {
-                    CrashLog.Trace("OnAddSprite: canceled median-cut confirmation");
-                    return;
-                }
-                CrashLog.Trace("OnAddSprite: median-cut confirmation accepted");
-            }
-
-            var built = new List<(Sprite Sprite, ImageImport.Report Report)>(count);
-            var notes = new List<string>();
-            for (int i = 0; i < sources.Count; i++)
-            {
-                if (await BuildSource(sources[i], plan, prepared[i]) is not { } made) return;
-                built.AddRange(made.Sprites);
-                if (made.Note.Length > 0) notes.Add(made.Note);
-            }
-
-            if (axisFrom is not null) // the selected sprite's axis, so frames of one move line up
-                foreach (var (s, _) in built) (s.AxisX, s.AxisY) = (axisFrom.AxisX, axisFrom.AxisY);
-            if (!await AddBuiltBatch(built, choices, plan, sources[0].Name, "images")) return;
-            if (notes.Count > 0) StatusText.Text += " " + string.Join(" ", notes);
+            await AddSpritesFromImages(picked);
         }
         catch (Exception ex)
         {
             CrashLog.Write("OnAddSprite", ex);
             await Dialogs.ShowMessage(this, "Could Not Import", ex.Message);
         }
+    }
+
+    /// <summary>
+    /// The Add Sprite from Image work once the files are read, shared with a drop on the list:
+    /// asks the import options, builds the sprites and inserts them after the selected one.
+    /// </summary>
+    private async Task AddSpritesFromImages(List<(byte[] Bytes, string Name)> picked)
+    {
+        if (_file is null) return;
+        if (await ExpandPicked(picked) is not { } sources) return;
+        int count = sources.Sum(s => s.Count);
+
+        var file = _file;
+        var axisFrom = _current;
+        int group = _current?.Group ?? 0;
+        int number = NextFreeIndex(group, _current?.Index ?? -1);
+        var previous = file.PaletteBefore(_current is null ? file.Sprites.Count - 1 : file.PositionOf(_current));
+
+        if (await PromptImport($"Add Sprite from Image{(count == 1 ? "" : "s")}", sources, count, file, previous,
+                askPlacement: true, group, number, group) is not { } choices) return;
+
+        CrashLog.Trace($"OnAddSprite: {count} sprite(s) into group {choices.Group} from number {choices.Number}");
+        var plan = BuildPlan(choices);
+        var prepared = new ImageImport.PreparedOwnPaletteImport?[sources.Count];
+        var reductions = new List<string>();
+        if (!plan.TrueColor && plan.OwnPalette)
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var source = sources[i];
+                if (source.Frames is not null) continue;
+                CrashLog.Trace($"OnAddSprite: palette preflight start {source.Name}");
+                var watch = Stopwatch.StartNew();
+                prepared[i] = ImageImport.PrepareOwnPalette(source.Bytes!);
+                CrashLog.Trace($"OnAddSprite: palette preflight done {source.Name}: {prepared[i]!.Width}x{prepared[i]!.Height}, "
+                    + $"medianCut={prepared[i]!.RequiresMedianCut}, {watch.ElapsedMilliseconds} ms");
+                if (prepared[i]!.RequiresMedianCut) reductions.Add(source.Name);
+            }
+
+        if (reductions.Count > 0)
+        {
+            CrashLog.Trace($"OnAddSprite: awaiting median-cut confirmation for {reductions.Count} image(s)");
+            if (!await Dialogs.ConfirmMedianCut(this, reductions))
+            {
+                CrashLog.Trace("OnAddSprite: canceled median-cut confirmation");
+                return;
+            }
+            CrashLog.Trace("OnAddSprite: median-cut confirmation accepted");
+        }
+
+        var built = new List<(Sprite Sprite, ImageImport.Report Report)>(count);
+        var notes = new List<string>();
+        for (int i = 0; i < sources.Count; i++)
+        {
+            if (await BuildSource(sources[i], plan, prepared[i]) is not { } made) return;
+            built.AddRange(made.Sprites);
+            if (made.Note.Length > 0) notes.Add(made.Note);
+        }
+
+        if (axisFrom is not null) // the selected sprite's axis, so frames of one move line up
+            foreach (var (s, _) in built) (s.AxisX, s.AxisY) = (axisFrom.AxisX, axisFrom.AxisY);
+        if (!await AddBuiltBatch(built, choices, plan, sources[0].Name, "images")) return;
+        if (notes.Count > 0) StatusText.Text += " " + string.Join(" ", notes);
     }
 
     /// <summary>

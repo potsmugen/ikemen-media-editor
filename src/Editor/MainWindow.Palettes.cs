@@ -1973,21 +1973,46 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             PaletteList.SelectedIndex = index;
     }
 
-    private void OnPaletteListDragOver(object? sender, DragEventArgs e) =>
-        ListDragOver(PaletteList, e, PaletteDragFormat);
-
-    private void OnPaletteListDrop(object? sender, DragEventArgs e)
+    private void OnPaletteListDragOver(object? sender, DragEventArgs e)
     {
-        if (e.Data.Get(PaletteDragFormat) is not Palette[] moving) return;
-        var palettes = OrderedPalettes;
-        int to = palettes.Count;
-        if (e.Source is Visual v && v.FindAncestorOfType<ListBoxItem>(true) is { } item
-            && PaletteList.IndexFromContainer(item) is var row and >= 0
-            && PaletteList.ItemsSource is IEnumerable<PaletteRow> rows
-            && rows.ElementAtOrDefault(row) is { } target
-            && palettes.IndexOf(target.Palette) is var index and >= 0)
-            to = DropBoundary(e, item, index);
-        MovePalettes(moving, to);
+        if (e.Data.Contains(PaletteDragFormat)) { ListDragOver(PaletteList, e, PaletteDragFormat); return; }
+        AcceptFileDrop(e, PaletteDropExtensions);
+        StopDragScroll();
+    }
+
+    private async void OnPaletteListDrop(object? sender, DragEventArgs e)
+    {
+        try
+        {
+            if (e.Data.Get(PaletteDragFormat) is Palette[] moving)
+            {
+                var palettes = OrderedPalettes;
+                int to = palettes.Count;
+                if (e.Source is Visual v && v.FindAncestorOfType<ListBoxItem>(true) is { } item
+                    && PaletteList.IndexFromContainer(item) is var row and >= 0
+                    && PaletteList.ItemsSource is IEnumerable<PaletteRow> rows
+                    && rows.ElementAtOrDefault(row) is { } target
+                    && palettes.IndexOf(target.Palette) is var index and >= 0)
+                    to = DropBoundary(e, item, index);
+                MovePalettes(moving, to);
+                return;
+            }
+
+            var paths = DroppedFiles(e, PaletteDropExtensions);
+            if (paths.Count == 0) return;
+            e.Handled = true; // the window's drop imports these too, but this one follows the dropped row
+            // Select the row dropped on, so the new palette's group and number follow it like a click would.
+            if (e.Source is Visual source && source.FindAncestorOfType<ListBoxItem>(true) is { } dropItem)
+            {
+                int row = PaletteList.IndexFromContainer(dropItem);
+                if (row >= 0 && row < PaletteList.ItemCount) PaletteList.SelectedIndex = row;
+            }
+            await ImportPaletteFiles(paths.Select(p => (Path.GetFileName(p), (string?)p)).ToList());
+        }
+        catch (Exception ex)
+        {
+            await Failed("OnPaletteListDrop", ex);
+        }
     }
 
     /// <summary>Moves palettes as one block to a drop boundary; dropping past the last row means the end.</summary>

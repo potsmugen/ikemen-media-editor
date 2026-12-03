@@ -386,6 +386,17 @@ and constraints that are easy to miss when reading one code path in isolation.
   not the row: a click on a half-hidden row scrolls it into view under a still pointer, and measured
   on the row that scroll started a drag that the edge band carried several rows away. A move with
   the left button up disarms the drag.
+- **Dropping files on the lists**: a PNG, PCX or GIF dropped on the sprite list imports as new
+  sprites, .wav files dropped on the sound list as new sounds, and palette files (.rgba, .act,
+  .pal, and indexed PNG or PCX) dropped on the palette list as palettes. The row under the
+  pointer is selected first, so the import's defaults follow it, as if the row were clicked
+  before pressing Import; sprites and sounds also land right after it. Images go through the
+  normal Add Sprite from Image dialog; wavs are added at once in file-name order, each taking the
+  next free number in the
+  selected sound's group, as one undo step; palette files follow the palette Import button, which
+  adds them to the open SFF or opens them standalone when there is none. Other file types are
+  still refused by the lists and open only when dropped elsewhere, and with no file open the
+  sprite and sound drops are refused with a status line.
 - A jump centers its row again once layout settles (`ScrollListRowIntoView`, `ScrollSpriteIntoView`).
   That second pass runs after waiting input, so any press, wheel turn or key in between cancels it:
   the user's scroll wins.

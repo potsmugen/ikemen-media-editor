@@ -478,22 +478,45 @@ public partial class MainWindow
             SoundList.SelectedIndex = row;
     }
 
-    private void OnSoundListDragOver(object? sender, DragEventArgs e) =>
-        ListDragOver(SoundList, e, SoundDragFormat);
+    private void OnSoundListDragOver(object? sender, DragEventArgs e)
+    {
+        if (e.Data.Contains(SoundDragFormat)) { ListDragOver(SoundList, e, SoundDragFormat); return; }
+        AcceptFileDrop(e, SoundDropExtensions);
+        StopDragScroll();
+    }
 
     private async void OnSoundListDrop(object? sender, DragEventArgs e)
     {
         try
         {
-            if (_snd is null || e.Data.Get(SoundDragFormat) is not SoundEntry[] moving) return;
-            // A visible row maps straight to an absolute _snd.Sounds index, as in the sprite list.
-            int to = _snd.Sounds.Count;
-            if (e.Source is Visual v && v.FindAncestorOfType<ListBoxItem>(true) is { } item)
+            if (e.Data.Get(SoundDragFormat) is SoundEntry[] moving)
             {
-                int row = SoundList.IndexFromContainer(item);
-                if (row >= 0 && row < _visibleSounds.Count) to = DropBoundary(e, item, _visibleSounds[row]);
+                if (_snd is null) return;
+                // A visible row maps straight to an absolute _snd.Sounds index, as in the sprite list.
+                int to = _snd.Sounds.Count;
+                if (e.Source is Visual v && v.FindAncestorOfType<ListBoxItem>(true) is { } item)
+                {
+                    int row = SoundList.IndexFromContainer(item);
+                    if (row >= 0 && row < _visibleSounds.Count) to = DropBoundary(e, item, _visibleSounds[row]);
+                }
+                MoveSounds(moving, to);
+                return;
             }
-            MoveSounds(moving, to);
+
+            var paths = DroppedFiles(e, SoundDropExtensions);
+            if (paths.Count == 0) return;
+            e.Handled = true; // the window's drop would otherwise try to open the .wav as an SFF
+            if (_snd is null) { StatusText.Text = "Open a sound file first."; return; }
+
+            // Select the row dropped on, so the new sounds follow it like the Import button would.
+            if (e.Source is Visual source && source.FindAncestorOfType<ListBoxItem>(true) is { } dropItem)
+            {
+                int row = SoundList.IndexFromContainer(dropItem);
+                if (row >= 0 && row < _visibleSounds.Count) SoundList.SelectedIndex = row;
+            }
+
+            var wavs = paths.Select(p => (Bytes: File.ReadAllBytes(p), Name: Path.GetFileName(p))).ToList();
+            AddSoundsFromWavs(wavs);
         }
         catch (Exception ex)
         {
@@ -1229,33 +1252,51 @@ public partial class MainWindow
         {
             if (_snd is null) return;
             if (await PickWav("Add Sound from .wav") is not { } wav) return;
-
-            var entry = new SoundEntry
-            {
-                Data = wav.Bytes,
-                Group = CurrentSound?.Group ?? 0,
-            };
-            entry.Index = NextFreeSoundIndex(entry.Group, CurrentSound?.Index ?? -1);
-            SndReader.Describe(entry);
-
-            var file = _snd;
-            int at = CurrentSound is { } cur ? file.Sounds.IndexOf(cur) + 1 : file.Sounds.Count;
-
-            _undo.Record("add sound",
-                () => { file.Sounds.Remove(entry); AfterSoundEdit(); },
-                () => { file.Sounds.Insert(Math.Min(at, file.Sounds.Count), entry); AfterSoundEdit(); });
-            file.Sounds.Insert(at, entry);
-            MarkSndDirty();
-            AfterSoundEdit();
-
-            StatusText.Text = entry.Problem is null
-                ? $"Added {entry.Group},{entry.Index} from {wav.Name}."
-                : $"Added {wav.Name}, but its header is {entry.Problem}.";
+            AddSoundsFromWavs([wav]);
         }
         catch (Exception ex)
         {
             await Failed("OnAddSound", ex);
         }
+    }
+
+    /// <summary>
+    /// Adds .wav files as new sounds after the selected one, shared with a drop on the list.
+    /// They land in file-name order, each taking the next free number in its group, as one undo step.
+    /// </summary>
+    private void AddSoundsFromWavs(IReadOnlyList<(byte[] Bytes, string Name)> wavs)
+    {
+        if (_snd is null || wavs.Count == 0) return;
+        var file = _snd;
+        int group = CurrentSound?.Group ?? 0;
+        int after = CurrentSound?.Index ?? -1;
+        var used = file.Sounds.Where(s => s.Group == group).Select(s => s.Index).ToHashSet();
+        var entries = new List<SoundEntry>(wavs.Count);
+        foreach (var wav in wavs)
+        {
+            var entry = new SoundEntry { Data = wav.Bytes, Group = group };
+            entry.Index = NextFreeNumber(used, after);
+            used.Add(entry.Index);
+            after = entry.Index;
+            SndReader.Describe(entry);
+            entries.Add(entry);
+        }
+
+        int at = CurrentSound is { } cur ? file.Sounds.IndexOf(cur) + 1 : file.Sounds.Count;
+        _undo.Record(entries.Count == 1 ? "add sound" : "add sounds",
+            () => { foreach (var entry in entries) file.Sounds.Remove(entry); AfterSoundEdit(); },
+            () => { file.Sounds.InsertRange(Math.Min(at, file.Sounds.Count), entries); AfterSoundEdit(); });
+        file.Sounds.InsertRange(at, entries);
+        MarkSndDirty();
+        AfterSoundEdit();
+        CrashLog.Trace($"[sound] added {entries.Count} at {at}: {string.Join(", ", entries.Select(e => $"{e.Group},{e.Index}"))}");
+
+        int unreadable = entries.Count(e => e.Problem is not null);
+        StatusText.Text = entries.Count == 1
+            ? entries[0].Problem is null
+                ? $"Added {entries[0].Group},{entries[0].Index} from {wavs[0].Name}."
+                : $"Added {wavs[0].Name}, but its header is {entries[0].Problem}."
+            : $"Added {entries.Count} sounds." + (unreadable > 0 ? $" {unreadable} have a header the engine would skip." : "");
     }
 
     private async void OnReplaceSound(object? sender, RoutedEventArgs e)

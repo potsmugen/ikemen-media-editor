@@ -108,6 +108,8 @@ Mouse and key conventions from other image editors (2026-11-28):
 
 ### Sounds
 
+- Import multiple .wav files at once from the Import button; it takes one today. Same rule as a
+  file drop: file-name order, next free number in the target group, one undo step.
 - Add a low-pass filter for sounds (slope and dialog design undecided).
 - Add a high-pass filter for sounds (slope and dialog design undecided).
 
@@ -401,6 +403,9 @@ Built, but not tried by the maintainer yet.
   actions now show status-bar progress under the busy lock and run to completion;
   a popup is only for operations that should also be cancelable. Decide which need
   it and verify cancellation leaves their data unchanged.
+
+- Drop onto a filtered list and below the last row; sprite and sound drops with no file open show
+  the status line, and a non-importable type still shows the not-allowed cursor.
 
 ## Before release
 

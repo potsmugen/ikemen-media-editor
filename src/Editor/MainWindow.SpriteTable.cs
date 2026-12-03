@@ -817,23 +817,57 @@ public partial class MainWindow
         RefreshAssignPaletteButton();
     }
 
-    private void OnSpriteListDragOver(object? sender, DragEventArgs e) =>
-        ListDragOver(SpriteList, e, SpriteDragFormat);
-
-    private void OnSpriteListDrop(object? sender, DragEventArgs e)
+    private void OnSpriteListDragOver(object? sender, DragEventArgs e)
     {
-        if (_file is null || e.Data.Get(SpriteDragFormat) is not Sprite[] moving) return;
-        // IndexFromContainer is a position in the (possibly filtered) ItemsSource;
-        // _visible already maps that straight to an absolute _file.Sprites index,
-        // so — unlike the action list — there's no need to go through object
-        // identity to translate it.
-        int to = _file.Sprites.Count;
-        if (e.Source is Visual v && v.FindAncestorOfType<ListBoxItem>(true) is { } item)
+        if (e.Data.Contains(SpriteDragFormat)) { ListDragOver(SpriteList, e, SpriteDragFormat); return; }
+        AcceptFileDrop(e, SpriteDropExtensions);
+        StopDragScroll();
+    }
+
+    private async void OnSpriteListDrop(object? sender, DragEventArgs e)
+    {
+        try
         {
-            int row = SpriteList.IndexFromContainer(item);
-            if (row >= 0 && row < _visible.Count) to = DropBoundary(e, item, _visible[row]);
+            if (e.Data.Get(SpriteDragFormat) is Sprite[] moving)
+            {
+                if (_file is null) return;
+                // IndexFromContainer is a position in the (possibly filtered) ItemsSource;
+                // _visible already maps that straight to an absolute _file.Sprites index,
+                // so — unlike the action list — there's no need to go through object
+                // identity to translate it.
+                int to = _file.Sprites.Count;
+                if (e.Source is Visual v && v.FindAncestorOfType<ListBoxItem>(true) is { } item)
+                {
+                    int row = SpriteList.IndexFromContainer(item);
+                    if (row >= 0 && row < _visible.Count) to = DropBoundary(e, item, _visible[row]);
+                }
+                MoveSprites(moving, to);
+                return;
+            }
+
+            var paths = DroppedFiles(e, SpriteDropExtensions);
+            if (paths.Count == 0) return;
+            e.Handled = true; // the window's drop would otherwise try to open the image as an SFF
+            if (_file is null) { StatusText.Text = "Open a sprite file first."; return; }
+
+            // Select the row dropped on, so the import's defaults follow it like a click would.
+            if (e.Source is Visual source && source.FindAncestorOfType<ListBoxItem>(true) is { } dropItem)
+            {
+                int row = SpriteList.IndexFromContainer(dropItem);
+                if (row >= 0 && row < _visible.Count)
+                {
+                    if (!await ActivateSpriteRow(row)) return;
+                    SelectOnlySpriteRow(row);
+                }
+            }
+
+            var picked = paths.Select(p => (Bytes: File.ReadAllBytes(p), Name: Path.GetFileName(p))).ToList();
+            await AddSpritesFromImages(picked);
         }
-        MoveSprites(moving, to);
+        catch (Exception ex)
+        {
+            await Failed("OnSpriteListDrop", ex);
+        }
     }
 
     /// <summary>Moves sprites as one block to a drop boundary; undo and redo restore whole-list snapshots.</summary>
