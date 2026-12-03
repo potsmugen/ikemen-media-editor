@@ -180,7 +180,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   clicks are one undo step, "replace all".
 - **Selection and paste**: Paste floats the block where it was copied and switches to Select.
   Dragging it past the sprite's edge clips the off-canvas part until Commit, and transparent
-  pasted pixels leave the pixels under them. The selection shows only with the Select tool;
+  pasted pixels leave the pixels under them. Delete clears the floating block and puts back the
+  pixels it covered, as a floating selection does in an image editor; the selection is
+  cleared with it, and Undo puts the pasted block back. The selection shows only with the Select tool;
   switching tools or leaving Paint Mode clears it. With every Select shape, Esc cancels a
   shape in progress (a Rectangle or Lasso drag, Polygon corners), else clears the selection;
   it can't be undone, and a selection being moved ignores it. Copy needs a selection, Paste a
@@ -247,8 +249,8 @@ and constraints that are easy to miss when reading one code path in isolation.
   in Canvas (what a middle click does, `SpriteView.CenterAxis`) and Center Image in Canvas.
   The reference image has no axis, so it has only Center Image in Canvas, and its middle click
   does that: it centers the image at the current zoom, like the canvases.
-- **Paint history**: the pending session has its own undo, one step per stroke, fill, paste,
-  selection drag, layer operation or layer show/hide. Undo past the start closes the empty
+- **Paint history**: the pending session has its own undo, one step per stroke, fill, paste
+  (and its delete), selection drag, layer operation or layer show/hide. Undo past the start closes the empty
   session and continues in the main history. If `PaintUndoLimit` (default 100) dropped steps
   and changes remain, Undo stops with a status note. Commit records one main step.
 - **Pending sessions**: paint and sound edits apply live, commit as one undo step, and ask

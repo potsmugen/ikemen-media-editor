@@ -391,6 +391,7 @@ public partial class MainWindow
     {
         if (SpriteCanvas.Selection is not { Width: > 0, Height: > 0 } selection) return;
         if (_current is not { Width: int w, Height: int h } sprite) return;
+        if (DeleteFloatingPaste()) return; // a pasted block goes back to what was under it
         if (ActivePaintPixels() is not { } target) return;
         if (!ActiveLayerCanPaint()) return;
         if (RefuseBorrowerEdit(sprite, "erase selection")) return;
@@ -430,6 +431,30 @@ public partial class MainWindow
         if (PaintSessionHasChanges()) MarkPaintPendingDirty();
         PaintStep("erase selection");
         SyncPaintButtons();
+    }
+
+    /// <summary>
+    /// Delete on a floating paste removes the pasted pixels and reveals what they covered,
+    /// like clearing a floating selection in an image editor. The selection goes with it,
+    /// since it only bounded the paste, and the session records the removal, so Undo brings
+    /// the pasted pixels back.
+    /// </summary>
+    private bool DeleteFloatingPaste()
+    {
+        if (_floatingPaste is not { } floating || !ReferenceEquals(floating.Sprite, _current)) return false;
+        if (ActivePaintPixels() is not { } target || target.Data.Length != floating.Before.Data.Length
+            || target.TrueColor != floating.Before.TrueColor) return false;
+
+        Array.Copy(floating.Before.Data, target.Data, target.Data.Length);
+        _floatingPaste = null;
+        SpriteCanvas.SetSelection(null); // the marquee only bounded the paste
+        RecomposePaintLayers(); // the block may have gone into a layer
+        floating.Sprite.PixelsDirty = PaintSessionHasChanges() || _paintBaselineDirty;
+        SpriteCanvas.Show(floating.Sprite, ActivePalette(), _showMask);
+        PaintStep("delete paste");
+        SyncDirtyFromUndo();
+        StatusText.Text = "Deleted the pasted selection; the pixels under it are back.";
+        return true;
     }
 
     private void OnCopySelection(object? sender, RoutedEventArgs e)
