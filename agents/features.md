@@ -107,9 +107,9 @@ and constraints that are easy to miss when reading one code path in isolation.
 - **Undo**: multi-item operations are one step, adjacent Clsn reposition edits on the same
   frame merge, and undo across the save point clears the changed mark.
 - **Paint layers**: a top layer over the sprite's own pixels. Bottom/Top chooses what the
-  tools draw on, Show toggles hide each layer, a non-zero top pixel wins, and index 0 is
-  transparent. Hidden layers are left out of the sprite and can't be painted. Merge flattens
-  the visible layers into the bottom and stays pending, as does closing the panel; Delete
+  tools draw on and what Copy takes, Show toggles hide each layer, a non-zero top pixel wins,
+  and index 0 is transparent. Hidden layers are left out of the sprite and can't be painted.
+  Merge flattens the visible layers into the bottom and stays pending, as does closing the panel; Delete
   Layer drops the top and Reset drops everything. Commit makes the merge one undo step.
   Leaving Paint Mode with changes asks Commit/Discard/Cancel. Layers are never saved.
 - **Paint on true color**: Eraser and Select reach true-color (24/32-bit) sprites

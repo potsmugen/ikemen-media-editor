@@ -506,7 +506,8 @@ public partial class MainWindow
             StatusText.Text = $"Copied selection {block.Width}×{block.Height}.";
             return;
         }
-        if (PaintPixels.From(sprite) is not { } pixels) return;
+        // The active layer, not the flattened sprite: copying the top must not bring the bottom with it.
+        if (ActivePaintPixels() is not { } pixels) return;
         int bpp = pixels.TrueColor ? 4 : 1;
         var copy = new byte[selection.Width * selection.Height * bpp]; // off-canvas and off-lasso parts stay transparent
         for (int y = 0; y < selection.Height; y++)
