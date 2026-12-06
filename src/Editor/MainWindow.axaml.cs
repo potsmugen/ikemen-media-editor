@@ -2026,7 +2026,7 @@ public partial class MainWindow : Window
         {
             case 0: // Sprites
                 grid = SpritesGrid;
-                Reset(SpritesGrid, new GridLength(300), splitter, star, splitter, new GridLength(300));
+                Reset(SpritesGrid, new GridLength(342), splitter, star, splitter, new GridLength(286));
                 SpritePaletteBody.RowDefinitions[0].Height = GridLength.Auto;
                 SpritePaletteBody.RowDefinitions[1].Height = splitter;
                 SpritePaletteBody.RowDefinitions[2].Height = star;
@@ -2049,7 +2049,7 @@ public partial class MainWindow : Window
                 break;
             case 1: // Palettes
                 grid = PalettesGrid;
-                Reset(PalettesGrid, new GridLength(220), splitter, star, splitter, star);
+                Reset(PalettesGrid, new GridLength(265), splitter, star, splitter, star);
                 PaletteSwatchEditorGrid.RowDefinitions[0].Height = star;
                 PaletteSwatchEditorGrid.RowDefinitions[1].Height = splitter;
                 PaletteSwatchEditorGrid.RowDefinitions[2].Height = star;
@@ -2069,7 +2069,7 @@ public partial class MainWindow : Window
                 break;
             case 2: // Animations
                 grid = AnimationsGrid;
-                Reset(AnimationsGrid, new GridLength(250), splitter, star, splitter, new GridLength(480)); // as in the XAML
+                Reset(AnimationsGrid, new GridLength(233), splitter, star, splitter, new GridLength(440)); // as in the XAML
                 AnimationsGrid.RowDefinitions[1].Height = splitter;
                 FramePanelBody.RowDefinitions[1].Height = splitter;
                 bodies.Add((ActionListBody, ActionListToggle, ActionListLabel, "◀"));
@@ -2079,7 +2079,7 @@ public partial class MainWindow : Window
                 break;
             case 3: // Sounds
                 grid = SoundsGrid;
-                Reset(SoundsGrid, new GridLength(280), splitter, star);
+                Reset(SoundsGrid, new GridLength(267), splitter, star);
                 SoundRightGrid.RowDefinitions[1].Height = new GridLength(180); // waveform panel, as in the XAML
                 SoundRightGrid.RowDefinitions[2].Height = splitter;
                 bodies.Add((SoundListBody, SoundListToggle, SoundListLabel, "◀"));
@@ -2110,7 +2110,7 @@ public partial class MainWindow : Window
         PendPanelFit(grid, 4);
     }
 
-    // Side columns with no saved width, fitted on their tab's next layout. A tab's content isn't laid out until it's shown.
+    // Side columns Reset Panel Sizes fits on their tab's next layout. A tab's content isn't laid out until it's shown.
     private readonly HashSet<(Grid Grid, int Column)> _pendingPanelFit = new();
     private readonly HashSet<Grid> _fitHooked = new();
 
@@ -2153,13 +2153,13 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Applies any panel widths saved from a previous session; a side panel with none is fitted to its contents.</summary>
+    /// <summary>Applies any panel widths saved from a previous session; a side panel with none keeps its XAML width.</summary>
     private void RestorePanelSizes()
     {
+        // No saved width keeps the XAML width: fitting on first run measured empty panels (nothing open yet) and left them too narrow
         void Restore(Grid grid, int column, double? width)
         {
             if (width is { } w) grid.ColumnDefinitions[column].Width = new GridLength(w);
-            else PendPanelFit(grid, column);
         }
         Restore(SpritesGrid, 0, _settings.Layout.SpritesListWidth);
         Restore(SpritesGrid, 4, _settings.Layout.SpritesPaletteWidth);
@@ -2178,7 +2178,7 @@ public partial class MainWindow : Window
     /// <summary>Records whatever the panels are currently sized to, so it survives a restart.</summary>
     private void SavePanelSizes()
     {
-        // A column never fitted (its tab not shown yet) stays unsaved, so it's fitted next launch.
+        // A column whose Reset fit hasn't run yet (its tab not shown) stays unsaved, so it starts at the XAML width next launch.
         double? Width(Grid grid, int column) => _pendingPanelFit.Contains((grid, column)) ? null : DockedWidth(grid, column);
         _settings.Layout.SpritesListWidth = Width(SpritesGrid, 0);
         _settings.Layout.SpritesPaletteWidth = Width(SpritesGrid, 4);

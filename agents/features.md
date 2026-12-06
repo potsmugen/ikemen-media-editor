@@ -144,8 +144,10 @@ and constraints that are easy to miss when reading one code path in isolation.
   offset drag, box edit or selection drag as if released, closing its undo step; the palette
   grid ends its box and drag-out gesture and keeps the selection. Hovering afterward never
   keeps painting or dragging.
-- **Panel widths start fitted**: a side panel with no saved width is fitted to its contents
-  on its tab's first layout, inside `LayoutUpdated`, so the fixed XAML width never shows.
+- **Panel widths**: a side panel with no saved width starts at its XAML width. Fitting it on
+  first run measured empty panels (no file open yet) and left them too narrow, and fitting
+  once a file opens would resize panels unasked. Reset Panel Sizes fits the current tab's side
+  panels to their contents on its next layout, inside `LayoutUpdated`, so no jump shows.
   Trimmed or wrapped text doesn't widen it, except button labels: every Button, ToggleButton
   and RepeatButton trims its label with … when too narrow (App.axaml), as a fallback only.
   The XAML sizes must match what `ResetPanelSizes` sets.

@@ -81,7 +81,7 @@ Select tool gaps against image editor conventions:
 - Lasso and Polygon: Alt switches between freehand and polygon mid-shape.
 
 Mouse and key conventions from other image editors (2026-11-28):
-- Alt+click picks a color as a one-shot pick and leaves the active tool alone (Aseprite,
+- Maybe (2026-12-06, overlaps right-click Eyedropper): Alt+click picks a color as a one-shot pick and leaves the active tool alone (Aseprite,
   Photoshop, Clip Studio; GIMP and Krita use Ctrl+click, but macOS sends Ctrl+click as a
   right-click, so Ctrl is out). No clash inside the app: Alt serves only Alt+Up/Down, the
   menu access keys and the refused Alt+F4. A bare Alt release no longer leaves the menu
@@ -93,7 +93,7 @@ Mouse and key conventions from other image editors (2026-11-28):
   Shift already means add to selection (Select), inverse stroke (Replace) and 45° snap
   (Polygon). Aseprite and GIMP show the line while Shift is held before the click;
   Photoshop's preview behavior is unclear.
-- Single-letter tool keys (B, E, G, I, M) are standard in Aseprite and Photoshop and would
+- Maybe (2026-12-06): single-letter tool keys (B, E, G, I, M) are standard in Aseprite and Photoshop and would
   go through the Shortcuts table; there are no paint tool commands today.
 
 ### Animations and Clsn
@@ -227,8 +227,6 @@ file, or that don't show at all ("DECODE FAILED"). Design only; nothing built.
 
 ### Controls and layout
 
-- Better starting values for panel sizes, or run Reset Panel Sizes automatically the first
-  time (or whenever a panel has no saved size). Undecided which.
 - Some way to increase/decrease values faster with the mouse (Shift+wheel?); design undecided.
 - Investigate Ctrl/Cmd+drag left/right on a number field to scrub its value, with Shift for steps
   of 10, as Photoshop and Clip Studio Paint do. Suggested 2026-12-03, e.g. Off X in the frames
@@ -260,9 +258,10 @@ Verified by reading code; none of it is tried in the app yet. Ordered by suggest
   field and shrink the status message; decide whether to widen it, shorten the label, or leave it.
 - No edge auto-scroll while a selection, paint stroke or box drag is captured; the only way to
   reach past the edge is to zoom out first.
-- The timeline reports nothing under the pointer; `FrameTickAt` (`Timeline.cs:194`) exists and
+- Maybe (2026-12-06): the timeline reports nothing under the pointer; `FrameTickAt` (`Timeline.cs:194`) exists and
   `OnPointerMoved` runs only while pressed (`Timeline.cs:330`). A hover readout in the status bar
-  would match the waveform.
+  would match the waveform. Main gain: Split Frame cuts at the tick under the pointer, which
+  is invisible before the click.
 - No pixel grid aid exists (checkerboard, bounds, guides and selection outlines do). Decide whether
   it belongs in View next to Bounds and Guides.
 

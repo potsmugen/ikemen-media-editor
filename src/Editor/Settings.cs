@@ -393,7 +393,7 @@ public sealed class Settings
         public bool Maximized { get; set; }
         /// <summary>Floating panel windows, keyed by panel body name. Reset Panel Sizes forgets a tab's entries.</summary>
         public Dictionary<string, FloatPanelPlacement> FloatingPanels { get; set; } = new();
-        // Side panel widths. Null means fit the panel to its contents on its tab's first layout.
+        // Side panel widths. Null keeps the XAML width; only Reset Panel Sizes fits a panel to its contents.
         public double? SpritesListWidth { get; set; }
         public double? SpritesPaletteWidth { get; set; }
         /// <summary>Paint panel width; null keeps it sized to its contents.</summary>

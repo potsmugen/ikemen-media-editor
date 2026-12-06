@@ -265,11 +265,11 @@
       <TabItem x:Name="SpritesTab" Header="Sprites">
         <Grid x:Name="SpritesGrid">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="342" />
             <ColumnDefinition Width="{DynamicResource PanelSeparatorTrack}" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="{DynamicResource PanelSeparatorTrack}" />
-            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="286" />
           </Grid.ColumnDefinitions>
 
           <!-- ClipToBounds: the table header is a Grid of Auto columns holding Borders with
@@ -796,7 +796,7 @@
       <TabItem x:Name="PalettesTab" Header="Palettes">
         <Grid x:Name="PalettesGrid">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="265" />
             <ColumnDefinition Width="{DynamicResource PanelSeparatorTrack}" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="{DynamicResource PanelSeparatorTrack}" />
@@ -1211,11 +1211,11 @@
       <TabItem x:Name="AnimationsTab" Header="Animations">
         <Grid x:Name="AnimationsGrid">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250" />
+            <ColumnDefinition Width="233" />
             <ColumnDefinition Width="{DynamicResource PanelSeparatorTrack}" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="{DynamicResource PanelSeparatorTrack}" />
-            <ColumnDefinition Width="480" />
+            <ColumnDefinition Width="440" />
           </Grid.ColumnDefinitions>
           <Grid.RowDefinitions>
             <RowDefinition Height="*" />
@@ -1797,7 +1797,7 @@
       <TabItem x:Name="SoundsTab" Header="Sounds">
         <Grid x:Name="SoundsGrid">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="280" />
+            <ColumnDefinition Width="267" />
             <ColumnDefinition Width="{DynamicResource PanelSeparatorTrack}" />
             <ColumnDefinition Width="*" />
           </Grid.ColumnDefinitions>
