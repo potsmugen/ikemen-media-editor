@@ -147,7 +147,7 @@ public partial class MainWindow
                 try
                 {
                     if (sffAsV2) file.Version = SffVersions.V2_1; // the v2 writer rekeys palettes only for a v1 file
-                    file.Save(temp, file.Version, clamp: false);
+                    file.Save(temp, file.Version, clamp: false, tag: file.HeaderTextOnLoad); // restoring reads the header text back
                     return File.ReadAllBytes(temp);
                 }
                 finally
@@ -178,7 +178,7 @@ public partial class MainWindow
                 Add("snd", _sndPath is null ? "New sound file" : Path.GetFileName(_sndPath), _sndPath, false, _ =>
                 {
                     string temp = Path.Combine(tempRoot, Guid.NewGuid().ToString("N") + ".snd");
-                    try { snd.Save(temp); return File.ReadAllBytes(temp); }
+                    try { snd.Save(temp, snd.HeaderTextOnLoad); return File.ReadAllBytes(temp); } // restoring reads the header text back
                     finally { if (File.Exists(temp)) File.Delete(temp); }
                 });
             if (_file is not null)

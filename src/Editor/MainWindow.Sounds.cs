@@ -186,6 +186,7 @@ public partial class MainWindow
         {
             StopPlayback(); // a looping preview belongs to the sound being replaced
             _snd = loaded ?? SndFile.Open(path);
+            if (_snd.HeaderTextOnLoad is { } headerText) CrashLog.Trace($"[snd] header text: {headerText.ReplaceLineEndings(" ")}");
             _sndPath = path;
             _sndDirty = false;
             _undo.MarkSaved(SndKind);
@@ -256,11 +257,13 @@ public partial class MainWindow
         {
             var snd = _snd;
             int backupCount = _settings.Files.BackupCount;
+            string? tag = SaveTag;
             await RunFileWriteAsync($"Saving {Path.GetFileName(path)}…", () =>
             {
                 Backups.Make(path, backupCount);
-                snd.Save(path);
+                snd.Save(path, tag);
             });
+            snd.HeaderTextOnLoad = tag; // what the header holds now
             _sndPath = path;
             _sndDirty = false;
             ResolveRecoveredItem("snd", recoverySource ?? path);

@@ -381,6 +381,8 @@ public sealed class Settings
         public int LogMaxKilobytes { get; set; } = DefaultLogMaxKilobytes;
         /// <summary>Save Like SprMaker: the tool last picked (true = SprMaker 2.01, SFF v2).</summary>
         public bool SprMakerUseV2 { get; set; } = true;
+        /// <summary>Plain saves write "Ikemen Media Editor build …" into SFF and SND header space no engine reads, so a file's origin is known when debugging</summary>
+        public bool TagSavedFiles { get; set; } = true;
         /// <summary>Save Like SprMaker: last options per tool (Reset restores the tools' defaults).</summary>
         public Sff.SprMakerOptions? SprMaker { get; set; }
         public Sff.SprMaker2Options? SprMaker2 { get; set; }

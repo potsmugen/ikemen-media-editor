@@ -36,12 +36,15 @@ public sealed class SndFile
     /// <summary>Version quad from the header, as two 16-bit halves.</summary>
     public ushort Version = 4; // what sndmaker writes (bytes 04 00 00 00); opened files keep their own
     public ushort Version2;
+    /// <summary>Text read from header bytes 24-511, which no engine reads (another tool's name or the editor's tag), or null</summary>
+    public string? HeaderTextOnLoad;
 
     public List<SoundEntry> Sounds = [];
 
     public static SndFile Open(string path) => SndReader.Decode(File.ReadAllBytes(path));
 
-    public void Save(string path) => SndWriter.Save(this, path);
+    /// <param name="tag">Text for header bytes 24-511, which no engine reads; null leaves them zero, as sndmaker does</param>
+    public void Save(string path, string? tag = null) => SndWriter.Save(this, path, tag);
 
     public SoundEntry? Find(int group, int index) =>
         Sounds.FirstOrDefault(s => s.Group == group && s.Index == index);

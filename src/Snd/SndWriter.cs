@@ -4,14 +4,15 @@ namespace Snd;
 
 /// <summary>
 /// Writes .snd back out, rebuilding the linked list of subheaders. The layout
-/// follows sndmaker: a zeroed 512-byte header, and the last subheader's next
+/// follows sndmaker: a 512-byte header, zero apart from its fields and the optional tag, and the last subheader's next
 /// offset pointing at the end of the file.
 /// </summary>
 public static class SndWriter
 {
     private const int WrittenHeaderSize = 512;
 
-    public static void Save(SndFile file, string path)
+    /// <param name="tag">Text for header bytes 24-511, which no engine reads; null leaves them zero, as sndmaker does</param>
+    public static void Save(SndFile file, string path, string? tag = null)
     {
         var body = new MemoryStream();
         var header = new byte[WrittenHeaderSize];
@@ -20,6 +21,7 @@ public static class SndWriter
         BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(14), file.Version2);
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(16), (uint)file.Sounds.Count);
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(20), WrittenHeaderSize);
+        HeaderText.Write(header.AsSpan(24), tag);
 
         // Offsets are known up front, so the next pointers can be written as we go.
         int offset = WrittenHeaderSize;

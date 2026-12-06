@@ -49,6 +49,11 @@ public static class SffReader
         if ((long)h.SprOffset + (long)h.SprCount * SpriteNodeSize > b.Length && h.SprCount > 0)
             throw new InvalidDataException($"the sprite table ({h.SprCount} nodes) runs past the end of the file");
         var f = new SffFile { Version = h.Version, CompatVersion = h.Compat };
+        // Bytes 76-511 hold no data; stop early if a table starts inside them
+        uint textEnd = HeaderSize;
+        if (h.SprCount > 0) textEnd = Math.Clamp(h.SprOffset, 76u, textEnd);
+        if (h.PalCount > 0) textEnd = Math.Clamp(h.PalOffset, 76u, textEnd);
+        f.HeaderTextOnLoad = HeaderText.Read(b.AsSpan(76, (int)textEnd - 76));
         ReadPalettes(f, b, h);
         var links = ReadSprites(f, b, h, keepTrueColorPalettes);
         ResolveLinks(f, links);

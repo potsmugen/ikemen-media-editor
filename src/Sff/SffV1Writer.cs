@@ -16,7 +16,8 @@ internal static class SffV1Writer
     /// it still decodes to the same sprite. Off for Save Like SprMaker 0.97, which re-encodes like the tool.</param>
     /// <param name="linkPalettes">Plain saves: a link whose palette is the previous sprite's (not its
     /// target's, or flagged as read) gets the same-palette flag. Off for Save Like SprMaker 0.97.</param>
-    public static void Save(SffFile f, string path, bool clamp = false, bool linkDuplicatePalettes = false, bool usePreviousPalette = false, List<SprMakerEvent>? events = null, bool keepSourceBytes = false, bool linkPalettes = false)
+    /// <param name="tag">Plain saves: text for header bytes 36-511, which no engine reads; null for Save Like SprMaker 0.97</param>
+    public static void Save(SffFile f, string path, bool clamp = false, bool linkDuplicatePalettes = false, bool usePreviousPalette = false, List<SprMakerEvent>? events = null, bool keepSourceBytes = false, bool linkPalettes = false, string? tag = null)
     {
         var unsupported = Unsupported(f, 5);
         if (unsupported.Count > 0)
@@ -101,7 +102,8 @@ internal static class SffV1Writer
         // SprMaker 0.97's palette type, which no engine reads: 1 Shared for its shared mode, else 0
         // Individual, which is what a plain save writes (own palettes, flagged only on an exact repeat).
         header[32] = (byte)(usePreviousPalette ? 1 : 0);
-        // Bytes 36-511 stay zero: SprMaker 0.97 clears them and writes nothing there.
+        // Bytes 36-511: the tag on a plain save, else zero, as SprMaker 0.97 leaves them
+        HeaderText.Write(header.AsSpan(36), tag);
 
         AtomicFile.Write(path, file =>
         {

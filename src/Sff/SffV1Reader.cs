@@ -21,6 +21,9 @@ internal static class SffV1Reader
         uint imageCount = BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(20));
         uint first = BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(24));
         var f = new SffFile { Version = version, CompatVersion = version, V1PaletteType = b[32] };
+        // Bytes 36-511 hold no data; stop early if the first sprite starts inside them
+        int textEnd = imageCount > 0 ? (int)Math.Clamp(first, 36u, 512u) : 512;
+        f.HeaderTextOnLoad = HeaderText.Read(b.AsSpan(36, textEnd - 36));
         var linkTo = new List<int>();
 
         // Walk the list. Each subheader points at the next; a pointer that does

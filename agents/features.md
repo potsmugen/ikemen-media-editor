@@ -1726,6 +1726,21 @@ The editor's writers follow these tools where applicable.
   SprMaker 0.97 writes it.
 - Unused header space stays zero, as SprMaker 0.97 / SprMaker 2.01 / sndmaker leave it
   (they clear it and never write text there; none of them mentions comments):
-  SFF v1 bytes 36-511 and 19-31 of each sprite entry, SFF v2 after byte 67, SND
-  bytes 24-511. No app tag. Ikemen reads SFF headers only to byte 63 (v1: 31,
-  so it ignores v1's palette-type byte 32) and SND to byte 23.
+  SFF v1 bytes 19-31 of each sprite entry and SFF v2 bytes 68-75. Ikemen reads SFF headers only
+  to byte 63 (v1: 31, so it ignores v1's palette-type byte 32) and SND to byte 23.
+- **App tag** (2026-12-06, replaces "no app tag"): plain saves write "Ikemen Media Editor build
+  <BuildVersion>" (the About box build) as ASCII into SFF v1 bytes 36-511, SFF v2 bytes 76-511 and
+  SND bytes 24-511, cut to leave a closing zero (475, 435 and 487 characters). Off with settings.json
+  `Files.TagSavedFiles` (default on). Save Like SprMaker writes none; crash-recovery snapshots write the text as read, so a restored
+  session keeps it.
+  Safe for the engines (read 2026-12-06): MUGEN names these fields comments or unused and never
+  reads them (`sff.h` `Sff1Header.comments`, `Sff2Header.unused`; `sound.h` `SndFileHeader.comment`);
+  Ikemen's header readers stop before them (`image.go` `SffHeader.Read`, `sound.go`
+  `LoadSndFiltered`). Other tools are unverified; Fighter Factory writes its own text at SFF v2
+  byte 76. Text found there on open (`HeaderTextOnLoad`, up to the first zero byte) goes to the
+  trace log and, when a save would replace it, to the Media Health Report under "Written
+  differently on save". No popup (AGENTS.md exception). Old files had this text: working/Akaza.sff
+  holds Fighter Factory's.
+  No tag in AIR (decided 2026-12-06): what's wrong in an AIR file can be seen in the text itself,
+  so where it came from adds little. In SFF and SND a tool's quirks hide in binary data (Akaza's
+  wrong decompressed sizes), and there the file's origin helps debugging.

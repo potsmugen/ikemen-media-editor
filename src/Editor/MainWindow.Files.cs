@@ -83,6 +83,16 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>Health Report line for header text a save replaces, or null when the save keeps it</summary>
+    private string? HeaderTextLine(string? read)
+    {
+        if (read is null || read == SaveTag) return null;
+        return $"  Header text: \"{read.ReplaceLineEndings(" ")}\" " + (SaveTag is { } tag ? $"becomes \"{tag}\"" : "is cleared");
+    }
+
+    /// <summary>What plain saves write into SFF and SND header space no engine reads, or null when the setting is off</summary>
+    private string? SaveTag => _settings.Files.TagSavedFiles ? $"Ikemen Media Editor build {BuildVersion}" : null;
+
     /// <summary>SFF v2 sprites read with a wrong decompressed size; past tense once saved. Null if none.</summary>
     private string? WrongSizeNote(bool done)
     {
@@ -204,6 +214,7 @@ public partial class MainWindow
             suffix += $" Decompressed size fixed in {n} sprite{(n == 1 ? "" : "s")}.";
         }
         _file.WrongSizeOnLoad = []; // the save wrote the corrected sizes
+        _file.HeaderTextOnLoad = SaveTag; // what the header holds now
         _file.V1PaletteType = 0; // written as Individual
         return suffix;
     }
@@ -296,6 +307,7 @@ public partial class MainWindow
     {
         TransferStandalonePalettesToSff();
         CrashLog.Trace($"[file] sff now: {_path ?? "(new, unsaved)"} — {_file?.Sprites.Count ?? 0} sprites, {_file?.Palettes.Count ?? 0} palettes");
+        if (_file?.HeaderTextOnLoad is { } headerText) CrashLog.Trace($"[sff] header text: {headerText.ReplaceLineEndings(" ")}");
         // A "share pixels with..." pick left running from a previous file
         // would otherwise complete against this new file's sprites once the
         // list below selects row 0 — the sprite it was started for no longer
@@ -399,13 +411,14 @@ public partial class MainWindow
                 Section("Wrong decompressed size (corrected on save)", file.WrongSizeOnLoad.Where(liveSprites.Contains).Select(s =>
                     ($"  Sprite {s.Group},{s.Index}", Jump(() => JumpToSprite(s)))));
                 // No engine reads these; a plain v1 save writes SprMaker's Individual mode.
-                var v1Written = new List<(string Text, Action? Jump)>();
+                var unreadWritten = new List<(string Text, Action? Jump)>();
                 if (SffVersions.IsV1(file.Version))
                 {
                     if (file.V1PaletteType != 0)
-                        v1Written.Add(($"  Palette type byte: {(file.V1PaletteType == 1 ? "Shared (1)" : file.V1PaletteType.ToString())} becomes Individual (0)", null));
+                        unreadWritten.Add(($"  Palette type byte: {(file.V1PaletteType == 1 ? "Shared (1)" : file.V1PaletteType.ToString())} becomes Individual (0)", null));
                 }
-                Section("Written differently on save (no engine reads these)", v1Written);
+                if (HeaderTextLine(file.HeaderTextOnLoad) is { } sffHeaderText) unreadWritten.Add((sffHeaderText, null));
+                Section("Written differently on save (no engine reads these)", unreadWritten);
                 // An indexed sprite whose palette changed depth is written at the palette's depth, so the node matches its colors
                 // Causes: Convert Depth this session, or a file saved by an older build of this editor
                 if (!SffVersions.IsV1(file.Version))
@@ -495,6 +508,9 @@ public partial class MainWindow
                     lines.Add(($"    {unreadable.Count} unreadable", null));
                 Section("Unreadable headers", unreadable.Select(s => ($"  Sound {s.Group},{s.Index}: {s.Problem}", Jump(() => JumpToSound(s)))));
                 Section("Duplicate sound keys (the later ones)", duplicates.Select(s => ($"  Sound {s.Group},{s.Index}", Jump(() => JumpToSound(s)))));
+                var sndUnreadWritten = new List<(string Text, Action? Jump)>();
+                if (HeaderTextLine(snd.HeaderTextOnLoad) is { } sndHeaderText) sndUnreadWritten.Add((sndHeaderText, null));
+                Section("Written differently on save (no engine reads these)", sndUnreadWritten);
             }
             if (lines.Count == 0)
                 lines.Add(("No media is loaded.", null));
@@ -1317,7 +1333,7 @@ public partial class MainWindow
             var backup = await RunFileWorkAsync($"Saving {Path.GetFileName(path)}…", () =>
             {
                 string? made = Backups.Make(path, backupCount);
-                file.Save(path, version, clamp: clamp, plan: plan);
+                file.Save(path, version, clamp: clamp, plan: plan, tag: SaveTag);
                 return made;
             });
             SffWriter.ApplyEncoding(plan);
@@ -1461,7 +1477,7 @@ public partial class MainWindow
             }
             bool clampToSave = !_settings.General.DebugMode;
             Backups.Make(path, _settings.Files.BackupCount);
-            await RunFileWriteAsync($"Saving {Path.GetFileName(path)}…", () => fileToSave.Save(path, version, clamp: clampToSave, plan: plan));
+            await RunFileWriteAsync($"Saving {Path.GetFileName(path)}…", () => fileToSave.Save(path, version, clamp: clampToSave, plan: plan, tag: SaveTag));
             rollback.Clear(); // on disk now; the session keeps the changes
             _file.Version = version; // what's on disk now; plain Save keeps it from here
             SffWriter.ApplyEncoding(plan);

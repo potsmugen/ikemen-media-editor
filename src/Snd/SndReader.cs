@@ -27,6 +27,10 @@ public static class SndReader
         };
         uint count = BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(16));
         uint offset = BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(20));
+        // Bytes 24-511 hold no data; stop early if the first sound starts inside them
+        uint textEnd = Math.Min(512u, (uint)b.Length);
+        if (count > 0) textEnd = Math.Clamp(offset, 24u, textEnd);
+        file.HeaderTextOnLoad = HeaderText.Read(b.AsSpan(24, (int)textEnd - 24));
 
         // Walk the list rather than trusting the count, and stop on a pointer
         // that does not advance so a malformed file cannot loop forever.

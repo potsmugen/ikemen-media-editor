@@ -298,6 +298,9 @@ public sealed class SffFile
     /// <summary>SFF v1 header byte 32 as read: SprMaker 0.97's palette type (1 Shared, 0 Individual).
     /// No engine reads it; a plain save writes 0 (Individual), listed in the Media Health Report.</summary>
     public byte V1PaletteType;
+    /// <summary>Text read from header space no engine reads (v1 bytes 36-511, v2 76-511): another tool's name
+    /// or the editor's tag, or null. A plain save writes the editor's tag instead, listed in the Media Health Report</summary>
+    public string? HeaderTextOnLoad;
     /// <summary>Links read pointing at a later sprite, which Ikemen GO loads as blank. Saving turns
     /// them around (SffWriter.LinkTargets), so the editor warns; cleared once saved.</summary>
     public List<Sprite> ForwardLinksOnLoad = [];
@@ -319,8 +322,8 @@ public sealed class SffFile
     public void Save(string path) => SffWriter.Save(this, path);
 
     /// <summary>Writes the file in a chosen version rather than the default.</summary>
-    public void Save(string path, SffVersion version, bool clamp = false, EncodingPlan? plan = null) =>
-        SffWriter.Save(this, path, version, clamp, plan);
+    public void Save(string path, SffVersion version, bool clamp = false, EncodingPlan? plan = null, string? tag = null) =>
+        SffWriter.Save(this, path, version, clamp, plan, tag);
 
     /// <summary>
     /// A deep copy: new sprites and palettes with their own pixel arrays, links
@@ -343,7 +346,7 @@ public sealed class SffFile
             return c;
         }
 
-        var copy = new SffFile { Version = Version, CompatVersion = CompatVersion, V1PaletteType = V1PaletteType };
+        var copy = new SffFile { Version = Version, CompatVersion = CompatVersion, V1PaletteType = V1PaletteType, HeaderTextOnLoad = HeaderTextOnLoad };
         foreach (var p in Palettes) copy.Palettes.Add(Map(p));
 
         var spr = new Dictionary<Sprite, Sprite>(Sprites.Count);

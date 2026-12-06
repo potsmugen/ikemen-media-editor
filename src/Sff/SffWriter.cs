@@ -19,12 +19,13 @@ public static partial class SffWriter
     /// <summary>Writes the file in the requested version. clamp: group/number and
     /// axis values that don't fit are clamped to the field's range instead of wrapped.
     /// plan (v2 only, from PlanEncoding for this version) supplies the encodings, including smaller
-    /// ones for untouched sprites; without it untouched sprites keep their bytes.</summary>
-    public static void Save(SffFile f, string path, SffVersion version, bool clamp = false, EncodingPlan? plan = null)
+    /// ones for untouched sprites; without it untouched sprites keep their bytes.
+    /// tag: text for the header space no engine reads; null leaves it zero, as SprMaker does</summary>
+    public static void Save(SffFile f, string path, SffVersion version, bool clamp = false, EncodingPlan? plan = null, string? tag = null)
     {
-        if (version.Hi == 1) { SffV1Writer.Save(f, path, clamp, keepSourceBytes: true, linkPalettes: true); return; }
+        if (version.Hi == 1) { SffV1Writer.Save(f, path, clamp, keepSourceBytes: true, linkPalettes: true, tag: tag); return; }
         Save(f, path, SffVersions.SupportsPng(version), clamp, plan: plan,
-            paletteAlpha: SffVersions.SupportsPaletteAlpha(version));
+            paletteAlpha: SffVersions.SupportsPaletteAlpha(version), tag: tag);
     }
 
     /// <summary>Linked sprites a v1 save gives their target's palette instead of their own; see SffV1Writer.</summary>
@@ -243,7 +244,7 @@ public static partial class SffWriter
     }
 
     private static void Save(SffFile f, string path, bool allowPng, bool clamp, SprMaker2Options? tool = null,
-        EncodingPlan? plan = null, bool paletteAlpha = true)
+        EncodingPlan? plan = null, bool paletteAlpha = true, string? tag = null)
     {
         if (plan is not null && (tool is not null || plan.AllowPng != allowPng))
             throw new ArgumentException("the encoding plan was made for another version", nameof(plan));
@@ -400,6 +401,7 @@ public static partial class SffWriter
         Put32(head, 56, (uint)ldata.Length);
         Put32(head, 60, tdataStart);
         Put32(head, 64, (uint)tdata.Length);
+        HeaderText.Write(head.AsSpan(76, SffReader.HeaderSize - 76), tag); // bytes 68-75 are reserved and stay zero
 
         for (int i = 0; i < f.Sprites.Count; i++)
         {
