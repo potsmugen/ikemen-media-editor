@@ -917,6 +917,8 @@ and constraints that are easy to miss when reading one code path in isolation.
 
 ### Reports and configuration
 
+- **Menu access keys**: top-level keys are F E V S P A O T H (Palettes P, Settings T; Settings
+  used to share S with Sprites).
 - **Keyboard shortcuts**: one table in `Shortcuts.cs` drives the key handler, menu text and
   Help > Keyboard Shortcuts. Settings hold only changed bindings, and bad entries fall back
   and are logged. Scopes are Everywhere and one per tab, and the more specific wins.

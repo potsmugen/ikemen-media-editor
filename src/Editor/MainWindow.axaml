@@ -84,7 +84,7 @@
 
       </MenuItem>
 
-      <MenuItem Header="Pa_lettes" SubmenuOpened="OnPalettesMenuOpened">
+      <MenuItem Header="_Palettes" SubmenuOpened="OnPalettesMenuOpened">
         <MenuItem Header="_Import…" x:Name="ImportPaletteItem" Click="OnImportPaletteFiles" />
         <MenuItem Header="_Add to SFF…" x:Name="AddPaletteToSffMenuItem" Click="OnAddPaletteToSff" />
         <MenuItem Header="_Create From Images…" Click="OnCreatePaletteFromImages"
@@ -135,7 +135,7 @@
                   ToolTip.Tip="Lowers every sound above the chosen rate" />
       </MenuItem>
 
-      <MenuItem Header="_Settings">
+      <MenuItem Header="Se_ttings">
         <MenuItem Header="_Preferences…" Click="OnPreferences" />
         <MenuItem Header="_Suggested Action Names" Click="OnEditActionNames" />
         <MenuItem Header="_Open Settings File" Click="OnOpenSettingsFile" />
