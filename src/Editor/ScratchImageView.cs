@@ -21,7 +21,8 @@ namespace Editor;
 public class ScratchImageView : Control
 {
     private const int FitIndex = -1; // _zoomIdx value meaning "still fitted to the panel width"
-    private const double ClickSlop = 3; // middle-button travel, in pixels, below which it's a click and not a drag
+    /// <summary>Middle-button travel, in pixels, below which it's a click and not a drag (settings.json ReferenceClickSlopPixels).</summary>
+    public static double ClickSlop { get; set; } = Settings.DefaultReferenceClickSlopPixels;
 
     private byte[]? _bgra; // one byte per B,G,R,A, row-major — decoded once, kept for picking
     private int _width, _height;

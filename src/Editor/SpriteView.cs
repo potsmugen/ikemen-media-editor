@@ -422,6 +422,8 @@ public class SpriteView : Control
     public static double SelectDragThreshold { get; set; } = Settings.DefaultSelectionDragThresholdPixels;
     /// <summary>Snap radius in screen pixels for closing a polygonal lasso by clicking near the first point.</summary>
     public static int PolygonLassoSnapRadiusPixels { get; set; } = Settings.DefaultPolygonLassoSnapRadiusPixels;
+    /// <summary>Gap Zoom to Fit leaves around the sprite (settings.json ZoomToFitMarginPixels).</summary>
+    public static double ZoomToFitMargin { get; set; } = Settings.DefaultZoomToFitMarginPixels;
     /// <summary>Selection outline dash animation interval in milliseconds (settings.json SelectionAnimationMilliseconds); 0 disables.</summary>
     public static int SelectionAnimationMilliseconds { get; set; } = Settings.DefaultSelectionAnimationMilliseconds;
 
@@ -860,7 +862,7 @@ public class SpriteView : Control
     public void ZoomToFit()
     {
         if (_sprite is not { Width: > 0, Height: > 0 } sprite || Bounds.Width < 16) return;
-        double margin = 24;
+        double margin = ZoomToFitMargin;
         int best = 0;
         for (int i = 0; i < ZoomLevels.Length; i++)
             if (sprite.Width * ZoomLevels[i] <= Bounds.Width - margin &&

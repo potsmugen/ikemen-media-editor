@@ -266,9 +266,6 @@ Verified by reading code; none of it is tried in the app yet. Ordered by suggest
 - The timeline reports nothing under the pointer; `FrameTickAt` (`Timeline.cs:194`) exists and
   `OnPointerMoved` runs only while pressed (`Timeline.cs:330`). A hover readout in the status bar
   would match the waveform.
-- Interaction thresholds are hardcoded where the app otherwise uses settings: palette drag and
-  box threshold 6 px (`PaletteView.cs:325,336`), reference-image click slop 3 px
-  (`ScratchImageView.cs:23`), Zoom to Fit margin 24 px (`SpriteView.cs:739`).
 - No pixel grid aid exists (checkerboard, bounds, guides and selection outlines do). Decide whether
   it belongs in View next to Bounds and Guides.
 

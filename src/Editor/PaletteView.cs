@@ -22,6 +22,8 @@ public class PaletteView : Control
     /// <summary>Swatch zoom limits in pixels per cell (settings.json PaletteCellMin/Max; set at startup).</summary>
     public static double MinCell { get; set; } = Settings.DefaultPaletteCellMin;
     public static double MaxCell { get; set; } = Settings.DefaultPaletteCellMax;
+    /// <summary>Pixels the pointer must move before a press drags or box-selects (settings.json PaletteDragThresholdPixels).</summary>
+    public static double DragThreshold { get; set; } = Settings.DefaultPaletteDragThresholdPixels;
     private const int DefaultSlots = 256; // shown blank when no palette is loaded, so the grid isn't just empty
     private const double GridMargin = 1;
 
@@ -335,7 +337,7 @@ public class PaletteView : Control
                 if (!_boxActive)
                 {
                     double bx = _boxEnd.X - _boxStart.X, by = _boxEnd.Y - _boxStart.Y;
-                    if (bx * bx + by * by < 36) return; // same 6px threshold as a drag
+                    if (bx * bx + by * by < DragThreshold * DragThreshold) return; // same threshold as a drag
                     _boxArmed = false;
                     _boxActive = true;
                 }
@@ -346,7 +348,7 @@ public class PaletteView : Control
 
             var p = e.GetPosition(this);
             double dx = p.X - _pressPoint.X, dy = p.Y - _pressPoint.Y;
-            if (dx * dx + dy * dy < 36) return; // 6px, squared: too small to be a deliberate drag
+            if (dx * dx + dy * dy < DragThreshold * DragThreshold) return; // too small to be a deliberate drag
             _dragArmed = false;
             _dragStarted = true;
 

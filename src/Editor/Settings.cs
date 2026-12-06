@@ -76,6 +76,7 @@ public sealed class Settings
     public static readonly double[] DefaultZoomLevels = [0.125, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16];
     public const double DefaultSelectionDragThresholdPixels = 3, DefaultPinchZoomStep = 0.25;
     public const int DefaultPolygonLassoSnapRadiusPixels = 10;
+    public const double DefaultReferenceClickSlopPixels = 3, DefaultZoomToFitMarginPixels = 24;
     public const int DefaultSelectionAnimationMilliseconds = 150;
     public const double DefaultCrosshairArmLength = 7, DefaultCrosshairThickness = 1,
         DefaultCrosshairArmMin = 1, DefaultCrosshairArmMax = 100,
@@ -98,7 +99,7 @@ public sealed class Settings
     public const int DefaultSpriteNudgePixels = 1;
 
     // Palettes
-    public const double DefaultPaletteCellMin = 6, DefaultPaletteCellMax = 64;
+    public const double DefaultPaletteCellMin = 6, DefaultPaletteCellMax = 64, DefaultPaletteDragThresholdPixels = 6;
     public const bool DefaultPalettePerceptualHue = true;
     public const double DefaultPaletteShuffleHueGapDegrees = 25, DefaultPaletteShuffleNeighborHueGapDegrees = 30, DefaultPaletteShuffleSaturationGapPercent = 30, DefaultPaletteShuffleDarkenPercent = 35, DefaultPaletteShuffleBrightenPercent = 35,
         DefaultPaletteShuffleSaturationPercent = 30, DefaultPaletteShuffleGrayTintPercent = 90, DefaultPaletteShuffleGrayTintChancePercent = 50,
@@ -449,6 +450,10 @@ public sealed class Settings
         public double SelectionDragThresholdPixels { get; set; } = DefaultSelectionDragThresholdPixels;
         /// <summary>Snap radius in screen pixels for closing a polygonal lasso by clicking near the first point.</summary>
         public int PolygonLassoSnapRadiusPixels { get; set; } = DefaultPolygonLassoSnapRadiusPixels;
+        /// <summary>How far the middle button may move on the reference image and still count as a click instead of a pan.</summary>
+        public double ReferenceClickSlopPixels { get; set; } = DefaultReferenceClickSlopPixels;
+        /// <summary>Gap Zoom to Fit leaves around the sprite, in screen pixels.</summary>
+        public double ZoomToFitMarginPixels { get; set; } = DefaultZoomToFitMarginPixels;
         /// <summary>Selection outline animation interval in milliseconds; 0 disables.</summary>
         public int SelectionAnimationMilliseconds { get; set; } = DefaultSelectionAnimationMilliseconds;
         /// <summary>Flat, Checkerboard or Image; null = not chosen yet (Checkerboard).</summary>
@@ -546,6 +551,8 @@ public sealed class Settings
         /// <summary>Palette swatch zoom limits, in pixels per cell.</summary>
         public double PaletteCellMin { get; set; } = DefaultPaletteCellMin;
         public double PaletteCellMax { get; set; } = DefaultPaletteCellMax;
+        /// <summary>How far the mouse must move on the swatch grid before a press starts a drag or a box selection.</summary>
+        public double PaletteDragThresholdPixels { get; set; } = DefaultPaletteDragThresholdPixels;
         /// <summary>Export Palette as .png: pixels per swatch in the 16×16 grid.</summary>
         public int PalettePngSwatchSize { get; set; } = DefaultPalettePngSwatchSize;
         /// <summary>True keeps perceived lightness (OKLCH) as hue moves; false uses HSV, where brightness shifts with hue.</summary>

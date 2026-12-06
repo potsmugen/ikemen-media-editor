@@ -234,6 +234,12 @@ public partial class MainWindow : Window
             Settings.DefaultSelectionDragThresholdPixels, v => double.IsFinite(v) && v >= 0);
         SpriteView.PolygonLassoSnapRadiusPixels = Settings.Checked(nameof(s.Canvas.PolygonLassoSnapRadiusPixels), s.Canvas.PolygonLassoSnapRadiusPixels,
             Settings.DefaultPolygonLassoSnapRadiusPixels, v => v is >= 0 and <= 100);
+        SpriteView.ZoomToFitMargin = Settings.Checked(nameof(s.Canvas.ZoomToFitMarginPixels), s.Canvas.ZoomToFitMarginPixels,
+            Settings.DefaultZoomToFitMarginPixels, v => v is >= 0 and <= 200);
+        ScratchImageView.ClickSlop = Settings.Checked(nameof(s.Canvas.ReferenceClickSlopPixels), s.Canvas.ReferenceClickSlopPixels,
+            Settings.DefaultReferenceClickSlopPixels, v => double.IsFinite(v) && v >= 0);
+        PaletteView.DragThreshold = Settings.Checked(nameof(s.Palettes.PaletteDragThresholdPixels), s.Palettes.PaletteDragThresholdPixels,
+            Settings.DefaultPaletteDragThresholdPixels, v => double.IsFinite(v) && v >= 0);
         SpriteView.PinchZoomStep = Settings.Checked(nameof(s.Canvas.PinchZoomStep), s.Canvas.PinchZoomStep,
             Settings.DefaultPinchZoomStep, v => double.IsFinite(v) && v > 0);
         SpriteView.SelectionAnimationMilliseconds = Settings.Checked(nameof(s.Canvas.SelectionAnimationMilliseconds), s.Canvas.SelectionAnimationMilliseconds,
