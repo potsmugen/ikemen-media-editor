@@ -80,6 +80,13 @@ public sealed class UndoStack
         Changed?.Invoke();
     }
 
+    /// <summary>Records an action that changes no file, like a scratch palette edit, so a later file change can't be tagged onto it</summary>
+    public void RecordNoFile(string name, Action undo, Action redo)
+    {
+        Record(name, undo, redo);
+        _untagged = null;
+    }
+
     private void Push(Entry e)
     {
         e.View = CaptureView?.Invoke();

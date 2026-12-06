@@ -450,12 +450,13 @@ and constraints that are easy to miss when reading one code path in isolation.
   drag-and-drop, which packs from the drop slot. It is disabled, with the reason as its
   tooltip, when an index is past the target's end, and it settles a pending adjust first.
 - **Create Gradient** fills the selected range and records one undo step of its own, like
-  dropping or copying colors; it settles a pending adjust first. The scratch palette takes
-  the colors with no undo entry.
+  dropping or copying colors; it settles a pending adjust first.
 - **Canvas tooltips**: a real move closes the tip and the show-delay timer reopens it, since
   Avalonia opens a tip only once per hover.
-- **Scratch palette adjustments** commit like any palette but record no undo entry, and they
-  never count as pending, so they trigger no prompts, close checks or recovery.
+- **Scratch palette undo**: Commit, Create Gradient, drops, Copy to Scratch Palette and Clear
+  each record an undo step like any palette, but mark no file changed. Scratch adjustments
+  never count as pending, so they trigger no prompts, close checks or recovery; an operation
+  with its own step commits a pending scratch preview first, silently.
 - **Sprite rotation**: quarter turns and mirrors only rearrange pixels, so they are lossless
   and keep axes on whole pixels; a free angle resamples and rounds fractional axes. Indexed
   sprites can't use bilinear sampling, since interpolated indexes have no color. Fitting must

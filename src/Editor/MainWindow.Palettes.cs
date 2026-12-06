@@ -319,13 +319,18 @@ public partial class MainWindow
     private void CommitPendingColorAdjust()
     {
         if (_adjustSession is not { Count: > 0 } session || _editingPalette is not { } pal) { SyncAdjustCommitButton(); return; }
-        // Scratch is never undoable: its colors are already applied, and the caller's ResetColorAdjustBase keeps them.
-        if (ReferenceEquals(pal, _scratchPalette)) { SyncAdjustCommitButton(); return; }
         bool changed = session.Any(kv => kv.Key < pal.Colors.Length && !pal.Colors[kv.Key].Equals(kv.Value));
         if (!changed) { SyncAdjustCommitButton(); return; }
 
         var before = new Dictionary<int, Rgba>(session);
         var after = before.Keys.Where(i => i < pal.Colors.Length).ToDictionary(i => i, i => pal.Colors[i]);
+        // Scratch colors are already applied; the step only makes them undoable
+        if (ReferenceEquals(pal, _scratchPalette))
+        {
+            RecordScratchEdit("scratch color edits", before, after);
+            SyncAdjustCommitButton();
+            return;
+        }
         bool dirtyBefore = _adjustSessionDirty;
         void Apply(Dictionary<int, Rgba> block, bool dirty)
         {
@@ -491,7 +496,7 @@ public partial class MainWindow
     }
 
     /// <summary>Commit and Reset are enabled only while the colors differ from where the changes started.
-    /// Scratch counts here: Commit keeps its preview (with no undo entry), while clicking elsewhere still discards it.</summary>
+    /// Scratch counts here: Commit records its preview like any palette, while clicking elsewhere still discards it.</summary>
     private void SyncAdjustCommitButton()
     {
         bool changed = HasAdjustedColors();
@@ -1038,7 +1043,9 @@ public partial class MainWindow
 
         if (ReferenceEquals(pal, _scratchPalette))
         {
+            var old = Enumerable.Range(at, n).ToDictionary(i => i, i => pal.Colors[i]);
             Array.Copy(after, 0, pal.Colors, at, n);
+            RecordScratchEdit("drop colors", old, Enumerable.Range(at, n).ToDictionary(i => i, i => pal.Colors[i]));
             view.InvalidateVisual();
             return;
         }
@@ -1057,7 +1064,7 @@ public partial class MainWindow
 
     private void OnScratchColorsDropped(int at, Rgba[] colors) => DropColors(_scratchPalette, ScratchSwatches, at, colors);
 
-    /// <summary>Copies each selected color to the same index in the other grid's palette. Undoable like a drop; scratch isn't.</summary>
+    /// <summary>Copies each selected color to the same index in the other grid's palette. Undoable like a drop</summary>
     private async Task CopyColorsToSameIndex(Palette source, List<int> indices, Palette target, PaletteView targetView)
     {
         try
@@ -1069,9 +1076,12 @@ public partial class MainWindow
             var after = indices.ToDictionary(i => i, i => source.Colors[i]);
             if (ReferenceEquals(target, _scratchPalette))
             {
+                if (targetEditing) CommitScratchPreview();
+                var old = indices.ToDictionary(i => i, i => target.Colors[i]);
                 foreach (var (i, c) in after) target.Colors[i] = c;
+                RecordScratchEdit("copy colors", old, after);
                 targetView.InvalidateVisual();
-                if (targetEditing) RebaseAfterColorOp();
+                if (targetEditing) ResetColorAdjustBase();
             }
             else
             {
@@ -1097,15 +1107,39 @@ public partial class MainWindow
 
     private void OnClearScratch(object? sender, RoutedEventArgs e)
     {
-        for (int i = 0; i < _scratchPalette.Colors.Length; i++) _scratchPalette.Colors[i] = new Rgba(0, 0, 0, 0);
+        var colors = _scratchPalette.Colors;
+        var empty = new Rgba(0, 0, 0, 0);
+        var old = Enumerable.Range(0, colors.Length).Where(i => !colors[i].Equals(empty)).ToDictionary(i => i, i => colors[i]);
+        if (old.Count == 0) return;
+        CommitScratchPreview();
+        foreach (int i in old.Keys) colors[i] = empty;
+        RecordScratchEdit("clear scratch palette", old, old.Keys.ToDictionary(i => i, _ => empty));
         ScratchSwatches.InvalidateVisual();
+        if (ReferenceEquals(_editingPalette, _scratchPalette)) ResetColorAdjustBase();
+    }
+
+    /// <summary>One undo step for a scratch change already made. Scratch is never saved, so the step marks no file changed</summary>
+    private void RecordScratchEdit(string name, Dictionary<int, Rgba> before, Dictionary<int, Rgba> after)
+    {
+        void Apply(Dictionary<int, Rgba> block)
+        {
+            foreach (var (i, c) in block) if (i < _scratchPalette.Colors.Length) _scratchPalette.Colors[i] = c;
+            ScratchSwatches.InvalidateVisual();
+            UpdateColorCompare();
+        }
+        _undo.RecordNoFile(name, () => Apply(before), () => Apply(after));
+    }
+
+    /// <summary>Commits a pending scratch preview before an operation records its own step, so the two stay separate. Scratch never prompts, so this is silent</summary>
+    private void CommitScratchPreview()
+    {
+        if (ReferenceEquals(_editingPalette, _scratchPalette)) CommitPendingColorAdjust();
     }
 
     /// <summary>
     /// Fills the selected swatches with a straight-line interpolation, per
     /// checked channel, between the first and last selected swatch (by index,
-    /// not click order). One undo step, like dropping or copying colors; the
-    /// scratch palette takes the colors with no undo entry. A single selected
+    /// not click order). One undo step, like dropping or copying colors. A single selected
     /// color is a no-op with a warning — there's nothing to interpolate between.
     /// </summary>
     private async void OnCreateGradient(object? sender, RoutedEventArgs e)
@@ -1144,10 +1178,11 @@ public partial class MainWindow
 
             if (ReferenceEquals(pal, _scratchPalette))
             {
-                EnsureColorSession();
+                CommitScratchPreview();
                 foreach (var (i, c) in after) pal.Colors[i] = c;
+                RecordScratchEdit("create gradient", before, after);
                 view.InvalidateVisual();
-                RebaseAfterColorOp();
+                ResetColorAdjustBase();
                 StatusText.Text = $"Gradient applied to {indices.Count} colors.";
                 return;
             }
