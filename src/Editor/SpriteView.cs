@@ -1384,9 +1384,10 @@ public class SpriteView : Control
             return;
         }
         var pen = new Pen(new SolidColorBrush(ch.Color), t);
-        double a = ch.ArmLength * s;
-        ctx.DrawLine(pen, new Point(o.X - a, ly), new Point(o.X + a, ly));
-        ctx.DrawLine(pen, new Point(lx, o.Y - a), new Point(lx, o.Y + a));
+        // Arms reach the same length past the center line on every side, measured from the shifted lines
+        double a = ch.ArmLength * s + t / 2;
+        ctx.DrawLine(pen, new Point(lx - a, ly), new Point(lx + a, ly));
+        ctx.DrawLine(pen, new Point(lx, ly - a), new Point(lx, ly + a));
     }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)

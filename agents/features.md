@@ -1353,6 +1353,9 @@ summaries; treat anything marked unverified as unknown.
   Odd-width outlines (boxes, bounds, selection, brush) shift half a device pixel onto the pixels
   just inside their edges (`InsetFor`). The crosshair covers sprite pixel 0,0: its lines start
   at the axis border and run right/down. Hardening for an unreproduced 1px-step report.
+  The arms are measured from those shifted lines, so each reaches ArmLength past the center
+  line; measured from the axis point, right/bottom were one line thickness short (a whole
+  sprite pixel with Scale With Zoom).
 - **GitHub release**: `.github/workflows/release.yml` builds on each push to main (not for
   `.md`/`agents/`-only changes) into one release per UTC commit date, tag `YYYY.MM.DD`;
   a same-day build replaces that date's release, older dates are kept. Only the newest date
