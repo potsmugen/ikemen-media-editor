@@ -66,6 +66,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         SetupNudgePad(); // needs the pad's buttons
         LoadShortcuts();
+        WireAltKeys();
         UpdateSpriteActionButtons();
         UpdatePaletteActionButtons();
         UpdateSoundButtonStates(); // nothing open yet

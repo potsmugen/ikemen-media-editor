@@ -200,6 +200,17 @@ don't drop it to chase the new request.
 
 What belongs in `agents/todo.md` and what not to write there is stated at the top of that file.
 
+## Gotchas: framework workarounds
+
+Code that depends on how Avalonia behaves inside, not on its documented API. After an
+Avalonia upgrade, recheck each entry in the app. Add one when a workaround relies on such
+behavior; remove it once the workaround is gone.
+
+- **Bare Alt** (`MainWindow.Shortcuts.cs`, features.md Bare Alt tap): swallowing bare Alt
+  assumes Avalonia's access-key handler reads Alt+letter from the letter's modifiers. Check
+  that Alt+F/Alt+P open their menus, a bare tap does nothing, underlines show only while Alt
+  is held, and Alt+Tab or Alt+Up/Down leave none behind.
+
 ## Reference notes
 
 Read the relevant feature and implementation-note sections in

@@ -934,6 +934,15 @@ and constraints that are easy to miss when reading one code path in isolation.
   Conflicts in overlapping scopes ask to move the key, and keys used by navigation or by a menu
   access key ask first. Alt+F4 is refused, and one binding per command. Open,
   Save and Save As act on the current tab.
+- **Bare Alt tap**: Avalonia focuses the menu bar when Alt is released with no other key
+  pressed (also after Alt+click or an Alt+Tab round trip), and its underlines stuck after
+  Alt+arrows. MainWindow class handlers swallow bare Alt key-down and key-up before Avalonia's
+  handler, so neither happens. MainWindow shows the underlines itself (IInputRoot.ShowAccessKeys)
+  only while Alt is held, hiding them on release or deactivation. Alt+letter still opens menus (Avalonia
+  reads the letter's modifiers), F10 still focuses the bar, and Alt still closes an open menu.
+  Closing the menu after Avalonia opened it flashed visibly, so it was dropped. JetBrains keeps
+  the Windows default; users there complain of the same. settings.json
+  General.AltFocusesMenu (off by default, no Preferences control) restores Avalonia's behavior.
 - **Media Health Report** starts with a heading per loaded file (SFF, AIR, SND), each followed
   by its data points on separate lines: SFF shows Version, File size (omitted for new/unsaved
   files, with " (last saved)" when dirty), Sprites, and embedded Palettes; AIR shows

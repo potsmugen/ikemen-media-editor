@@ -361,6 +361,8 @@ public sealed class Settings
         /// the save paths say so in the status bar.
         /// </summary>
         public bool DebugMode { get; set; }
+        /// <summary>Tapping Alt alone focuses the menu bar, as in most Windows apps. Off by default, since Alt is also a modifier here</summary>
+        public bool AltFocusesMenu { get; set; }
     }
 
     public sealed class FilesSection

@@ -169,4 +169,43 @@ public partial class MainWindow
         }
         return sections;
     }
+
+    // ---- bare Alt tap ------------------------------------------------------
+
+    /// <summary>The last Alt key-down was swallowed, so its key-up is too</summary>
+    private bool _altSwallowed;
+
+    /// <summary>
+    /// Avalonia focuses the menu bar when Alt is released alone, and its underlines can stick after
+    /// Alt+arrow or Alt+Tab. Unless settings.json AltFocusesMenu is on, bare Alt presses are handled
+    /// before Avalonia sees them, and the menu underlines show only while Alt is held. Alt+letter still
+    /// opens menus: Avalonia reads it from the letter's modifiers. Class handlers run before Avalonia's own handler on the window
+    /// </summary>
+    static MainWindow()
+    {
+        KeyDownEvent.AddClassHandler<MainWindow>((w, e) =>
+        {
+            if (e.Key is not (Key.LeftAlt or Key.RightAlt)) return;
+            // An open menu still closes on Alt, as Avalonia does it
+            w._altSwallowed = !w._settings.General.AltFocusesMenu && !w.MainMenu.IsOpen;
+            if (!w._altSwallowed) return;
+            ((IInputRoot)w).ShowAccessKeys = true;
+            e.Handled = true;
+        }, RoutingStrategies.Tunnel);
+        KeyUpEvent.AddClassHandler<MainWindow>((w, e) =>
+        {
+            if (e.Key is not (Key.LeftAlt or Key.RightAlt) || !w._altSwallowed) return;
+            w._altSwallowed = false;
+            ((IInputRoot)w).ShowAccessKeys = false;
+            e.Handled = true;
+        }, RoutingStrategies.Tunnel);
+    }
+
+    /// <summary>Alt+Tab sends the Alt release to the other window, so leaving ends the hold here</summary>
+    private void WireAltKeys() => Deactivated += (_, _) =>
+    {
+        if (!_altSwallowed) return;
+        _altSwallowed = false;
+        ((IInputRoot)this).ShowAccessKeys = false;
+    };
 }

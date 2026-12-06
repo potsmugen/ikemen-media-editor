@@ -84,8 +84,8 @@ Mouse and key conventions from other image editors (2026-11-28):
 - Alt+click picks a color as a one-shot pick and leaves the active tool alone (Aseprite,
   Photoshop, Clip Studio; GIMP and Krita use Ctrl+click, but macOS sends Ctrl+click as a
   right-click, so Ctrl is out). No clash inside the app: Alt serves only Alt+Up/Down, the
-  menu access keys and the refused Alt+F4. Unverified: whether Avalonia's access-key
-  handler enters menu mode on Alt keydown, and whether the canvas can swallow it. Linux
+  menu access keys and the refused Alt+F4. A bare Alt release no longer leaves the menu
+  open (features.md, Bare Alt tap), Alt+click included. Linux
   window managers grab Alt+drag to move windows, so the pick must work without the drag.
   Scoped against the Subtract item above: Alt+click picks with Pencil/Eraser/Fill/Replace,
   Alt+drag stays Subtract for Select.
