@@ -185,6 +185,31 @@ Mouse and key conventions from other image editors (2026-11-28):
   write the edited bytes. Revisit only if save time is measured as a problem; then prefer a
   pixel-hash cache in the writer. A Health Report format list would need SrcFormat updated too.
 
+### Damaged SFF files (design, 2026-12-06)
+
+Reported on 2026.11.08: some character SFFs list sprites whose data lies past the end of the
+file, or that don't show at all ("DECODE FAILED"). Design only; nothing built.
+
+- First: get the reporter's file (requested). Check whether Fighter Factory and Ikemen show
+  those sprites. If they do, our reader is wrong (offset math, ldata/tdata flag) and this is a
+  reader fix, not recovery. Record Ikemen's behavior (`image.go`) in features.md either way.
+- Trigger: on open, sprites with structural damage: data past the end of the file
+  (`SffReader.cs`, "sprite data lies past the end of the file") and links to out-of-range
+  sprites or to themselves (both readers). One prompt per file with the counts, not one per
+  sprite. Buttons: Open as Is / Try to Recover.
+- Open as Is: today's behavior. Sprites load flagged, counted in status and listed in the
+  Media Health Report. Save currently stops with "has no pixel data to write"
+  (`SffWriter.cs`) for sprites past the end of the file; it shows an error, no crash. Decide
+  what save does for them: block with a list of the sprites to fix, or keep them some other way.
+- Try to Recover: only strategies the sample file supports. Candidates to test on it: the other
+  data block's base (flag read wrong), offset taken as absolute, data cut at the end of the
+  file. Accept a candidate only if it decodes cleanly to the node's size. Report what was
+  recovered and what wasn't; the rest stay flagged as in Open as Is. Recovery changes data, so
+  per AGENTS.md: file marked changed, listed in the Health Report and the Save/Cancel prompt.
+- Open points: does a partial decode of cut data count as recovered (rest transparent)? Offer
+  a 1x1 empty placeholder for sprites that can't be recovered (keeps group, index and axis so
+  AIR frames still resolve), or leave them to the user? Same prompt for SFF v1?
+
 ### Performance and lists
 
 - Loading is much slower than saving for large SFFs. Find out why.
