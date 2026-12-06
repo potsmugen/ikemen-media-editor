@@ -75,6 +75,27 @@ public partial class MainWindow
             MarkDirty(); // the correction isn't on disk yet, so Save is available before any edit
             ShowPopup("Invalid Palette Alpha", strayAlpha);
         }
+        if (WrongSizeNote(done: false) is { } wrongSize)
+        {
+            CrashLog.Trace($"[sff] {_file.WrongSizeOnLoad.Count} sprite(s) with a wrong decompressed size");
+            MarkDirty(); // the correction isn't on disk yet, so Save is available before any edit
+            ShowPopup("Wrong Decompressed Sizes", wrongSize);
+        }
+    }
+
+    /// <summary>SFF v2 sprites read with a wrong decompressed size; past tense once saved. Null if none.</summary>
+    private string? WrongSizeNote(bool done)
+    {
+        if (_file is not { } file) return null;
+        var live = new HashSet<Sprite>(file.Sprites);
+        var wrong = file.WrongSizeOnLoad.Where(live.Contains).ToList();
+        if (wrong.Count == 0) return null;
+        string n = wrong.Count == 1 ? "1 sprite" : $"{wrong.Count} sprites";
+        string keys = string.Join(", ", wrong.Take(5).Select(s => $"{s.Group},{s.Index}")) + (wrong.Count > 5 ? ", …" : "");
+        return done
+            ? $"Fixed the decompressed size of {n} ({keys})."
+            : $"{n} {(wrong.Count == 1 ? "stores" : "store")} the wrong decompressed size ({keys}), "
+              + "which can make the game reserve the wrong amount of memory. Saving the file will correct it.";
     }
 
     /// <summary>SFF 2.0.0.0 palettes read with invalid alpha values; past tense once saved. Null if none.</summary>
@@ -176,6 +197,13 @@ public partial class MainWindow
             suffix += $" Invalid alpha written clean in {n} palette{(n == 1 ? "" : "s")}.";
         }
         _file.StrayAlphaOnLoad = []; // every save writes the colors as loaded
+        if (WrongSizeNote(done: true) is { } wrongSize)
+        {
+            CrashLog.Trace($"[sff] {wrongSize}");
+            int n = _file.WrongSizeOnLoad.Count(new HashSet<Sprite>(_file.Sprites).Contains);
+            suffix += $" Decompressed size fixed in {n} sprite{(n == 1 ? "" : "s")}.";
+        }
+        _file.WrongSizeOnLoad = []; // the save wrote the corrected sizes
         _file.V1PaletteType = 0; // written as Individual
         return suffix;
     }
@@ -367,6 +395,9 @@ public partial class MainWindow
                     ($"  Palette {PaletteKey(file, p)} links to {PaletteKey(file, p.LinksTo!)}", Jump(() => JumpToPalette(p)))));
                 Section("Invalid alpha in SFF 2.0.0.0 palettes (written clean on save)", losingAlpha.Select(p =>
                     ($"  Palette {PaletteKey(file, p)}", Jump(() => JumpToPalette(p)))));
+                var liveSprites = new HashSet<Sprite>(file.Sprites);
+                Section("Wrong decompressed size (corrected on save)", file.WrongSizeOnLoad.Where(liveSprites.Contains).Select(s =>
+                    ($"  Sprite {s.Group},{s.Index}", Jump(() => JumpToSprite(s)))));
                 // No engine reads these; a plain v1 save writes SprMaker's Individual mode.
                 var v1Written = new List<(string Text, Action? Jump)>();
                 if (SffVersions.IsV1(file.Version))

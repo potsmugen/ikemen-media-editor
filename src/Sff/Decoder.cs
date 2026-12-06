@@ -1,5 +1,3 @@
-using System.Buffers.Binary;
-
 namespace Sff;
 
 /// <summary>Turns one sprite's on-disk bytes into pixels.</summary>
@@ -39,9 +37,7 @@ internal static class Decoder
             case SpriteFormat.Lz5:
             {
                 if (data.Length < 4) throw new InvalidDataException("truncated data");
-                uint decompressedLength = BinaryPrimitives.ReadUInt32LittleEndian(data);
-                if (decompressedLength != npix)
-                    throw new InvalidDataException($"compressed sprite length {decompressedLength} does not match dimensions ({npix})");
+                // The stored decompressed size only sets MUGEN's buffer size; MUGEN draws width x height pixels (mugen-unleashed Sprite_Init)
                 var payload = data[4..];
                 var outp = new byte[npix];
                 switch (s.SrcFormat)

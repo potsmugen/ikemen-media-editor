@@ -1138,6 +1138,18 @@ summaries; treat anything marked unverified as unknown.
     `Sprite_GetPixels`). Ikemen `readV2` accepts raw only at `coldepth` 8, 24 or 32 and returns
     "Unknown color depth" otherwise, which fails the whole `loadSff`. So raw 1-7-bit indexed
     sprites break the file in Ikemen.
+  - Decompressed size, the 4 bytes before RLE8, RLE5 and LZ5 data (read 2026-12-06: mugen-unleashed
+    cc94cfe, Ikemen-GO f7f2b01). MUGEN only sizes its decode buffer from it (`Sprite_Init`
+    `malloc(out_size)`, `SpriteCache_Get` block size) and draws the node's `w × h` (`Sprite_Init`);
+    its decoders never check output against it. Ikemen skips it (`readV2` seeks `offset+4`) and
+    decodes to `Size[0]*Size[1]`. SprMaker 2.01 writes `w × h` (sprmake2.asm: `imul` at 0x40D7AE,
+    written by 0x40BC50; all of working/SFV_Kage_sprmaker.sff matches). working/Akaza.sff stores
+    `w × h × 8` in all 1179 compressed sprites, and every stream decodes cleanly to exactly `w × h`.
+    The reader decodes `w × h` whatever the field says, corrects the stored bytes and keeps those
+    sprites in `SffFile.WrongSizeOnLoad`: popup on load (file marked changed), no prompt before
+    saving (as for invalid palette alpha), listed in the Media Health Report, cleared once saved. Unverified: which MUGEN
+    decode path is the default (`g_gfxFlags & 1`), and whether a field larger than the sprite
+    cache leaves a sprite undrawn (`DecompBuffer_Get` returns no block).
   - Tested 2026-11-08: MUGEN 1.1 (4 GB patched) would not load a large character SFF whose only
     new content was 26 tiny raw sprites (18 8-bit, 8 24-bit, mostly 1x1); the same file without raw
     loads. mugen-unleashed (1.1 Beta 1) shows no failing path, and which depth fails is unknown.
@@ -1500,7 +1512,7 @@ What the loaders change on open, from a read of the source (subagent; four items
 rest not). Only the first three open with a popup and the file marked changed.
 
 - **Popup, file marked changed:** links to later sprites, links to later palettes, invalid alpha in
-  2.0.0.0 palettes (`MainWindow.Files.cs`, `ApplyLoadedSff` caller).
+  2.0.0.0 palettes, wrong decompressed sizes (added 2026-12-06) (`MainWindow.Files.cs`, `ApplyLoadedSff` caller).
 - **AIR (`AirParser.cs`), silent on open:** loop point reset, repeated Loopstart keeps the last,
   unreadable lines and Interpolate past the last frame dropped, Copy Action frames dropped, invalid
   Clsn dropped, box corners reordered, wrong-type Clsn lines retyped, bad scale/angle defaulted,

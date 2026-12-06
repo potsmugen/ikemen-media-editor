@@ -55,6 +55,32 @@ public class MalformedSffTests
         Assert.Equal("sprite data lies past the end of the file", s.DecodeError);
     }
 
+    // Some tools store width x height x 8 as the decompressed size; the sprite still loads and a save writes width x height
+    [Fact]
+    public void V2_WrongDecompressedSizeLoadsAndIsCorrectedOnSave()
+    {
+        var b = Written(SffVersions.V2);
+        int at = (int)(U32(b, 52) + U32(b, (int)U32(b, 36) + 16));
+        Assert.Equal(4u, U32(b, at));
+        Put(b, at, 4 * 8);
+
+        var f = SffReader.Decode(b);
+        var s = Assert.Single(f.Sprites);
+        Assert.Null(s.DecodeError);
+        Assert.Equal(new byte[] { 0, 1, 2, 3 }, s.Indexed);
+        Assert.Same(s, Assert.Single(f.WrongSizeOnLoad));
+
+        string tmp = Path.Combine(Path.GetTempPath(), $"wrong-size-{Guid.NewGuid():N}.sff");
+        try
+        {
+            f.Save(tmp, SffVersions.V2);
+            var saved = File.ReadAllBytes(tmp);
+            Assert.Equal(4u, U32(saved, (int)(U32(saved, 52) + U32(saved, (int)U32(saved, 36) + 16))));
+            Assert.Empty(SffReader.Decode(saved).WrongSizeOnLoad);
+        }
+        finally { if (File.Exists(tmp)) File.Delete(tmp); }
+    }
+
     [Fact]
     public void V1_HugeSpriteLengthIsNotSilentlyEmpty()
     {

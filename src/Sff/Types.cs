@@ -307,6 +307,9 @@ public sealed class SffFile
     /// <summary>SFF 2.0.0.0 palettes read with leftover values in color byte 4, which only 2.0.1.0 uses as alpha.
     /// They load as the engines show them (SffReader.ParsePaletteData) and a save writes them clean, so the editor warns; cleared once saved.</summary>
     public List<Palette> StrayAlphaOnLoad = [];
+    /// <summary>SFF v2 sprites read with a decompressed size other than width x height (SprMaker writes width x height).
+    /// SffReader corrects the stored bytes so a save writes them right, so the editor warns; cleared once saved.</summary>
+    public List<Sprite> WrongSizeOnLoad = [];
     public List<Sprite> Sprites = [];
     public List<Palette> Palettes = [];
 
@@ -354,6 +357,7 @@ public sealed class SffFile
         copy.ForwardLinksOnLoad = [.. ForwardLinksOnLoad.Where(spr.ContainsKey).Select(s => spr[s])];
         copy.ForwardPaletteLinksOnLoad = [.. ForwardPaletteLinksOnLoad.Where(pal.ContainsKey).Select(p => pal[p])];
         copy.StrayAlphaOnLoad = [.. StrayAlphaOnLoad.Where(pal.ContainsKey).Select(p => pal[p])];
+        copy.WrongSizeOnLoad = [.. WrongSizeOnLoad.Where(spr.ContainsKey).Select(s => spr[s])];
         return copy;
     }
 

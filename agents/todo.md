@@ -12,7 +12,7 @@ risky paths: leave out basic smoke checks (it opens, it shows, it runs without e
 ### On-load popups
 
 - Decide what the popups after opening a file should be: links to later sprites, links to
-  later palettes, and invalid palette alpha. Keep all, silence all (the Media Health Report
+  later palettes, invalid palette alpha, and wrong decompressed sizes. Keep all, silence all (the Media Health Report
   and the Save/Cancel prompt still list them), or keep only those that show a
   display-vs-game difference. Deferred 2026-11-14.
 - When a file opens with a popup saying something was corrected automatically, Save should be
@@ -190,9 +190,10 @@ Mouse and key conventions from other image editors (2026-11-28):
 Reported on 2026.11.08: some character SFFs list sprites whose data lies past the end of the
 file, or that don't show at all ("DECODE FAILED"). Design only; nothing built.
 
-- First: get the reporter's file (requested). Check whether Fighter Factory and Ikemen show
-  those sprites. If they do, our reader is wrong (offset math, ldata/tdata flag) and this is a
-  reader fix, not recovery. Record Ikemen's behavior (`image.go`) in features.md either way.
+- Reporter's file (working/Akaza.sff, checked 2026-12-06): no data past the end of the file. Every
+  sprite stored a decompressed size of w × h × 8, which our reader rejected; the engines don't.
+  Fixed as a reader change (features.md, "Decompressed size"). The rest of this design still waits
+  for a sample whose sprite data really lies past the end of the file.
 - Trigger: on open, sprites with structural damage: data past the end of the file
   (`SffReader.cs`, "sprite data lies past the end of the file") and links to out-of-range
   sprites or to themselves (both readers). One prompt per file with the counts, not one per

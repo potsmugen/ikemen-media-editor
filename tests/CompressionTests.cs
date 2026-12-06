@@ -16,10 +16,12 @@ public class CompressionTests
     }
 
     [Fact]
-    public void CompressedSffLengthMustMatchSpriteDimensions()
+    public void CompressedSffDecodesWidthTimesHeightWhateverItsStoredSize()
     {
+        // MUGEN only sizes its buffer from the stored size and draws width x height (mugen-unleashed Sprite_Init)
         var sprite = new Sprite { Width = 2, Height = 1, SrcFormat = SpriteFormat.Rle8, SrcDepth = 8 };
-        Assert.Throws<InvalidDataException>(() => Decoder.DecodePixels(sprite, [1, 0, 0, 0, 1, 2]));
+        Decoder.DecodePixels(sprite, [16, 0, 0, 0, 1, 2]);
+        Assert.Equal(new byte[] { 1, 2 }, sprite.Indexed);
     }
 
     [Fact]

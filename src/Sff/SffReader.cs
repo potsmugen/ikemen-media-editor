@@ -205,7 +205,16 @@ public static class SffReader
                 s.DecodeError = "sprite data lies past the end of the file";
                 continue;
             }
-            s.SourceData = b.AsSpan((int)start, (int)dataLen).ToArray();
+            var data = b.AsSpan((int)start, (int)dataLen).ToArray();
+            s.SourceData = data;
+            // SprMaker writes width x height here and MUGEN reserves that much memory, so a wrong value is corrected and the editor warns
+            uint npix = (uint)(s.Width * s.Height);
+            if (s.SrcFormat is SpriteFormat.Rle8 or SpriteFormat.Rle5 or SpriteFormat.Lz5
+                && data.Length >= 4 && npix > 0 && BinaryPrimitives.ReadUInt32LittleEndian(data) != npix)
+            {
+                BinaryPrimitives.WriteUInt32LittleEndian(data, npix);
+                f.WrongSizeOnLoad.Add(s);
+            }
             jobs.Add(s);
         }
 
