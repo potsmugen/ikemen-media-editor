@@ -40,8 +40,8 @@ internal sealed class Document
     // Null means "automatic" (previous sprite/frame); set means always use this one sprite.
     public int? OnionGroup;
     public int? OnionIndex;
-    /// <summary>Sprites and Animations canvas zoom and pan when this tab was last left; null starts at 100%.</summary>
-    public (int ZoomIndex, Avalonia.Point Pan)? SpriteView, AnimView;
+    /// <summary>Sprites, Animations and palette preview zoom and pan when this tab was last left; null starts at 100%.</summary>
+    public (int ZoomIndex, Avalonia.Point Pan)? SpriteView, AnimView, PreviewView;
 
     // ---- animations ---------------------------------------------------------
     public AirFile? Air;

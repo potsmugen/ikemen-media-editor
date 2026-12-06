@@ -20,9 +20,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   Both strips take their folder-style outline from App.axaml, so every `TabControl` has it;
   `TabItem` colors come from the theme's `TabItemHeader*` keys, not template-part styles
   (Fluent's bindings outrank those). Switching tabs resolves pending paint and sound edits
-  and restores each sub-tab's state plus the canvas zoom and pan. Closing a tab or quitting
-  asks Save/Discard/Cancel per tab and runs that tab's Save All; a failed save stops the
-  close. Onion pins are per tab and unsaved; clipboards are per window, so they cross tabs.
+  and restores each sub-tab's state plus the zoom and pan of the sprite, animation and
+  palette preview canvases. Closing a tab or quitting asks Save/Discard/Cancel per tab and
+  runs that tab's Save All; a failed save stops the close. Onion pins are per tab and unsaved; clipboards are per window, so they cross tabs.
 - **Recovery with tabs**: each snapshot records its tab, order and name, and closing or
   discarding a tab's work drops only that tab's snapshots. Restore rebuilds one tab per
   group; older untabbed snapshots restore into one tab.

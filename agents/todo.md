@@ -260,9 +260,6 @@ Verified by reading code; none of it is tried in the app yet. Ordered by suggest
   field and shrink the status message; decide whether to widen it, shorten the label, or leave it.
 - No edge auto-scroll while a selection, paint stroke or box drag is captured; the only way to
   reach past the edge is to zoom out first.
-- Palette preview zoom and pan are not per project tab: `ShowDocument` clears the preview and only
-  `SpriteView`/`AnimView` are stored (`MainWindow.ProjectTabs.cs:235,246`; `Document.cs:44`), so
-  switching files resets it to 100%.
 - The timeline reports nothing under the pointer; `FrameTickAt` (`Timeline.cs:194`) exists and
   `OnPointerMoved` runs only while pressed (`Timeline.cs:330`). A hover readout in the status bar
   would match the waveform.

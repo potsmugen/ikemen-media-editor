@@ -204,6 +204,7 @@ public partial class MainWindow
         DisarmEyedropper();
         _doc.SpriteView = SpriteCanvas.View;
         _doc.AnimView = AnimCanvas.View;
+        _doc.PreviewView = PalettePreview.View;
         _doc.Sound = CurrentSound;
     }
 
@@ -245,6 +246,8 @@ public partial class MainWindow
         }
         if (_doc.SpriteView is { } view) SpriteCanvas.View = view;
         else SpriteCanvas.ResetView();
+        if (_doc.PreviewView is { } previewView) PalettePreview.View = previewView;
+        else PalettePreview.ResetView();
         // ApplyFilter reselects _current, but ActivateSpriteRow has nothing to do when it already
         // is the current sprite, so the canvas cleared above would stay blank. Draw it here.
         if (_current is not null) RefreshSprite();
