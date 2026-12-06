@@ -1104,8 +1104,9 @@ public partial class MainWindow
     /// <summary>
     /// Fills the selected swatches with a straight-line interpolation, per
     /// checked channel, between the first and last selected swatch (by index,
-    /// not click order). A single selected color is a no-op with a warning —
-    /// there's nothing to interpolate between.
+    /// not click order). One undo step, like dropping or copying colors; the
+    /// scratch palette takes the colors with no undo entry. A single selected
+    /// color is a no-op with a warning — there's nothing to interpolate between.
     /// </summary>
     private async void OnCreateGradient(object? sender, RoutedEventArgs e)
     {
@@ -1122,23 +1123,45 @@ public partial class MainWindow
             var channels = await Dialogs.PromptGradientChannels(this, indices.Count);
             if (channels is not { } ch) return;
 
+            // A pending adjust would otherwise Reset over the gradient, so it settles
+            // first, as Copy Colors does.
+            if (!await SettlePendingColorAdjust()) return;
+
             var first = pal.Colors[indices[0]];
             var last = pal.Colors[indices[^1]];
-            EnsureColorSession();
+            var before = indices.ToDictionary(i => i, i => pal.Colors[i]);
+            var after = new Dictionary<int, Rgba>();
             for (int k = 0; k < indices.Count; k++)
             {
-                double t = indices.Count == 1 ? 0 : (double)k / (indices.Count - 1);
+                double t = (double)k / (indices.Count - 1);
                 var c = pal.Colors[indices[k]];
-                pal.Colors[indices[k]] = new Rgba(
+                after[indices[k]] = new Rgba(
                     ch.HasFlag(GradientChannels.R) ? Lerp(first.R, last.R, t) : c.R,
                     ch.HasFlag(GradientChannels.G) ? Lerp(first.G, last.G, t) : c.G,
                     ch.HasFlag(GradientChannels.B) ? Lerp(first.B, last.B, t) : c.B,
                     ch.HasFlag(GradientChannels.A) ? Lerp(first.A, last.A, t) : c.A);
             }
 
-            if (ReferenceEquals(pal, _scratchPalette)) view.InvalidateVisual();
-            else RefreshPaletteViews(pal);
-            RebaseAfterColorOp();
+            if (ReferenceEquals(pal, _scratchPalette))
+            {
+                EnsureColorSession();
+                foreach (var (i, c) in after) pal.Colors[i] = c;
+                view.InvalidateVisual();
+                RebaseAfterColorOp();
+                StatusText.Text = $"Gradient applied to {indices.Count} colors.";
+                return;
+            }
+
+            void Apply(Dictionary<int, Rgba> block)
+            {
+                foreach (var (i, c) in block) pal.Colors[i] = c;
+                RefreshPaletteViews(pal);
+            }
+            _undo.Record("create gradient", () => Apply(before), () => Apply(after));
+            Apply(after);
+            if (_standalonePalettes.Contains(pal)) MarkStandalonePaletteDirty(pal);
+            else MarkDirty();
+            ResetColorAdjustBase();
             StatusText.Text = $"Gradient applied to {indices.Count} colors.";
         }
         catch (Exception ex)

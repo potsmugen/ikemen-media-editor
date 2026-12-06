@@ -449,6 +449,9 @@ and constraints that are easy to miss when reading one code path in isolation.
 - **Copy to Scratch/Current Palette** (swatch right-click) keeps each color's index, unlike
   drag-and-drop, which packs from the drop slot. It is disabled, with the reason as its
   tooltip, when an index is past the target's end, and it settles a pending adjust first.
+- **Create Gradient** fills the selected range and records one undo step of its own, like
+  dropping or copying colors; it settles a pending adjust first. The scratch palette takes
+  the colors with no undo entry.
 - **Canvas tooltips**: a real move closes the tip and the show-delay timer reopens it, since
   Avalonia opens a tip only once per hover.
 - **Scratch palette adjustments** commit like any palette but record no undo entry, and they
