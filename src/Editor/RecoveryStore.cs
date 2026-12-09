@@ -334,6 +334,7 @@ internal static class RecoveryStore
 
     public static void DiscardActive()
     {
+        if (_testRoot is null && _runRoot is null) return;
         if (!File.Exists(ActivePath)) return;
         var active = JsonSerializer.Deserialize(File.ReadAllText(ActivePath), SettingsContext.Default.ActivePackage);
         File.Delete(ActivePath);
