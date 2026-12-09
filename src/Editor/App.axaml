@@ -44,6 +44,15 @@
       <!-- Rounded or square, from Preferences (MainWindow.ApplyUiScale). -->
       <Setter Property="CornerRadius" Value="{DynamicResource UiButtonCornerRadius}" />
     </Style>
+    <!-- Panel glyph buttons (float, collapse, axis nudges) are a fixed 22x22
+         box with a glyph as their only content. The glyph keeps the unscaled
+         size it has at 100%: without a fixed size it inherits the window
+         font, which Font scale raises until the glyph outgrows the box and
+         is clipped away entirely. The same fixed-size treatment as the
+         onion toggles and the spinner buttons above. -->
+    <Style Selector="Button.panelGlyph">
+      <Setter Property="FontSize" Value="14" />
+    </Style>
     <!-- Disabled button appearance: ensure it looks disabled in both themes -->
     <Style Selector="ListBoxItem:selected > Grid">
       <Setter Property="Background" Value="{DynamicResource ThemeSelection}" />

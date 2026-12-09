@@ -283,9 +283,9 @@
             <Grid RowDefinitions="Auto,*">
               <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
                 <TextBlock x:Name="SpriteListLabel" Text="Sprite List" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
-                <Button Grid.Column="1" x:Name="SpriteListFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="0,0,4,0"
+                <Button Classes="panelGlyph" Grid.Column="1" x:Name="SpriteListFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="0,0,4,0"
                         Click="OnFloatPanel" ToolTip.Tip="Float panel" />
-                <Button Grid.Column="2" x:Name="SpriteListToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9664;" Width="22" Height="22" Padding="0"
+                <Button Classes="panelGlyph" Grid.Column="2" x:Name="SpriteListToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9664;" Width="22" Height="22" Padding="0"
                         Click="OnToggleSpriteListPanel" ToolTip.Tip="Collapse panel" />
               </Grid>
               <Grid Grid.Row="1" x:Name="SpriteListBody">
@@ -530,9 +530,9 @@
             <Border Grid.Column="2" x:Name="PaintPanelHost" Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
               <Grid RowDefinitions="Auto,*">
                 <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,4">
-                  <Button x:Name="PaintPanelToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9654;" Width="22" Height="22" Padding="0"
+                  <Button Classes="panelGlyph" x:Name="PaintPanelToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9654;" Width="22" Height="22" Padding="0"
                           Click="OnTogglePaintPanel" ToolTip.Tip="Collapse panel" />
-                  <Button Grid.Column="1" x:Name="PaintPanelFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="4,0,0,0"
+                  <Button Classes="panelGlyph" Grid.Column="1" x:Name="PaintPanelFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="4,0,0,0"
                           Click="OnFloatPanel" ToolTip.Tip="Float panel" />
                   <TextBlock Grid.Column="2" x:Name="PaintPanelLabel" Text="Paint Tools" Foreground="{DynamicResource ThemeMutedText}"
                              VerticalAlignment="Center" Margin="6,0,0,0" />
@@ -685,9 +685,9 @@
           <Border Grid.Column="4" Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
             <Grid RowDefinitions="Auto,*">
               <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,4">
-                <Button x:Name="SpritePaletteToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9654;" Width="22" Height="22" Padding="0"
+                <Button Classes="panelGlyph" x:Name="SpritePaletteToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9654;" Width="22" Height="22" Padding="0"
                         Click="OnToggleSpritePalettePanel" ToolTip.Tip="Collapse panel" />
-                <Button Grid.Column="1" x:Name="SpritePaletteFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="4,0,0,0"
+                <Button Classes="panelGlyph" Grid.Column="1" x:Name="SpritePaletteFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="4,0,0,0"
                         Click="OnFloatPanel" ToolTip.Tip="Float panel" />
                 <TextBlock Grid.Column="2" x:Name="SpritePaletteLabel" Text="Sprite Tools" Foreground="{DynamicResource ThemeMutedText}"
                            VerticalAlignment="Center" Margin="6,0,0,0" />
@@ -708,13 +708,13 @@
                     <StackPanel Spacing="{DynamicResource UiButtonGap}">
                       <!-- Arrow pad: moves the selected sprites like a canvas drag. Tooltips are set in code (SetupNudgePad). -->
                       <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" HorizontalAlignment="Center">
-                        <Button x:Name="NudgeUpButton" Grid.Row="0" Grid.Column="1" Content="&#8593;" Width="22" Height="22" Padding="0"
+                        <Button Classes="panelGlyph" x:Name="NudgeUpButton" Grid.Row="0" Grid.Column="1" Content="&#8593;" Width="22" Height="22" Padding="0"
                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
-                        <Button x:Name="NudgeLeftButton" Grid.Row="1" Grid.Column="0" Content="&#8592;" Width="22" Height="22" Padding="0"
+                        <Button Classes="panelGlyph" x:Name="NudgeLeftButton" Grid.Row="1" Grid.Column="0" Content="&#8592;" Width="22" Height="22" Padding="0"
                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
-                        <Button x:Name="NudgeRightButton" Grid.Row="1" Grid.Column="2" Content="&#8594;" Width="22" Height="22" Padding="0"
+                        <Button Classes="panelGlyph" x:Name="NudgeRightButton" Grid.Row="1" Grid.Column="2" Content="&#8594;" Width="22" Height="22" Padding="0"
                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
-                        <Button x:Name="NudgeDownButton" Grid.Row="2" Grid.Column="1" Content="&#8595;" Width="22" Height="22" Padding="0"
+                        <Button Classes="panelGlyph" x:Name="NudgeDownButton" Grid.Row="2" Grid.Column="1" Content="&#8595;" Width="22" Height="22" Padding="0"
                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
                       </Grid>
                       <Grid ColumnDefinitions="*,Auto,*">
@@ -807,9 +807,9 @@
             <Grid RowDefinitions="Auto,*">
               <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
                 <TextBlock x:Name="PaletteListLabel" Text="Palette List" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
-                <Button Grid.Column="1" x:Name="PaletteListFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="0,0,4,0"
+                <Button Classes="panelGlyph" Grid.Column="1" x:Name="PaletteListFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="0,0,4,0"
                         Click="OnFloatPanel" ToolTip.Tip="Float panel" />
-                <Button Grid.Column="2" x:Name="PaletteListToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9664;" Width="22" Height="22" Padding="0"
+                <Button Classes="panelGlyph" Grid.Column="2" x:Name="PaletteListToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9664;" Width="22" Height="22" Padding="0"
                         Click="OnTogglePaletteListPanel" ToolTip.Tip="Collapse panel" />
               </Grid>
               <DockPanel Grid.Row="1" x:Name="PaletteListBody">
@@ -1152,9 +1152,9 @@
           <Border Grid.Column="4" Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
             <Grid RowDefinitions="Auto,*">
               <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,4">
-                <Button x:Name="PaletteRightToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9654;" Width="22" Height="22" Padding="0"
+                <Button Classes="panelGlyph" x:Name="PaletteRightToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9654;" Width="22" Height="22" Padding="0"
                         Click="OnTogglePaletteRightPanel" ToolTip.Tip="Collapse panel" />
-                <Button Grid.Column="1" x:Name="PaletteRightFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="4,0,0,0"
+                <Button Classes="panelGlyph" Grid.Column="1" x:Name="PaletteRightFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="4,0,0,0"
                         Click="OnFloatPanel" ToolTip.Tip="Float panel" />
                 <TextBlock Grid.Column="2" x:Name="PaletteRightLabel" Text="Sprite Preview" Foreground="{DynamicResource ThemeMutedText}"
                            VerticalAlignment="Center" Margin="6,0,0,0" />
@@ -1227,9 +1227,9 @@
             <Grid RowDefinitions="Auto,*">
               <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
                 <TextBlock x:Name="ActionListLabel" Text="Action List" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
-                <Button Grid.Column="1" x:Name="ActionListFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="0,0,4,0"
+                <Button Classes="panelGlyph" Grid.Column="1" x:Name="ActionListFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="0,0,4,0"
                         Click="OnFloatPanel" ToolTip.Tip="Float panel" />
-                <Button Grid.Column="2" x:Name="ActionListToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9664;" Width="22" Height="22" Padding="0"
+                <Button Classes="panelGlyph" Grid.Column="2" x:Name="ActionListToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9664;" Width="22" Height="22" Padding="0"
                         Click="OnToggleActionListPanel" ToolTip.Tip="Collapse panel" />
               </Grid>
               <Grid Grid.Row="1" x:Name="ActionListBody">
@@ -1404,9 +1404,9 @@
           <Border Grid.Column="4" Grid.Row="0" Grid.RowSpan="3" Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
             <Grid RowDefinitions="Auto,*">
               <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,4">
-                <Button x:Name="FramePanelToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9654;" Width="22" Height="22" Padding="0"
+                <Button Classes="panelGlyph" x:Name="FramePanelToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9654;" Width="22" Height="22" Padding="0"
                         Click="OnToggleFramePanel" ToolTip.Tip="Collapse panel" />
-                <Button Grid.Column="1" x:Name="FramePanelFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="4,0,0,0"
+                <Button Classes="panelGlyph" Grid.Column="1" x:Name="FramePanelFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="4,0,0,0"
                         Click="OnFloatPanel" ToolTip.Tip="Float panel" />
                 <TextBlock Grid.Column="2" x:Name="FramePanelLabel" Text="Frames" Foreground="{DynamicResource ThemeMutedText}"
                            VerticalAlignment="Center" Margin="6,0,0,0" />
@@ -1806,9 +1806,9 @@
             <Grid RowDefinitions="Auto,*">
               <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
                 <TextBlock x:Name="SoundListLabel" Text="Sound List" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
-                <Button Grid.Column="1" x:Name="SoundListFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="0,0,4,0"
+                <Button Classes="panelGlyph" Grid.Column="1" x:Name="SoundListFloat" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#10697;" Width="22" Height="22" Padding="0" Margin="0,0,4,0"
                         Click="OnFloatPanel" ToolTip.Tip="Float panel" />
-                <Button Grid.Column="2" x:Name="SoundListToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9664;" Width="22" Height="22" Padding="0"
+                <Button Classes="panelGlyph" Grid.Column="2" x:Name="SoundListToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9664;" Width="22" Height="22" Padding="0"
                         Click="OnToggleSoundListPanel" ToolTip.Tip="Collapse panel" />
               </Grid>
               <DockPanel Grid.Row="1" x:Name="SoundListBody">
