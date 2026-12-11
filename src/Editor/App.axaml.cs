@@ -42,6 +42,29 @@ public partial class App : Application
         Styles.Add(bars);
     }
 
+    /// <summary>Fluent's CheckBox and RadioButton templates anchor the mark's container to the
+    /// top of the control, and the container is one default-height line (32) tall. That equals
+    /// the control's height at 100% Font scale, so the mark looks centered; once the scale
+    /// grows the label's line past 32 the control grows but the mark stays pinned, riding
+    /// above center by half the difference (3.5px at 200%). The anchor is set inside the
+    /// theme, where an app style cannot reach it, so center the container as each template
+    /// is applied instead. At 100% the container already fills the control, so nothing moves.</summary>
+    private static void CenterToggleMarks()
+    {
+        TemplatedControl.TemplateAppliedEvent.AddClassHandler<CheckBox>((_, e) =>
+        {
+            if (e.NameScope.Find<Grid>("RootGrid") is { } root
+                && root.Children.OfType<Grid>().FirstOrDefault() is { } mark)
+                mark.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+        });
+        TemplatedControl.TemplateAppliedEvent.AddClassHandler<RadioButton>((_, e) =>
+        {
+            if (e.NameScope.Find<Border>("RootBorder") is { Child: Grid layout }
+                && layout.Children.OfType<Grid>().FirstOrDefault() is { } mark)
+                mark.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+        });
+    }
+
     /// <summary>With a number highlighted, Down only drops the highlight and Up already steps. Dropping it first makes Down step on the first press too.</summary>
     private static void StepNumberBoxesOnDown() =>
         InputElement.KeyDownEvent.AddClassHandler<NumericUpDown>((_, e) =>
@@ -58,6 +81,7 @@ public partial class App : Application
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
                 StepNumberBoxesOnDown();
+                CenterToggleMarks();
                 var splash = new SplashWindow();
                 desktop.MainWindow = splash;
                 splash.Show();

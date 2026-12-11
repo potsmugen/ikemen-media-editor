@@ -959,6 +959,13 @@ and constraints that are easy to miss when reading one code path in isolation.
   default): `ApplyUiScale` sets `UiButtonCornerRadius` (3, Fluent's) and `UiTabCornerRadius`
   (4,4,0,0) to the rounded values or 0. App.axaml styles Button/ToggleButton/RepeatButton and
   `TabItem` with them, and so does the project-tab strip. Template-bound radii (Fluent parts) win.
+- **Check and radio marks at large Font scales**: Fluent's CheckBox and RadioButton templates
+  anchor the mark's container to the top of the control, and the container is one default-height
+  line (32) tall. That equals the control's height at 100%, so the mark looks centered; once
+  Font scale grows the label's line past 32 the control grows but the mark stays pinned, riding
+  above center by half the difference (3.5px at 200%). The anchor is set inside the theme,
+  where an app style cannot reach it, so `App.CenterToggleMarks` centers the container as each
+  template is applied. At 100% the container already fills the control, so nothing moves.
 - **Section separators** (Preferences > Appearance, settings.json `Appearance SectionSeparators`, on by
   default): dialogs with sections draw a 1px `ThemeLine` hairline above each heading but the
   first. `Dialogs.SectionSeparators` carries it (set at startup and after Preferences OK; dialogs
