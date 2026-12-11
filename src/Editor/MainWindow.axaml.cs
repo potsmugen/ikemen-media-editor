@@ -1096,6 +1096,7 @@ public partial class MainWindow : Window
     {
         base.OnOpened(e);
         RestorePanelSizes();
+        SyncFloatButtons(); // their first state comes from the panels, not the XAML defaults
         RestoreFloatingPanels(Tabs?.SelectedIndex ?? 0);
         SyncViewMenu();
         SyncUndoMenu();
@@ -2024,7 +2025,9 @@ public partial class MainWindow : Window
                 SpritePaletteBody.RowDefinitions[1].Height = splitter;
                 SpritePaletteBody.RowDefinitions[2].Height = star;
                 SpriteCanvasArea.RowDefinitions[1].Height = GridLength.Auto;
-                PaintPanelBody.IsVisible = PaintPanelLabel.IsVisible = true;
+                PaintPanelBody.IsVisible = true;
+                ShowFoldedLabel(PaintPanelLabel, true);
+                SetFoldedToggle(PaintPanelToggle, false);
                 SpriteCenterGrid.ColumnDefinitions[2].Width = GridLength.Auto;
                 PaintPanelSplitter.IsEnabled = true;
                 _preCollapseWidths.Remove(PaintPanelBody);
@@ -2052,6 +2055,7 @@ public partial class MainWindow : Window
                 PaletteRightBody.RowDefinitions[1].Height = splitter;
                 bodies.Add((PaletteListBody, PaletteListToggle, PaletteListLabel, "◀"));
                 bodies.Add((PaletteRightBody, PaletteRightToggle, PaletteRightLabel, "▶"));
+                FollowPaletteBox.IsVisible = true; // header extra: the loop below restores only bodies and labels
                 PalettesLeftSplitter.IsEnabled = PalettesRightSplitter.IsEnabled = true;
                 _settings.Layout.PalettesListWidth = null;
                 foreach (var view in new[] { BigSwatches, ScratchSwatches })
@@ -2089,7 +2093,8 @@ public partial class MainWindow : Window
         {
             _preCollapseWidths.Remove(body);
             body.IsVisible = true;
-            label.IsVisible = true;
+            ShowFoldedLabel(label, true);
+            SetFoldedToggle(toggle, false);
             toggle.Content = glyph;
         }
         SyncFloatButtons();
@@ -2127,7 +2132,12 @@ public partial class MainWindow : Window
         double max = Math.Max(min, grid.Bounds.Width * pct / 100);
         foreach (int col in new[] { 0, 4 })
         {
-            if (!_pendingPanelFit.Remove((grid, col))) continue;
+            if (!_pendingPanelFit.Contains((grid, col))) continue;
+            // A folded panel keeps its strip: fitting now would widen it to a body that isn't shown.
+            // The fit stays pending and runs on the first layout after the panel unfolds.
+            if (grid.Children.FirstOrDefault(c => Grid.GetColumn(c) == col && c is not GridSplitter) is { } host
+                && _preCollapseWidths.Keys.Any(body => !body.IsVisible && host.IsVisualAncestorOf(body))) continue;
+            _pendingPanelFit.Remove((grid, col));
             if (col >= grid.ColumnDefinitions.Count || !grid.ColumnDefinitions[col].Width.IsAbsolute) continue;
             var panel = grid.Children.FirstOrDefault(c => Grid.GetColumn(c) == col && c is not GridSplitter);
             if (panel is null || !panel.IsVisible) continue; // floating
@@ -2193,14 +2203,58 @@ public partial class MainWindow : Window
     // Remembers each panel's width from just before it collapsed, keyed by its body control.
     private readonly Dictionary<Control, GridLength> _preCollapseWidths = new();
 
+    /// <summary>Shows a side panel header label, or hides it for a fold. A hidden label stays in
+    /// layout, only invisible: the header keeps the label line's height, so the toggle keeps its
+    /// vertical spot when the font makes that line taller than the header buttons.</summary>
+    private static void ShowFoldedLabel(Control label, bool shown)
+    {
+        label.Opacity = shown ? 1 : 0;
+        label.IsHitTestVisible = shown;
+    }
+
+    // Each folded toggle's own header column, to put it back when its panel unfolds.
+    private readonly Dictionary<Button, int> _foldedToggleColumns = new();
+
+    /// <summary>Centers a folded panel's toggle in its strip, or puts it back. The strip is only
+    /// CollapsedPanelWidth wide, narrower than the toggle plus the panel's side padding, so the
+    /// toggle sat off-center and could stick out past the strip. Folded, the side padding goes
+    /// and the toggle spans the whole header, centered; the top and bottom padding stay, so it
+    /// keeps the expanded header's height. Unfolding rebinds the padding resource, so an inset
+    /// changed while folded still lands.</summary>
+    private void SetFoldedToggle(Button toggle, bool folded)
+    {
+        if (toggle.Parent is not Grid header || folded == _foldedToggleColumns.ContainsKey(toggle)) return;
+        var border = header.Parent?.Parent as Border; // Border > Grid(header, body) > header, as Float() expects
+        if (folded)
+        {
+            _foldedToggleColumns[toggle] = Grid.GetColumn(toggle);
+            Grid.SetColumn(toggle, 0);
+            Grid.SetColumnSpan(toggle, header.ColumnDefinitions.Count);
+            toggle.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
+            if (border is not null) border.Padding = new Thickness(0, border.Padding.Top, 0, border.Padding.Bottom);
+        }
+        else
+        {
+            Grid.SetColumn(toggle, _foldedToggleColumns[toggle]);
+            _foldedToggleColumns.Remove(toggle);
+            toggle.ClearValue(Grid.ColumnSpanProperty);
+            toggle.ClearValue(HorizontalAlignmentProperty);
+            border?.Bind(Border.PaddingProperty, border.GetResourceObservable("PanelContentPadding"));
+        }
+    }
+
     /// <summary>Folds a side panel to a thin strip, or restores it, via its toggle button.
-    /// The header label hides with the body: the collapsed strip is too narrow to show it.
+    /// The header label hides with the body (see ShowFoldedLabel): the strip is too narrow to show it.
+    /// headerExtra is another header control that hides and returns with the label, for a
+    /// header that carries more than the label (the Sprite Preview's Follow palette box);
+    /// left visible, it would stick out of the strip.
     /// expandedDefault is what to restore to if there's no pre-collapse width on record —
     /// which happens after Reset Panel Sizes clears that record while something is
     /// collapsed; falling back to the panel's own *current* (collapsed) width there would
     /// make Restore a no-op, leaving the panel stuck invisible with no way back.</summary>
     private void ToggleSidePanel(Grid grid, int column, Control body, Button toggle,
-        GridSplitter splitter, Control? label, string collapsedGlyph, string expandedGlyph, GridLength expandedDefault)
+        GridSplitter splitter, Control? label, string collapsedGlyph, string expandedGlyph, GridLength expandedDefault,
+        Control? headerExtra = null)
     {
         var col = grid.ColumnDefinitions[column];
         if (body.IsVisible)
@@ -2208,7 +2262,9 @@ public partial class MainWindow : Window
             _preCollapseWidths[body] = col.Width;
             col.Width = new GridLength(CollapsedPanelWidth);
             body.IsVisible = false;
-            if (label is { } l) l.IsVisible = false;
+            if (label is { } l) ShowFoldedLabel(l, false);
+            if (headerExtra is { } extra) extra.IsVisible = false;
+            SetFoldedToggle(toggle, true);
             splitter.IsEnabled = false;
             toggle.Content = expandedGlyph;
         }
@@ -2216,7 +2272,9 @@ public partial class MainWindow : Window
         {
             col.Width = _preCollapseWidths.TryGetValue(body, out var w) ? w : expandedDefault;
             body.IsVisible = true;
-            if (label is { } l) l.IsVisible = true;
+            if (label is { } l) ShowFoldedLabel(l, true);
+            if (headerExtra is { } extra) extra.IsVisible = true;
+            SetFoldedToggle(toggle, false);
             splitter.IsEnabled = true;
             toggle.Content = collapsedGlyph;
         }
@@ -2253,7 +2311,7 @@ public partial class MainWindow : Window
         ToggleSidePanel(PalettesGrid, 0, PaletteListBody, PaletteListToggle, PalettesLeftSplitter, PaletteListLabel, "\u25C0", "\u25B6", new GridLength(220));
 
     private void OnTogglePaletteRightPanel(object? sender, RoutedEventArgs e) =>
-        ToggleSidePanel(PalettesGrid, 4, PaletteRightBody, PaletteRightToggle, PalettesRightSplitter, PaletteRightLabel, "\u25B6", "\u25C0", new GridLength(1, GridUnitType.Star));
+        ToggleSidePanel(PalettesGrid, 4, PaletteRightBody, PaletteRightToggle, PalettesRightSplitter, PaletteRightLabel, "\u25B6", "\u25C0", new GridLength(1, GridUnitType.Star), FollowPaletteBox);
 
     private void OnToggleActionListPanel(object? sender, RoutedEventArgs e) =>
         ToggleSidePanel(AnimationsGrid, 0, ActionListBody, ActionListToggle, AnimLeftSplitter, ActionListLabel, "\u25C0", "\u25B6", new GridLength(250));
