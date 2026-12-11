@@ -969,6 +969,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   outlines (`TabAndBarLineWidth`, Preferences > Appearance "Tab and bar line width", separate
   from the panel separators). Floating panel windows outline with `PanelSeparatorWidth`. The Paint panel resizes like the other side panels (settings.json `SpritesPaintWidth`;
   null fits its contents).
+- **Filter boxes** (Sprite, Palette, Action and Sound lists) have MinWidth 0, so a narrow panel just
+  narrows them. With the theme's text box minimum the box overflowed its column: the overflow is
+  centered, so its left edge left the panel padding and its right edge slid under Clear.
 - **Themes**: themes live in `themes/` beside the exe, user ones included. `Chrome` (`ThemeChromeBg`)
   colors the window, menu bar, project tab strip, status bar and unselected project and sub-tabs a shade
   apart from `Panel`; the

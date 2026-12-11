@@ -294,8 +294,11 @@
                   <RowDefinition Height="*" MinHeight="80" />
                   <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
+                <!-- Filter boxes have MinWidth 0 (here and in the other list panels): with the theme's text box
+                     minimum, a narrow panel made the box overflow its column, which centers the overflow and
+                     pushed the box's left edge out past the panel padding. Now the box just narrows. -->
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-                  <TextBox Grid.Column="0" x:Name="FilterBox"
+                  <TextBox Grid.Column="0" x:Name="FilterBox" MinWidth="0"
                            Watermark="Filter, e.g. 5000 or 5000,10"
                            TextChanged="OnFilterChanged" KeyDown="OnFilterKeyDown" />
                   <Button Grid.Column="1" Content="Clear" Tag="FilterBox" Click="OnClearFilterClick" Margin="4,0,0,0" ToolTip.Tip="Removes the filter and shows the whole list" />
@@ -828,7 +831,7 @@
                 <Button Content="New" HorizontalAlignment="Stretch" Click="OnNewPalette" ToolTip.Tip="Adds a blank temp palette" />
               </StackPanel>
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-                <TextBox Grid.Column="0" x:Name="PaletteFilterBox"
+                <TextBox Grid.Column="0" x:Name="PaletteFilterBox" MinWidth="0"
                          Watermark="Filter, e.g. 1,2 or F1"
                          TextChanged="OnPaletteFilterChanged" />
                 <Button Grid.Column="1" Content="Clear" Tag="PaletteFilterBox" Click="OnClearFilterClick" Margin="4,0,0,0" ToolTip.Tip="Removes the filter and shows the whole list" />
@@ -1240,7 +1243,7 @@
                 </Grid.RowDefinitions>
                 <Grid Grid.Row="0" RowDefinitions="Auto,Auto,*" Grid.IsSharedSizeScope="True">
                   <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-                    <TextBox Grid.Column="0" x:Name="ActionFilterBox"
+                    <TextBox Grid.Column="0" x:Name="ActionFilterBox" MinWidth="0"
                              Watermark="Filter, e.g. 200 or punch"
                              TextChanged="OnActionFilterChanged" />
                     <Button Grid.Column="1" Content="Clear" Tag="ActionFilterBox" Click="OnClearFilterClick" Margin="4,0,0,0" ToolTip.Tip="Removes the filter and shows the whole list" />
@@ -1830,7 +1833,7 @@
                 </Grid>
               </Grid>
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-                <TextBox Grid.Column="0" x:Name="SoundFilterBox" Watermark="Filter, e.g. 0 or 0,1"
+                <TextBox Grid.Column="0" x:Name="SoundFilterBox" MinWidth="0" Watermark="Filter, e.g. 0 or 0,1"
                          TextChanged="OnSoundFilterChanged" />
                 <Button Grid.Column="1" Content="Clear" Tag="SoundFilterBox" Click="OnClearFilterClick" Margin="4,0,0,0" ToolTip.Tip="Removes the filter and shows the whole list" />
               </Grid>
