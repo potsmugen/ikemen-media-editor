@@ -2116,6 +2116,36 @@ public partial class MainWindow
         UpdateFrameInfo();
     }
 
+    /// <summary>Wires a row's ScrollViewer to the scroll bar in the strip under it (the timeline's
+    /// standalone-bar arrangement), used by bars whose controls can outgrow their column: the onion
+    /// skin bars and the playback bar. The bar never covers the controls. The strip is laid out only
+    /// while the bar is in it: in auto-hide mode it collapses when the row fits; with auto-hide off
+    /// the bar stays.</summary>
+    private void WireStripScroll(ScrollViewer viewer, ScrollBar bar)
+    {
+        bool syncing = false;
+        viewer.ScrollChanged += (_, _) =>
+        {
+            syncing = true;
+            try
+            {
+                double visible = viewer.Viewport.Width, total = viewer.Extent.Width;
+                bar.Minimum = 0;
+                bar.Maximum = Math.Max(0, total - visible);
+                bar.ViewportSize = visible;
+                bar.LargeChange = visible;
+                bar.Value = viewer.Offset.X;
+                bar.IsEnabled = total > visible;
+                bar.IsVisible = total > visible || !_settings.General.ScrollBarsAutoHide;
+            }
+            finally
+            {
+                syncing = false;
+            }
+        };
+        bar.ValueChanged += (_, e) => { if (!syncing) viewer.Offset = new Vector(e.NewValue, viewer.Offset.Y); };
+    }
+
     private bool _syncingTimelineScroll;
 
     /// <summary>Keeps the scrollbar under the timeline in step with its zoom and position.</summary>

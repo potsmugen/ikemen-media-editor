@@ -484,6 +484,17 @@
               </Border>
               <Grid Grid.Row="1" x:Name="OnionPanelBody">
                 <Border Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
+                  <!-- The bar's controls need more width than the canvas column has at the
+                       default size, so the row scrolls instead of clipping its right end.
+                       The scroll bar sits in a strip under the row (the timeline's
+                       arrangement), so it never covers the controls. The strip takes
+                       space only while the bar is in it: it collapses when the row fits
+                       (auto-hide on) and stays when scroll bars are always shown.
+                       Like the other bars, it sits thin at rest and expands while the
+                       pointer is over it or it is dragged; the stripScrollBar class lets
+                       App.KeepScrollBarsExpanded keep it full width with the rest. -->
+                  <Grid RowDefinitions="Auto,Auto">
+                  <ScrollViewer x:Name="OnionScrollViewer" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
                   <StackPanel Orientation="Horizontal" Spacing="10">
                     <ToggleButton x:Name="OnionEnabledBox" Content="Show" Click="OnToggleOnion" ToolTip.Tip="Shows the previous or pinned sprite faded behind this one" />
                     <Border Width="1" Height="{DynamicResource UiDividerHeight}" Margin="4,0" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
@@ -516,6 +527,10 @@
                     <CheckBox x:Name="OnionOnTopBox" Content="On top" Click="OnToggleOnionOnTop" VerticalAlignment="Center" />
                     </StackPanel>
                   </StackPanel>
+                  </ScrollViewer>
+                  <ScrollBar Grid.Row="1" x:Name="OnionScrollBar" Classes="stripScrollBar" Orientation="Horizontal"
+                             Margin="0,4,0,0" SmallChange="10" IsVisible="False" />
+                  </Grid>
                 </Border>
               </Grid>
 
@@ -1332,6 +1347,9 @@
               </StackPanel>
             </Border>
             <Border Grid.Row="1" x:Name="AnimOnionPanelBody" Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
+              <!-- Same scroll fix as the Sprite Onion Skin bar, strip included. -->
+              <Grid RowDefinitions="Auto,Auto">
+              <ScrollViewer x:Name="AnimOnionScrollViewer" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
               <StackPanel Orientation="Horizontal" Spacing="10">
                 <ToggleButton x:Name="AnimOnionEnabledBox" Content="Show" Click="OnToggleAnimOnion" ToolTip.Tip="Shows the previous or pinned frame faded behind this one" />
                 <Border Width="1" Height="{DynamicResource UiDividerHeight}" Margin="4,0" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
@@ -1365,6 +1383,10 @@
                 <CheckBox x:Name="AnimOnionOnTopBox" Content="On top" Click="OnToggleAnimOnionOnTop" VerticalAlignment="Center" />
                 </StackPanel>
               </StackPanel>
+              </ScrollViewer>
+              <ScrollBar Grid.Row="1" x:Name="AnimOnionScrollBar" Classes="stripScrollBar" Orientation="Horizontal"
+                         Margin="0,4,0,0" SmallChange="10" IsVisible="False" />
+              </Grid>
             </Border>
             <Border Grid.Row="2" Height="1" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
             <Grid Grid.Row="3">
@@ -1383,6 +1405,10 @@
                                  FrameClicked="OnTimelineFrameClicked" TickScrubbed="OnTimelineScrubbed" />
                 <ScrollBar x:Name="TimelineScroll" Orientation="Horizontal" AllowAutoHide="False" Margin="0,4,0,0" />
               </StackPanel>
+              <!-- The playback row scrolls like the onion skin bars when the canvas column is narrower than
+                   its buttons, with its scroll bar in a strip under it that shows only when needed. -->
+              <Grid RowDefinitions="Auto,Auto">
+              <ScrollViewer x:Name="PlaybackScrollViewer" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
               <StackPanel Orientation="Horizontal" Spacing="{DynamicResource UiButtonGap}">
                 <ToggleButton x:Name="PlayButton" Content="Play" Click="OnPlayPause" MinWidth="80" ToolTip.Tip="Plays or pauses the action" />
                 <Border Width="1" Height="{DynamicResource UiDividerHeight}" Margin="4,0" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
@@ -1395,6 +1421,10 @@
                 <Border Width="1" Height="{DynamicResource UiDividerHeight}" Margin="4,0" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
                 <TextBlock x:Name="FrameInfo" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
               </StackPanel>
+              </ScrollViewer>
+              <ScrollBar Grid.Row="1" x:Name="PlaybackScrollBar" Classes="stripScrollBar" Orientation="Horizontal"
+                         Margin="0,4,0,0" SmallChange="10" IsVisible="False" />
+              </Grid>
             </StackPanel>
           </Border>
 

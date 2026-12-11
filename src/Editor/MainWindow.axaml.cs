@@ -90,6 +90,9 @@ public partial class MainWindow : Window
             Settings.DefaultWaveformDragThresholdPixels, v => double.IsFinite(v) && v >= 0);
         TimelineView.ViewChanged += SyncTimelineScroll;
         TimelineScroll.ValueChanged += (_, e) => { if (!_syncingTimelineScroll) TimelineView.ViewStart = e.NewValue; };
+        WireStripScroll(OnionScrollViewer, OnionScrollBar);
+        WireStripScroll(AnimOnionScrollViewer, AnimOnionScrollBar);
+        WireStripScroll(PlaybackScrollViewer, PlaybackScrollBar);
         TimelineView.MaxPixelsPerTick = Settings.Checked(nameof(Settings.AnimationsSection.TimelineMaxPixelsPerTick), _settings.Animations.TimelineMaxPixelsPerTick,
             Settings.DefaultTimelineMaxPixelsPerTick, v => double.IsFinite(v) && v > 0);
         TimelineView.ZoomStep = Settings.Checked(nameof(Settings.AnimationsSection.TimelineZoomStep), _settings.Animations.TimelineZoomStep,
