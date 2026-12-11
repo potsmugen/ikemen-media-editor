@@ -149,6 +149,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   Trimmed or wrapped text doesn't widen it, except button labels: every Button, ToggleButton
   and RepeatButton trims its label with … when too narrow (App.axaml), as a fallback only.
   The XAML sizes must match what `ResetPanelSizes` sets.
+- **Panel contents follow the panel width**: a panel's contents stretch to the width the
+  user gives the panel; no panel body caps its content at a fixed width. The Paint Tools
+  stack and the Pending Changes editor follow this like the other panels.
 - **Sprite Tools swatch on reset**: the swatch grid's natural cell is `SpriteSwatchCellSize`
   (16, a 256px grid), so Reset Panel Sizes starts it at 256×256 when the tab is big enough
   (`PanelFitMaxPercent`).

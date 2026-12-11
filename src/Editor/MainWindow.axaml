@@ -538,7 +538,7 @@
                              VerticalAlignment="Center" Margin="6,0,0,0" />
                 </Grid>
                 <ScrollViewer Grid.Row="1" x:Name="PaintPanelBody" Margin="{DynamicResource PanelContentBleed}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                  <StackPanel Width="210" Margin="{DynamicResource PanelContentSides}" Spacing="{DynamicResource UiButtonGap}">
+                  <StackPanel Margin="{DynamicResource PanelContentSides}" Spacing="{DynamicResource UiButtonGap}">
                     <ToggleButton x:Name="PaintModeToggle" Content="Paint Mode" Click="OnTogglePaintMode" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="Lets the paint tools edit the sprite" />
                     <Grid ColumnDefinitions="*,Auto,*">
                       <Button Grid.Column="0" x:Name="PaintCommitButton" Content="Commit" Click="OnCommitPaint" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -982,7 +982,7 @@
             <ScrollViewer Grid.Column="2" Grid.RowSpan="3" VerticalContentAlignment="Center">
             <StackPanel Spacing="6" VerticalAlignment="Center">
             <Border x:Name="ColorEditor" Background="{DynamicResource ThemePanelBg}" CornerRadius="3"
-                    Padding="{DynamicResource PanelContentPadding}" IsEnabled="False" HorizontalAlignment="Stretch" VerticalAlignment="Center" MaxWidth="320">
+                    Padding="{DynamicResource PanelContentPadding}" IsEnabled="False" HorizontalAlignment="Stretch" VerticalAlignment="Center">
                 <StackPanel Spacing="8">
                   <TextBlock Text="Pending Changes" Foreground="{DynamicResource ThemeMutedText}" />
                   <!-- Before = the color Reset restores; After = the live color. Filled by UpdateColorCompare. -->
