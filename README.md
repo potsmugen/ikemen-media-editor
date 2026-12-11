@@ -21,6 +21,11 @@ It also imports and exports several common formats for each type.
 Character code and other INI-style files. The project is scoped to media files, as the name implies.
 
 
+## User guide
+
+A [user guide](docs/README.md) is available for reference on how to use this editor. The editor is also designed so that each tool explains itself through tooltips.
+
+
 ## Platforms
 
 Windows, Linux and macOS.  

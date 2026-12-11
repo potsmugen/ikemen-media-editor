@@ -270,6 +270,13 @@ Rest of the audit found sound: zoom anchoring and clamping on the sprite, animat
 canvases; scroll-bar ranges, sync and disabled-at-fit; Space+drag and focus loss; per-tab views;
 no camera move on Show, frame change or playback; cursors and box handles; status/empty states.
 
+### Bug reports
+
+- Idea: one action that gathers a bug report, so the user doesn't assemble it by hand: the three
+  logs, the build from Help > About, the open files with their versions, and room for what
+  happened. Open points: a zip or one text file, saved where (a picked folder or data/), what
+  file paths are stripped as private, and whether the open file is attached. Not decided or built.
+
 ### Other
 
 - Decide whether leaving a pending color change should ask before discarding it. Today, after

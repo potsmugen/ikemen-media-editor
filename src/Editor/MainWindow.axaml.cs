@@ -2497,6 +2497,20 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void OnUserGuide(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string url = RepoUrl + "/tree/main/docs";
+            if (!await Launcher.LaunchUriAsync(new Uri(url)))
+                CrashLog.Error("OnUserGuide", $"could not open {url}");
+        }
+        catch (Exception ex)
+        {
+            await Failed("OnUserGuide", ex);
+        }
+    }
+
     private async void OnAbout(object? sender, RoutedEventArgs e)
     {
         try

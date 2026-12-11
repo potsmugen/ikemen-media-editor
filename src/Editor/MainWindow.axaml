@@ -145,6 +145,7 @@
       </MenuItem>
 
       <MenuItem Header="_Help">
+        <MenuItem Header="User _Guide" Click="OnUserGuide" />
         <MenuItem Header="Keyboard _Shortcuts" Click="OnShortcuts" />
         <MenuItem Header="Check for _Updates" Click="OnCheckForUpdates" />
         <MenuItem Header="_About" Click="OnAbout" />
