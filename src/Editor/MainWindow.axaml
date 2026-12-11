@@ -490,9 +490,9 @@
                     <StackPanel x:Name="OnionOptionsPanel" Orientation="Horizontal" Spacing="10">
                     <TextBlock Text="Pin sprite" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center"
                                ToolTip.Tip="Always onion-skin this sprite" />
-                    <NumericUpDown x:Name="OnionGroupBox" Width="90" Minimum="0" Maximum="65535" Increment="1"
+                    <NumericUpDown x:Name="OnionGroupBox" Minimum="0" Maximum="65535" Increment="1"
                                    FormatString="0" Watermark="Group" ValueChanged="OnOnionFieldChanged" />
-                    <NumericUpDown x:Name="OnionIndexBox" Width="90" Minimum="0" Maximum="65535" Increment="1"
+                    <NumericUpDown x:Name="OnionIndexBox" Minimum="0" Maximum="65535" Increment="1"
                                    FormatString="0" Watermark="Number" ValueChanged="OnOnionFieldChanged" />
                     <ToggleButton x:Name="OnionAutoBox" Content="Auto" IsChecked="True" Click="OnToggleOnionAuto"
                                   ToolTip.Tip="Follows the previous sprite; click to pin the active one" />
@@ -582,7 +582,7 @@
                       <Border x:Name="BrushPanel" IsVisible="False">
                         <StackPanel Orientation="Horizontal" Spacing="{DynamicResource UiButtonGap}" HorizontalAlignment="Center">
                           <TextBlock Text="Brush" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
-                          <NumericUpDown x:Name="BrushSizeBox" Width="70" Minimum="1" Maximum="32" Increment="1" FormatString="0"
+                          <NumericUpDown x:Name="BrushSizeBox" Minimum="1" Maximum="32" Increment="1" FormatString="0"
                                          Value="1" IsEnabled="False" ValueChanged="OnBrushSizeChanged"
                                          ToolTip.Tip="Brush size for Pencil, Eraser and Replace" />
                         </StackPanel>
@@ -636,7 +636,7 @@
                           </StackPanel>
                           <StackPanel Orientation="Horizontal" Spacing="{DynamicResource UiButtonGap}" HorizontalAlignment="Center">
                             <TextBlock Text="Brush" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
-                            <NumericUpDown x:Name="ReplaceBrushSizeBox" Width="70" Minimum="1" Maximum="32" Increment="1" FormatString="0"
+                            <NumericUpDown x:Name="ReplaceBrushSizeBox" Minimum="1" Maximum="32" Increment="1" FormatString="0"
                                            Value="1" IsEnabled="False" ValueChanged="OnBrushSizeChanged"
                                            ToolTip.Tip="Brush size for Pencil, Eraser and Replace" />
                           </StackPanel>
@@ -1022,7 +1022,7 @@
                         <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                       </Slider.Resources>
                     </Slider>
-                    <NumericUpDown Grid.Row="0" Grid.Column="2" x:Name="RBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
+                    <NumericUpDown Grid.Row="0" Grid.Column="2" x:Name="RBox" Margin="6,0,0,0" Increment="1" FormatString="0"
                                    IsEnabled="{Binding IsEnabled, ElementName=RSlider}" />
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="G" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
                     <Slider Grid.Row="1" Grid.Column="1" x:Name="GSlider" Minimum="0" Maximum="255" ValueChanged="OnColorChanged"
@@ -1033,7 +1033,7 @@
                         <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                       </Slider.Resources>
                     </Slider>
-                    <NumericUpDown Grid.Row="1" Grid.Column="2" x:Name="GBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
+                    <NumericUpDown Grid.Row="1" Grid.Column="2" x:Name="GBox" Margin="6,0,0,0" Increment="1" FormatString="0"
                                    IsEnabled="{Binding IsEnabled, ElementName=GSlider}" />
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="B" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
                     <Slider Grid.Row="2" Grid.Column="1" x:Name="BSlider" Minimum="0" Maximum="255" ValueChanged="OnColorChanged"
@@ -1044,7 +1044,7 @@
                         <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                       </Slider.Resources>
                     </Slider>
-                    <NumericUpDown Grid.Row="2" Grid.Column="2" x:Name="BBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
+                    <NumericUpDown Grid.Row="2" Grid.Column="2" x:Name="BBox" Margin="6,0,0,0" Increment="1" FormatString="0"
                                    IsEnabled="{Binding IsEnabled, ElementName=BSlider}" />
                     <TextBlock Grid.Row="3" Grid.Column="0" Text="A" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
                     <Slider Grid.Row="3" Grid.Column="1" x:Name="ASlider" Minimum="0" Maximum="255" ValueChanged="OnColorChanged"
@@ -1055,7 +1055,7 @@
                         <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                       </Slider.Resources>
                     </Slider>
-                    <NumericUpDown Grid.Row="3" Grid.Column="2" x:Name="ABox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
+                    <NumericUpDown Grid.Row="3" Grid.Column="2" x:Name="ABox" Margin="6,0,0,0" Increment="1" FormatString="0"
                                    IsEnabled="{Binding IsEnabled, ElementName=ASlider}" />
                   </Grid>
                   <Button x:Name="PickColorButton" Content="Color Picker" Click="OnPickColor" HorizontalAlignment="Stretch"
@@ -1075,7 +1075,7 @@
                         <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                       </Slider.Resources>
                     </Slider>
-                    <NumericUpDown Grid.Row="0" Grid.Column="2" x:Name="RAddBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
+                    <NumericUpDown Grid.Row="0" Grid.Column="2" x:Name="RAddBox" Margin="6,0,0,0" Increment="1" FormatString="0"
                                    IsEnabled="{Binding IsEnabled, ElementName=RAddSlider}" />
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="G" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
                     <Slider Grid.Row="1" Grid.Column="1" x:Name="GAddSlider" Minimum="-255" Maximum="255" Value="0" ValueChanged="OnColorAdjustChanged">
@@ -1085,7 +1085,7 @@
                         <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                       </Slider.Resources>
                     </Slider>
-                    <NumericUpDown Grid.Row="1" Grid.Column="2" x:Name="GAddBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
+                    <NumericUpDown Grid.Row="1" Grid.Column="2" x:Name="GAddBox" Margin="6,0,0,0" Increment="1" FormatString="0"
                                    IsEnabled="{Binding IsEnabled, ElementName=GAddSlider}" />
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="B" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
                     <Slider Grid.Row="2" Grid.Column="1" x:Name="BAddSlider" Minimum="-255" Maximum="255" Value="0" ValueChanged="OnColorAdjustChanged">
@@ -1095,7 +1095,7 @@
                         <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                       </Slider.Resources>
                     </Slider>
-                    <NumericUpDown Grid.Row="2" Grid.Column="2" x:Name="BAddBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
+                    <NumericUpDown Grid.Row="2" Grid.Column="2" x:Name="BAddBox" Margin="6,0,0,0" Increment="1" FormatString="0"
                                    IsEnabled="{Binding IsEnabled, ElementName=BAddSlider}" />
                     <TextBlock Grid.Row="3" Grid.Column="0" Text="H" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" ToolTip.Tip="Hue" />
                     <Slider Grid.Row="3" Grid.Column="1" x:Name="HueSlider" Minimum="-180" Maximum="180" Value="0" ValueChanged="OnColorAdjustChanged">
@@ -1105,7 +1105,7 @@
                         <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                       </Slider.Resources>
                     </Slider>
-                    <NumericUpDown Grid.Row="3" Grid.Column="2" x:Name="HueBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
+                    <NumericUpDown Grid.Row="3" Grid.Column="2" x:Name="HueBox" Margin="6,0,0,0" Increment="1" FormatString="0"
                                    IsEnabled="{Binding IsEnabled, ElementName=HueSlider}" />
                     <TextBlock Grid.Row="4" Grid.Column="0" Text="S" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" ToolTip.Tip="Saturation" />
                     <Slider Grid.Row="4" Grid.Column="1" x:Name="SaturationSlider" Minimum="-100" Maximum="100" Value="0" ValueChanged="OnColorAdjustChanged">
@@ -1115,7 +1115,7 @@
                         <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                       </Slider.Resources>
                     </Slider>
-                    <NumericUpDown Grid.Row="4" Grid.Column="2" x:Name="SaturationBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
+                    <NumericUpDown Grid.Row="4" Grid.Column="2" x:Name="SaturationBox" Margin="6,0,0,0" Increment="1" FormatString="0"
                                    IsEnabled="{Binding IsEnabled, ElementName=SaturationSlider}" />
                     <TextBlock Grid.Row="5" Grid.Column="0" Text="L" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" ToolTip.Tip="Lightness" />
                     <Slider Grid.Row="5" Grid.Column="1" x:Name="LightenSlider" Minimum="-100" Maximum="100" Value="0" ValueChanged="OnColorAdjustChanged">
@@ -1125,7 +1125,7 @@
                         <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                       </Slider.Resources>
                     </Slider>
-                    <NumericUpDown Grid.Row="5" Grid.Column="2" x:Name="LightenBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
+                    <NumericUpDown Grid.Row="5" Grid.Column="2" x:Name="LightenBox" Margin="6,0,0,0" Increment="1" FormatString="0"
                                    IsEnabled="{Binding IsEnabled, ElementName=LightenSlider}" />
                   </Grid>
                   <Button Content="Shuffle" Click="OnShuffleColors" HorizontalAlignment="Stretch"
@@ -1338,9 +1338,9 @@
                 <StackPanel x:Name="AnimOnionOptionsPanel" Orientation="Horizontal" Spacing="10">
                 <TextBlock Text="Pin frame" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center"
                            ToolTip.Tip="Always onion-skin this frame" />
-                <NumericUpDown x:Name="AnimOnionActionBox" Width="90" Minimum="0" Maximum="2147483647" Increment="1"
+                <NumericUpDown x:Name="AnimOnionActionBox" Minimum="0" Maximum="2147483647" Increment="1"
                                FormatString="0" Watermark="Action" ValueChanged="OnAnimOnionFieldChanged" />
-                <NumericUpDown x:Name="AnimOnionFrameBox" Width="90" Minimum="1" Maximum="2147483647" Increment="1"
+                <NumericUpDown x:Name="AnimOnionFrameBox" Minimum="1" Maximum="2147483647" Increment="1"
                                FormatString="0" Watermark="Frame" ValueChanged="OnAnimOnionFieldChanged" />
                 <ToggleButton x:Name="AnimOnionAutoBox" Content="Auto" IsChecked="True" Click="OnToggleAnimOnionAuto"
                               ToolTip.Tip="Follows the previous frame; click to pin the active one" />

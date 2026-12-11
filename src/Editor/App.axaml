@@ -57,7 +57,9 @@
     <!-- Number boxes center their value, like button labels. -->
     <Style Selector="NumericUpDown">
       <Setter Property="ShowButtonSpinner" Value="True" />
-      <Setter Property="MinWidth" Value="60" />
+      <!-- Width comes from the range (NumberBoxWidth), so a box never stretches to its slot: centered,
+           as a fixed Width placed it before. -->
+      <Setter Property="HorizontalAlignment" Value="Center" />
       <Setter Property="TextAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>

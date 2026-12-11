@@ -24,10 +24,10 @@ public static partial class Dialogs
         bool updating = false;
 
         var palette = new ComboBox { ItemsSource = palettes, SelectedIndex = paletteIndex, MinWidth = 220 };
-        var sprites = new NumericUpDown { Minimum = 1, Maximum = Math.Max(1, count), Increment = 1, FormatString = "0", Width = 100, Value = count };
-        var spacingBox = new NumericUpDown { Minimum = 0, Maximum = maxSpacing, Increment = 1, FormatString = "0", Width = 100, Value = spacing };
+        var sprites = new NumericUpDown { Minimum = 1, Maximum = Math.Max(1, count), Increment = 1, FormatString = "0", Value = count };
+        var spacingBox = new NumericUpDown { Minimum = 0, Maximum = maxSpacing, Increment = 1, FormatString = "0", Value = spacing };
         ToolTip.SetTip(spacingBox, "Pixels between sprites and around the sheet");
-        var swatchBox = new NumericUpDown { Minimum = 1, Maximum = maxSwatchSize, Increment = 1, FormatString = "0", Width = 100, Value = swatchSize };
+        var swatchBox = new NumericUpDown { Minimum = 1, Maximum = maxSwatchSize, Increment = 1, FormatString = "0", Value = swatchSize };
         ToolTip.SetTip(swatchBox, "Pixels per palette entry in the swatch grid");
         var shuffle = new Button { Content = "Shuffle" };
         ToolTip.SetTip(shuffle, "Picks a different set of sprites");

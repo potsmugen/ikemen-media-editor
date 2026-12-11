@@ -58,6 +58,7 @@ public partial class App : Application
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
                 StepNumberBoxesOnDown();
+                NumberBoxWidth.Register();
                 var splash = new SplashWindow();
                 desktop.MainWindow = splash;
                 splash.Show();

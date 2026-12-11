@@ -318,11 +318,11 @@ public partial class MainWindow
         double decayStep = Settings.Checked(nameof(Settings.SoundsSection.EchoDecayStep), _settings.Sounds.EchoDecayStep,
             Settings.DefaultEchoDecayStep, v => v is >= 1 and <= 100);
 
-        var decayBox = new NumericUpDown { Minimum = 1, Maximum = (decimal)maxDecay, Increment = (decimal)decayStep, Value = (decimal)defaultDecay, FormatString = "0", Width = 110 };
+        var decayBox = new NumericUpDown { Minimum = 1, Maximum = (decimal)maxDecay, Increment = (decimal)decayStep, Value = (decimal)defaultDecay, FormatString = "0" };
         var auto = new CheckBox { Content = "Auto", IsChecked = true };
         ToolTip.SetTip(auto, "Adds echoes until they fall below the Trim Silence threshold");
         ToolTip.SetTip(decayBox, "Each echo plays at this percentage of the one before");
-        var repeatsBox = new NumericUpDown { Minimum = 1, Maximum = maxRepeats, Increment = 1, Value = 1, FormatString = "0", Width = 110, IsEnabled = false };
+        var repeatsBox = new NumericUpDown { Minimum = 1, Maximum = maxRepeats, Increment = 1, Value = 1, FormatString = "0", IsEnabled = false };
         auto.IsCheckedChanged += (_, _) => repeatsBox.IsEnabled = auto.IsChecked != true;
         var extra = new StackPanel
         {

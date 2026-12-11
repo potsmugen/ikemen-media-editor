@@ -969,6 +969,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   outlines (`TabAndBarLineWidth`, Preferences > Appearance "Tab and bar line width", separate
   from the panel separators). Floating panel windows outline with `PanelSeparatorWidth`. The Paint panel resizes like the other side panels (settings.json `SpritesPaintWidth`;
   null fits its contents).
+- **Number box width**: every NumericUpDown is as wide as the longest value in its range at its own
+  font (5 digits for 0-65535, 3 for 0-255, plus a sign or the format's decimals), plus its spinner
+  (`NumberBoxWidth`, registered in `App`). No box sets a pixel Width; boxes are centered in their slot.
 - **Themes**: themes live in `themes/` beside the exe, user ones included. `Chrome` (`ThemeChromeBg`)
   colors the window, menu bar, project tab strip, status bar and unselected project and sub-tabs a shade
   apart from `Panel`; the

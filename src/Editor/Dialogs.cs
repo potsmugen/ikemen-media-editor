@@ -447,8 +447,8 @@ public static partial class Dialogs
         int curW = currentWidth ?? 0, curH = currentHeight ?? 0;
         var absolute = new RadioButton { Content = "Absolute size", GroupName = "ResizeMode", IsChecked = true };
         var relative = new RadioButton { Content = "Relative change", GroupName = "ResizeMode" };
-        var width = new NumericUpDown { Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0", Width = 100 };
-        var height = new NumericUpDown { Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0", Width = 100 };
+        var width = new NumericUpDown { Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0" };
+        var height = new NumericUpDown { Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0" };
 
         void UpdateMode()
         {
@@ -512,13 +512,13 @@ public static partial class Dialogs
         bool single = currentWidth.HasValue && currentHeight.HasValue;
         var absolute = new RadioButton { Content = "Absolute size", GroupName = "SpriteScaleMode", IsChecked = true };
         var percentage = new RadioButton { Content = "X/Y percentages", GroupName = "SpriteScaleMode" };
-        var width = new NumericUpDown { Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0", Width = 100,
+        var width = new NumericUpDown { Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0",
             Value = currentWidth };
-        var height = new NumericUpDown { Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0", Width = 100,
+        var height = new NumericUpDown { Minimum = 1, Maximum = 65535, Increment = 1, FormatString = "0",
             Value = currentHeight };
-        var scaleX = new NumericUpDown { Minimum = minPercent, Maximum = maxPercent, Increment = 1, FormatString = "0", Width = 100,
+        var scaleX = new NumericUpDown { Minimum = minPercent, Maximum = maxPercent, Increment = 1, FormatString = "0",
             Value = initialPercent };
-        var scaleY = new NumericUpDown { Minimum = minPercent, Maximum = maxPercent, Increment = 1, FormatString = "0", Width = 100,
+        var scaleY = new NumericUpDown { Minimum = minPercent, Maximum = maxPercent, Increment = 1, FormatString = "0",
             Value = initialPercent };
         var samplings = new[] { SpriteRotate.Interpolation.Nearest, SpriteRotate.Interpolation.Area, SpriteRotate.Interpolation.Bilinear };
         var sampling = new ComboBox { MinWidth = 140 };
@@ -656,12 +656,12 @@ public static partial class Dialogs
         var x = new NumericUpDown
         {
             Minimum = minX, Maximum = maxX, Increment = 1, FormatString = "0",
-            Value = Math.Clamp(0, minX, maxX), Width = 120,
+            Value = Math.Clamp(0, minX, maxX),
         };
         var y = new NumericUpDown
         {
             Minimum = minY, Maximum = maxY, Increment = 1, FormatString = "0",
-            Value = Math.Clamp(0, minY, maxY), Width = 120,
+            Value = Math.Clamp(0, minY, maxY),
         };
         var ok = new Button { Content = "Shift", MinWidth = 90, IsDefault = true };
         var cancel = new Button { Content = "Cancel", MinWidth = 90 };
@@ -1560,8 +1560,8 @@ public static partial class Dialogs
         int initialGroup, int initialIndex, int maximum, string prompt = "Choose the Group and Index for the new palette.")
     {
         var result = new TaskCompletionSource<(int Group, int Index)?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var group = new NumericUpDown { Minimum = 0, Maximum = maximum, Increment = 1, FormatString = "0", Value = initialGroup, Width = 100 };
-        var index = new NumericUpDown { Minimum = 0, Maximum = maximum, Increment = 1, FormatString = "0", Value = initialIndex, Width = 100 };
+        var group = new NumericUpDown { Minimum = 0, Maximum = maximum, Increment = 1, FormatString = "0", Value = initialGroup };
+        var index = new NumericUpDown { Minimum = 0, Maximum = maximum, Increment = 1, FormatString = "0", Value = initialIndex };
         var ok = new Button { Content = "Continue", MinWidth = 90, IsDefault = true };
         var cancel = new Button { Content = "Cancel", MinWidth = 90 };
         var body = new StackPanel { Spacing = 12, Margin = new Avalonia.Thickness(20), MaxWidth = 440 };
@@ -1620,7 +1620,7 @@ public static partial class Dialogs
         var boxes = initial.Select(value => new NumericUpDown
         {
             Minimum = minimum, Maximum = maximum, Increment = 1, FormatString = "0",
-            Value = Math.Clamp(value, minimum, maximum), Width = 120,
+            Value = Math.Clamp(value, minimum, maximum),
         }).ToArray();
         var ok = new Button { Content = "OK", MinWidth = 90, IsDefault = true };
         var cancel = new Button { Content = "Cancel", MinWidth = 90 };
@@ -1696,7 +1696,7 @@ public static partial class Dialogs
         var number = new NumericUpDown
         {
             Minimum = 0, Maximum = int.MaxValue, Increment = 1, FormatString = "0",
-            Value = Math.Max(initialNumber, 0), Width = 120,
+            Value = Math.Max(initialNumber, 0),
         };
         var comment = new TextBox { Text = initialComment, MinWidth = 260 };
         var ok = new Button { Content = "OK", MinWidth = 90, IsDefault = true };
@@ -2282,11 +2282,11 @@ public static partial class Dialogs
         bitDepth.SelectedIndex = initial.BitDepth == BitDepthChoice.ThirtyTwoBit && trueColorAvailable ? 1 : 0;
         ToolTip.SetTip(bitDepth, "Chooses indexed or 32-bit color storage");
 
-        var groupBox = new NumericUpDown { Minimum = 0, Maximum = 65535, Increment = 1, FormatString = "0", Value = group, Width = 100 };
-        var numberBox = new NumericUpDown { Minimum = 0, Maximum = 65535, Increment = 1, FormatString = "0", Value = number, Width = 100 };
+        var groupBox = new NumericUpDown { Minimum = 0, Maximum = 65535, Increment = 1, FormatString = "0", Value = group };
+        var numberBox = new NumericUpDown { Minimum = 0, Maximum = 65535, Increment = 1, FormatString = "0", Value = number };
         if (imageCount > 1) ToolTip.SetTip(numberBox, "Numbered upward from here, skipping numbers already taken");
-        var palGroupBox = new NumericUpDown { Minimum = 0, Maximum = 65535, Increment = 1, FormatString = "0", Value = initial.PaletteGroup != 0 || initial.PaletteIndex != 0 ? initial.PaletteGroup : paletteGroup, Width = 100 };
-        var palIndexBox = new NumericUpDown { Minimum = 0, Maximum = 65535, Increment = 1, FormatString = "0", Value = initial.PaletteGroup != 0 || initial.PaletteIndex != 0 ? initial.PaletteIndex : paletteIndex, Width = 100 };
+        var palGroupBox = new NumericUpDown { Minimum = 0, Maximum = 65535, Increment = 1, FormatString = "0", Value = initial.PaletteGroup != 0 || initial.PaletteIndex != 0 ? initial.PaletteGroup : paletteGroup };
+        var palIndexBox = new NumericUpDown { Minimum = 0, Maximum = 65535, Increment = 1, FormatString = "0", Value = initial.PaletteGroup != 0 || initial.PaletteIndex != 0 ? initial.PaletteIndex : paletteIndex };
 
         // Labels are plain text, so they dim with their boxes by hand (same 0.5 as disabled buttons).
         var palGroupLabel = new TextBlock { Text = "Group:", VerticalAlignment = VerticalAlignment.Center };
@@ -2652,7 +2652,7 @@ public static partial class Dialogs
     {
         var result = new TaskCompletionSource<SheetDetectChoices?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        var foundBox = new NumericUpDown { Minimum = 0, Maximum = 4096, Increment = 1, FormatString = "0", Value = floor, Width = 100 };
+        var foundBox = new NumericUpDown { Minimum = 0, Maximum = 4096, Increment = 1, FormatString = "0", Value = floor };
         ToolTip.SetTip(foundBox, "Raising this drops the stray pixels a keyed sheet leaves behind; lowering it keeps sprites too small to be real");
         var foundLabel = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Foreground = ThemeBrush("ThemeMutedText") };
 
@@ -3440,7 +3440,7 @@ public static partial class Dialogs
         var scale = new NumericUpDown
         {
             Value = Math.Clamp(initialScale, 1, maxScale), Minimum = 1, Maximum = maxScale, Increment = 1,
-            FormatString = "0", Width = 120,
+            FormatString = "0",
         };
         var boxes = new CheckBox { Content = "Draw Clsn boxes", IsChecked = false };
         var background = new CheckBox { Content = "Draw background", IsChecked = initialBackground };
@@ -4004,8 +4004,8 @@ public static partial class Dialogs
         selected.IsChecked = true;
 
         var customCheck = new CheckBox { Content = "Custom alpha" };
-        var srcBox = new NumericUpDown { Minimum = 0, Maximum = 256, Increment = 1, Width = 90 };
-        var dstBox = new NumericUpDown { Minimum = 0, Maximum = 256, Increment = 1, Width = 90 };
+        var srcBox = new NumericUpDown { Minimum = 0, Maximum = 256, Increment = 1 };
+        var dstBox = new NumericUpDown { Minimum = 0, Maximum = 256, Increment = 1 };
 
         // The initial selection shows its actual values if it already has custom
         // ones; every other radio starts uncustomised (256/256, boxes disabled)
@@ -4327,7 +4327,7 @@ public static partial class Dialogs
             var n = new NumericUpDown
             {
                 Value = (decimal)value, Minimum = (decimal)min, Increment = (decimal)increment,
-                FormatString = format, Width = FieldWidth,
+                FormatString = format,
             };
             if (max is { } m) n.Maximum = (decimal)m;
             return n;
@@ -4752,7 +4752,7 @@ public static partial class Dialogs
             Minimum = 0, Maximum = 100, Value = Math.Clamp(init.OpacityPercent, 0, 100),
             SmallChange = 1, LargeChange = 10, TickFrequency = 1, IsSnapToTickEnabled = true, Width = 160,
         };
-        var opacityBox = new NumericUpDown { Width = 72, Increment = 1, FormatString = "0", VerticalAlignment = VerticalAlignment.Center };
+        var opacityBox = new NumericUpDown { Increment = 1, FormatString = "0", VerticalAlignment = VerticalAlignment.Center };
         CompactSlider(opacity);
         MainWindow.PairSliderBox(opacity, opacityBox);
         var followZoom = new CheckBox { Content = "Scale with zoom", IsChecked = init.FollowZoom };
@@ -5035,7 +5035,7 @@ public static partial class Dialogs
                 Minimum = 0, Maximum = 100, Value = Math.Clamp(value, 0, 100),
                 SmallChange = 1, LargeChange = 10, TickFrequency = 1, IsSnapToTickEnabled = true, Width = 160,
             };
-            var box = new NumericUpDown { Width = 72, Increment = 1, FormatString = "0", VerticalAlignment = VerticalAlignment.Center };
+            var box = new NumericUpDown { Increment = 1, FormatString = "0", VerticalAlignment = VerticalAlignment.Center };
             CompactSlider(s);
             MainWindow.PairSliderBox(s, box);
             s.PropertyChanged += (_, e) => { if (e.Property == Slider.ValueProperty) changed(); };
