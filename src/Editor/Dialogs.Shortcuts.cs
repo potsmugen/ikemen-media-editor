@@ -59,8 +59,7 @@ public static partial class Dialogs
     /// Edits go to <paramref name="bindings"/>, which the caller keeps on OK. Sized to the other pages,
     /// so the window doesn't grow with the command count; the list scrolls.
     /// </summary>
-    private static (Control Page, Action Reset) ShortcutsPage(Window dialog, Dictionary<string, Chord?> bindings, IReadOnlyDictionary<Key, string> menuKeys,
-        double width, double height)
+    private static (Control Page, Action Reset) ShortcutsPage(Window dialog, Dictionary<string, Chord?> bindings, IReadOnlyDictionary<Key, string> menuKeys)
     {
         var rows = Shortcuts.All.Select(c => new ShortcutRow(c)).OrderBy(r => r.Command.Scope).ToList(); // stable: table order within a scope
         ShortcutRow? capturing = null;
@@ -294,6 +293,6 @@ public static partial class Dialogs
         page.Children.Add(header);
         page.Children.Add(list);
         // Same top gap as the other Preferences pages; the size includes it, as theirs does.
-        return (new Border { Padding = new Thickness(0, PreferencesPageTop, 0, 0), Width = width, Height = height, Child = page }, ResetAll);
+        return (new Border { Padding = new Thickness(0, PreferencesPageTop, 0, 0), Child = page }, ResetAll);
     }
 }

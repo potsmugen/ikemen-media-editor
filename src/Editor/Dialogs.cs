@@ -4359,8 +4359,12 @@ public static partial class Dialogs
         }
         Grid Row(string label, Control control)
         {
-            // The label column grows past 230 when a larger font needs it, instead of clipping
-            var g = new Grid { ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto, MinWidth = 230 }, new ColumnDefinition { Width = GridLength.Auto } } };
+            // The label column grows past 230 when a larger font needs it, instead of clipping.
+            // Every row's label column shares one width within its page (Page sets the scope),
+            // so a long label moves all of the page's fields together instead of only its own:
+            // otherwise the fields form a staircase at larger fonts. Layout measures the labels
+            // as they render, so the width follows every font change and preview by itself.
+            var g = new Grid { ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto, MinWidth = 230, SharedSizeGroup = "PreferencesLabel" }, new ColumnDefinition { Width = GridLength.Auto } } };
             var t = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(control, 1);
             g.Children.Add(t);
@@ -4388,7 +4392,10 @@ public static partial class Dialogs
             Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
                 previewQueued = false;
-                if (ready && !closed) preview(Current()); // closed: the caller has applied or reverted
+                if (ready && !closed)
+                {
+                    preview(Current()); // closed: the caller has applied or reverted
+                }
             }, Avalonia.Threading.DispatcherPriority.Background);
         }
 
@@ -4522,64 +4529,63 @@ public static partial class Dialogs
         AddSectionLines(general);
         AddSectionLines(appearance);
 
-        TabItem Tab(string header, Control content)
+        Control Page(Control content)
         {
-            var t = new TabItem { Header = header, Content = content }; // look comes from App.axaml
-            return t;
+            var page = new Border { Padding = new Avalonia.Thickness(0, PreferencesPageTop, 0, 0), Child = content };
+            Grid.SetIsSharedSizeScope(page, true); // the Row label columns align within the page
+            return page;
         }
-
-        Control Page(Control content) => new Border { Padding = new Avalonia.Thickness(0, PreferencesPageTop, 0, 0), Child = content };
         var generalPage = Page(general);
         var appearancePage = Page(appearance);
         var backgroundPage = Page(backgroundTab);
         var crosshairPage = Page(crosshairTab);
         var clsnPage = Page(clsnTab);
-        var pages = new Control[] { generalPage, appearancePage, backgroundPage, crosshairPage, clsnPage };
-        // Size every tab to the largest. The pages must be measured in the dialog's
-        // visual tree: on their own their control templates and styles are not
-        // applied, so they report a smaller size and the tabs clip. A Grid stacks
-        // them in one cell, so its desired size is the largest page.
-        var measureHost = new Grid();
-        foreach (var page in pages) measureHost.Children.Add(page);
-        dialog.Content = measureHost;
-        measureHost.Measure(Avalonia.Size.Infinity);
-        // Before their first real layout the scroll bars inside one-line boxes count as visible,
-        // which makes every such row 77 px tall instead of 32; hide them so each tab measures as it draws
-        foreach (var page in pages)
-            foreach (var box in page.GetVisualDescendants().OfType<TextBox>().Where(b => !b.AcceptsReturn).ToList())
+        var (shortcutsPage, resetShortcuts) = ShortcutsPage(dialog, shortcuts, menuKeys);
+        // Every page sits in one grid cell and stays in layout; only the selected one shows. The
+        // cell is the largest page at the current scale, so every tab has the same size and a
+        // preview that rescales the UI resizes them in the same layout pass, with no measuring of
+        // our own (measuring the live pages at an unbounded size left the number boxes drawn
+        // left-aligned after a Button size change). The shortcuts page asks for no room of its own:
+        // it takes the other pages' size and scrolls, however many commands there are.
+        var pageStack = new Grid();
+        pageStack.Bind(Layoutable.MarginProperty, pageStack.GetResourceObservable("TabItemMargin"));
+        var pageList = new Control[] { generalPage, appearancePage, backgroundPage, crosshairPage, clsnPage, shortcutsPage };
+        foreach (var page in pageList)
+            pageStack.Children.Add(page == shortcutsPage ? new FillOnlyPanel { Children = { page } } : page);
+        var headers = new[] { "General", "Appearance", "Background", "Crosshair", "Clsn", "Shortcuts" };
+        // Header-only tabs: the pages live in pageStack, so the tab's own content area is empty.
+        var preferenceTabs = new TabControl { Padding = new Avalonia.Thickness(0) };
+        foreach (var header in headers) preferenceTabs.Items.Add(new TabItem { Header = header }); // look comes from App.axaml
+        Control SelectedPage() => pageList[Math.Max(0, preferenceTabs.SelectedIndex)];
+        void ShowSelectedPage()
+        {
+            var shown = SelectedPage();
+            foreach (var page in pageList)
             {
-                foreach (var bar in box.GetVisualDescendants().OfType<ScrollBar>()) bar.Visibility = ScrollBarVisibility.Hidden;
+                bool visible = page == shown;
+                page.Opacity = visible ? 1 : 0;
+                page.IsHitTestVisible = visible;
+                // A hidden page's controls take no Tab focus.
+                Avalonia.Input.KeyboardNavigation.SetTabNavigation(page, visible ? Avalonia.Input.KeyboardNavigationMode.Continue : Avalonia.Input.KeyboardNavigationMode.None);
+                if (!visible && page.IsKeyboardFocusWithin) preferenceTabs.Focus();
             }
-        // Invalidating a control does not invalidate its parents, so a measure of the host would
-        // return its cached size; invalidate everything so the second measure really runs
-        foreach (var part in measureHost.GetVisualDescendants().OfType<Layoutable>()) part.InvalidateMeasure();
-        measureHost.InvalidateMeasure();
-        measureHost.Measure(Avalonia.Size.Infinity);
-        double pageWidth = measureHost.DesiredSize.Width;
-        double pageHeight = measureHost.DesiredSize.Height;
-        foreach (var page in pages) measureHost.Children.Remove(page);
-        foreach (var page in pages)
-        {
-            page.Width = pageWidth;
-            page.Height = pageHeight;
         }
-        // Left out of the measuring above: it takes the other pages' size and scrolls, however many commands there are.
-        var (shortcutsPage, resetShortcuts) = ShortcutsPage(dialog, shortcuts, menuKeys, pageWidth, pageHeight);
-        var preferenceTabs = new TabControl
+        preferenceTabs.SelectionChanged += (_, _) => ShowSelectedPage();
+        // After a preview shrinks the font, a page's label column kept the larger width it had (seen at
+        // Font 200 back to 100; reopening fixed it), so the shared-size group seems to only grow. Rebuilding
+        // each page's scope when the font changes lets the column measure from scratch.
+        var labelScopes = new[] { generalPage, appearancePage, backgroundPage, crosshairPage, clsnPage };
+        dialog.PropertyChanged += (_, e) =>
         {
-            MinWidth = pageWidth,
-            Items =
+            if (e.Property.Name != nameof(Window.FontSize)) return;
+            foreach (var page in labelScopes)
             {
-                Tab("General", generalPage),
-                Tab("Appearance", appearancePage),
-                Tab("Background", backgroundPage),
-                Tab("Crosshair", crosshairPage),
-                Tab("Clsn", clsnPage),
-                Tab("Shortcuts", shortcutsPage),
-            },
+                Grid.SetIsSharedSizeScope(page, false);
+                Grid.SetIsSharedSizeScope(page, true);
+            }
         };
-        if (startTab is not null)
-            preferenceTabs.SelectedItem = preferenceTabs.Items.OfType<TabItem>().FirstOrDefault(t => Equals(t.Header, startTab));
+        if (startTab is not null) preferenceTabs.SelectedIndex = Math.Max(0, Array.IndexOf(headers, startTab));
+        ShowSelectedPage();
 
         // One Reset to Defaults beside OK/Cancel; it resets the tab that's showing.
         var resets = new Dictionary<Control, Action>
@@ -4591,7 +4597,7 @@ public static partial class Dialogs
         ToolTip.SetTip(reset, "Puts this tab back to its defaults");
         reset.Click += (_, _) =>
         {
-            if (preferenceTabs.SelectedItem is TabItem { Content: Control page } && resets.TryGetValue(page, out var fill)) fill();
+            if (resets.TryGetValue(SelectedPage(), out var fill)) fill();
         };
         var buttons = new DockPanel { Margin = new Avalonia.Thickness(0, 10, 0, 0) };
         DockPanel.SetDock(reset, Dock.Left);
@@ -4605,7 +4611,7 @@ public static partial class Dialogs
         {
             Margin = new Avalonia.Thickness(20),
             Spacing = 8,
-            Children = { preferenceTabs, buttons },
+            Children = { new StackPanel { Children = { preferenceTabs, pageStack } }, buttons },
         };
         dialog.Closed += (_, _) => { closed = true; result.TrySetResult(null); };
 
@@ -4618,6 +4624,58 @@ public static partial class Dialogs
     private const double FieldWidth = 140;
     /// <summary>Gap between the Preferences tab strip and each page.</summary>
     private const double PreferencesPageTop = 8;
+
+    /// <summary>A panel that asks for no room and fills whatever it is given: in a grid cell it takes the
+    /// size its siblings set. The Preferences shortcuts page sits in one, so it matches the other pages
+    /// and scrolls instead of growing the dialog with every command.</summary>
+    private sealed class FillOnlyPanel : Panel
+    {
+        protected override Avalonia.Size MeasureOverride(Avalonia.Size availableSize)
+        {
+            foreach (var child in Children) child.Measure(availableSize);
+            return default;
+        }
+
+        // Measured again at the size it gets: the first measure is unbounded in a dialog that sizes to
+        // its content, and the shortcuts list, laid out for all its rows at full width, spilled past
+        // the window instead of scrolling.
+        protected override Avalonia.Size ArrangeOverride(Avalonia.Size finalSize)
+        {
+            foreach (var child in Children)
+            {
+                child.Measure(finalSize);
+                child.Arrange(new Avalonia.Rect(finalSize));
+            }
+            return finalSize;
+        }
+    }
+
+    /// <summary>Keeps a short field wide enough for its text when the font grows: the minimum width
+    /// follows the widest character the field can show (charset) times its longest text (count),
+    /// plus the field's chrome around the text (extra, read when applied). Without it a fixed
+    /// pixel width clips the text at a larger Font size (the color hex boxes lost their last
+    /// character at 200%). Recomputed whenever the field's font size changes, so a Preferences
+    /// preview that rescales the UI widens the field in step.</summary>
+    private static void FitChars(TemplatedControl field, string charset, int count, Func<double> extra)
+    {
+        void Apply()
+        {
+            var typeface = new Typeface(field.FontFamily, field.FontStyle, field.FontWeight, field.FontStretch);
+            double widest = 0;
+            foreach (char c in charset)
+            {
+                var t = new FormattedText(c.ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                    typeface, field.FontSize, Brushes.Black);
+                widest = Math.Max(widest, t.Width);
+            }
+            field.MinWidth = Math.Ceiling(widest * count + extra());
+        }
+        Apply();
+        field.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == TemplatedControl.FontSizeProperty) Apply();
+        };
+    }
 
     /// <summary>Drops the slider's default margins and height, as the Palettes sliders do, so a paired box keeps its normal height.</summary>
     private static void CompactSlider(Slider s)
@@ -4658,6 +4716,9 @@ public static partial class Dialogs
                     () => { Show(start, updateHex: true); Changed?.Invoke(); });
             };
             Set(initial);
+            // The hex text is always 7 characters (#RRGGBB); keep the box wide enough for them at the current font.
+            FitChars(_hex, "#0123456789ABCDEF", 7,
+                () => _hex.Padding.Left + _hex.Padding.Right + _hex.BorderThickness.Left + _hex.BorderThickness.Right + 6);
             _hex.TextChanged += (_, _) =>
             {
                 if (_syncing) return;
@@ -4753,6 +4814,9 @@ public static partial class Dialogs
             SmallChange = 1, LargeChange = 10, TickFrequency = 1, IsSnapToTickEnabled = true, Width = 160,
         };
         var opacityBox = new NumericUpDown { Width = 72, Increment = 1, FormatString = "0", VerticalAlignment = VerticalAlignment.Center };
+        // Paired with a 0-100 slider, so 3 characters at most; the 16 is the spinner column (App.axaml owns that template).
+        FitChars(opacityBox, "0123456789", 3,
+            () => 16 + opacityBox.Padding.Left + opacityBox.Padding.Right + opacityBox.BorderThickness.Left + opacityBox.BorderThickness.Right + 4);
         CompactSlider(opacity);
         MainWindow.PairSliderBox(opacity, opacityBox);
         var followZoom = new CheckBox { Content = "Scale with zoom", IsChecked = init.FollowZoom };
@@ -5036,6 +5100,9 @@ public static partial class Dialogs
                 SmallChange = 1, LargeChange = 10, TickFrequency = 1, IsSnapToTickEnabled = true, Width = 160,
             };
             var box = new NumericUpDown { Width = 72, Increment = 1, FormatString = "0", VerticalAlignment = VerticalAlignment.Center };
+            // Paired with a 0-100 slider, so 3 characters at most; the 16 is the spinner column (App.axaml owns that template).
+            FitChars(box, "0123456789", 3,
+                () => 16 + box.Padding.Left + box.Padding.Right + box.BorderThickness.Left + box.BorderThickness.Right + 4);
             CompactSlider(s);
             MainWindow.PairSliderBox(s, box);
             s.PropertyChanged += (_, e) => { if (e.Property == Slider.ValueProperty) changed(); };

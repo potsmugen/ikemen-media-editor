@@ -964,11 +964,26 @@ and constraints that are easy to miss when reading one code path in isolation.
   first. `Dialogs.SectionSeparators` carries it (set at startup and after Preferences OK; dialogs
   read it when built). Covers the sprite import dialog, the Keyboard Shortcuts list and the
   Preferences General page.
+- **Short field widths** (Preferences): a field whose longest text is known (the color hex
+  boxes at 7 characters, the opacity boxes beside the 0-100 sliders at 3) keeps a minimum
+  width from its character count at the current font (`Dialogs.FitChars`), so a larger Font
+  size widens the field instead of clipping its text; the built width still applies at 100%.
 - **Separators**: draggable ones are `PanelSeparatorWidth` bars in `ThemeSeparator`; fixed ones are
   1px `ThemeLine` hairlines, except the menu, tab-strip and status-bar lines, which match the tab
   outlines (`TabAndBarLineWidth`, Preferences > Appearance "Tab and bar line width", separate
   from the panel separators). Floating panel windows outline with `PanelSeparatorWidth`. The Paint panel resizes like the other side panels (settings.json `SpritesPaintWidth`;
   null fits its contents).
+- **Row label alignment** (Preferences): each page is a shared-size scope and every `Row` label
+  column is in its `PreferencesLabel` group (floored at 230), so a page's fields line up in one
+  column at any Font size instead of forming a staircase when a long label outgrows the minimum.
+  Layout does the measuring. The group appears to only grow (a preview from Font 200 back to 100
+  kept the wide column), so each page's scope is rebuilt when the dialog's font size changes.
+- **Preferences page size**: all pages sit in one grid cell and stay in layout; only the selected
+  one shows (hidden ones: opacity 0, no hit testing, no Tab focus). The cell is the largest page, so
+  every tab has one size and a preview that rescales the UI resizes them in the same layout pass.
+  The shortcuts page asks for no room (`FillOnlyPanel`): it takes that size and scrolls. Don't
+  measure the live pages by hand: measuring them at an unbounded size left the number boxes drawn
+  left-aligned after a Button size change.
 - **Themes**: themes live in `themes/` beside the exe, user ones included. `Chrome` (`ThemeChromeBg`)
   colors the window, menu bar, project tab strip, status bar and unselected project and sub-tabs a shade
   apart from `Panel`; the
