@@ -108,4 +108,29 @@ public class RecoveryAndBackupTests
             if (Directory.Exists(baseDir)) Directory.Delete(baseDir, recursive: true);
         }
     }
+
+    [Fact]
+    public void RecoveryStore_DiscardAfterCleanShutdown_DoesNotThrow()
+    {
+        string? priorRoot = RecoveryStore.TestRoot, priorBase = RecoveryStore.TestBaseRoot;
+        string baseDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        try
+        {
+            RecoveryStore.TestBaseRoot = baseDir;
+            RecoveryStore.TestRoot = null;
+            RecoveryStore.BeginRun(testMode: false);
+            RecoveryStore.MarkCleanShutdown();
+
+            // OnClosing runs this again on the forced close, after the run root is gone.
+            var error = Record.Exception(RecoveryStore.DiscardActive);
+            Assert.Null(error);
+        }
+        finally
+        {
+            RecoveryStore.MarkCleanShutdown();
+            RecoveryStore.TestRoot = priorRoot;
+            RecoveryStore.TestBaseRoot = priorBase;
+            if (Directory.Exists(baseDir)) Directory.Delete(baseDir, recursive: true);
+        }
+    }
 }

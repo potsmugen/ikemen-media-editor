@@ -26,6 +26,7 @@ internal static class RecoveryStore
 
     /// <summary>This run's own folder; other running copies never touch it.</summary>
     private static string Root => _testRoot ?? _runRoot ?? throw new InvalidOperationException("Recovery has not started.");
+    private static bool HasRoot => _testRoot is not null || _runRoot is not null;
 
     internal static string? TestRoot
     {
@@ -334,7 +335,7 @@ internal static class RecoveryStore
 
     public static void DiscardActive()
     {
-        if (_testRoot is null && _runRoot is null) return;
+        if (!HasRoot) return;
         if (!File.Exists(ActivePath)) return;
         var active = JsonSerializer.Deserialize(File.ReadAllText(ActivePath), SettingsContext.Default.ActivePackage);
         File.Delete(ActivePath);

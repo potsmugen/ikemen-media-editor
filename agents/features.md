@@ -1455,7 +1455,8 @@ summaries; treat anything marked unverified as unknown.
   position. Avalonia Fluent `SharedSizeGroup` does not align virtualized
   `ListBox` rows with headers; measure widths explicitly for headers and rows.
 - Use shared dynamic font-size resources for new text controls. Fixed-size glyph
-  buttons are intentional exceptions.
+  buttons are intentional exceptions (the `panelGlyph` class holds the 22x22
+  panel header glyphs at 14, their 100% size).
 - Sliders reserve 15 px above/below the thumb and have `MinHeight` 32 via
   `SliderPreContentMargin`, `SliderPostContentMargin`, and
   `SliderHorizontalHeight`. For a compact row, override those three resources
