@@ -100,7 +100,7 @@
          Unselected headers stop short of the strip's baseline; the selected one covers it. -->
     <Style Selector="TabItem">
       <Setter Property="FontSize" Value="{DynamicResource UiFont14}" />
-      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="MinHeight" Value="{DynamicResource UiTabMinHeight}" />
       <Setter Property="Margin" Value="{DynamicResource PanelTabMargin}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ThemeSeparator}" />
       <Setter Property="BorderThickness" Value="{DynamicResource TabOutlineThickness}" />
@@ -162,6 +162,15 @@
     <x:Double x:Key="UiFont14">14</x:Double>
     <x:Double x:Key="UiFont16">16</x:Double>
     <x:Double x:Key="UiFont20">20</x:Double>
+    <!-- Tab header minimum height at 100%; MainWindow.ApplyUiScale rescales it with the font. -->
+    <x:Double x:Key="UiTabMinHeight">32</x:Double>
+    <!-- Menu bar height and project-tab button size at 100%; MainWindow.ApplyUiScale rescales
+         them with the font, like the other font-sized metrics. Without these the menu bar kept
+         Fluent's fixed height and the project tabs kept their 22px buttons, so neither strip
+         shrank when the Font scale went below 100%. -->
+    <x:Double x:Key="UiMenuBarHeight">32</x:Double>
+    <x:Double x:Key="UiProjectTabButtonSize">22</x:Double>
+    <x:Double x:Key="UiProjectTabButtonIconSize">8</x:Double>
     <Thickness x:Key="UiCompactButtonPadding">8,2</Thickness>
     <!-- Button and tab corners; MainWindow.ApplyUiScale squares them when Preferences turns rounding off. -->
     <CornerRadius x:Key="UiButtonCornerRadius">3</CornerRadius>
@@ -172,6 +181,10 @@
          Auto column holding a childless Border sized to UiButtonGap: that keeps the
          buttons either side exactly equal, which a margin on one of them would not. -->
     <x:Double x:Key="UiButtonGap">4</x:Double>
+    <!-- The playback bar's frame-step buttons have a fixed width, so the width is a
+         resource that ApplyUiScale rescales with the button size, like ButtonPadding.
+         A fixed 44 would leave the two-glyph label no room once the padding grows. -->
+    <x:Double x:Key="UiFrameStepButtonWidth">44</x:Double>
     <Thickness x:Key="UiGapRight">4,0,0,0</Thickness>
     <Thickness x:Key="UiGapTop">0,4,0,0</Thickness>
     <Thickness x:Key="UiGapRightBottom">4,0,0,4</Thickness>

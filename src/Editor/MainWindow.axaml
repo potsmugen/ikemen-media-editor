@@ -8,7 +8,7 @@
 
   <DockPanel>
 
-    <Menu x:Name="MainMenu" DockPanel.Dock="Top" Background="{DynamicResource ThemeChromeBg}">
+    <Menu x:Name="MainMenu" DockPanel.Dock="Top" Background="{DynamicResource ThemeChromeBg}" Height="{DynamicResource UiMenuBarHeight}">
       <MenuItem Header="_File">
         <MenuItem Header="_Open .def…" x:Name="OpenDefItem" Click="OnOpenDef"
                   ToolTip.Tip="Opens a character, stage, common FX, screenpack, lifebar or storyboard .def with the files it points to" />
@@ -198,11 +198,14 @@
         <Style Selector="Border.projectTab.selected TextBlock">
           <Setter Property="Foreground" Value="{DynamicResource ThemeText}" />
         </Style>
-        <!-- Close and + buttons: same size as the panels' float and collapse buttons. Their marks
-             are drawn Paths, since the ✕ and + glyphs don't sit centered in their line. -->
+        <!-- Close and + buttons: the panels' float and collapse buttons' 22px size at 100%, scaled
+             with the font (UiProjectTabButtonSize) so the strip shrinks below 100%. Their marks
+             are drawn Paths, since the ✕ and + glyphs don't sit centered in their line. The marks
+             stretch to fill their box: a Path without Stretch draws its geometry unscaled from
+             the box's top-left corner, so a scaled-up box would leave the mark in the corner. -->
         <Style Selector="Button.projectTabButton">
-          <Setter Property="Width" Value="22" />
-          <Setter Property="Height" Value="22" />
+          <Setter Property="Width" Value="{DynamicResource UiProjectTabButtonSize}" />
+          <Setter Property="Height" Value="{DynamicResource UiProjectTabButtonSize}" />
           <Setter Property="Padding" Value="0" />
           <Setter Property="HorizontalContentAlignment" Value="Center" />
           <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -210,8 +213,9 @@
           <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="Button.projectTabButton Path">
-          <Setter Property="Width" Value="8" />
-          <Setter Property="Height" Value="8" />
+          <Setter Property="Stretch" Value="Uniform" />
+          <Setter Property="Width" Value="{DynamicResource UiProjectTabButtonIconSize}" />
+          <Setter Property="Height" Value="{DynamicResource UiProjectTabButtonIconSize}" />
           <Setter Property="StrokeThickness" Value="1.5" />
           <Setter Property="Stroke" Value="{DynamicResource ThemeText}" />
         </Style>
@@ -1386,9 +1390,9 @@
               <StackPanel Orientation="Horizontal" Spacing="{DynamicResource UiButtonGap}">
                 <ToggleButton x:Name="PlayButton" Content="Play" Click="OnPlayPause" MinWidth="80" ToolTip.Tip="Plays or pauses the action" />
                 <Border Width="1" Height="{DynamicResource UiDividerHeight}" Margin="4,0" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
-                <Button x:Name="FirstFrameButton" Content="|&lt;" Click="OnFirstFrame" Width="44" ToolTip.Tip="First frame" />
-                <Button x:Name="PrevFrameButton" Content="&lt;" Click="OnPrevFrame" Width="44" ToolTip.Tip="Previous frame" />
-                <Button x:Name="NextFrameButton" Content="&gt;" Click="OnNextFrame" Width="44" ToolTip.Tip="Next frame" />
+                <Button x:Name="FirstFrameButton" Content="|&lt;" Click="OnFirstFrame" Width="{DynamicResource UiFrameStepButtonWidth}" ToolTip.Tip="First frame" />
+                <Button x:Name="PrevFrameButton" Content="&lt;" Click="OnPrevFrame" Width="{DynamicResource UiFrameStepButtonWidth}" ToolTip.Tip="Previous frame" />
+                <Button x:Name="NextFrameButton" Content="&gt;" Click="OnNextFrame" Width="{DynamicResource UiFrameStepButtonWidth}" ToolTip.Tip="Next frame" />
                 <Border Width="1" Height="{DynamicResource UiDividerHeight}" Margin="4,0" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
                 <Button x:Name="ExportAnimationButton" Content="Export Animation…" Click="OnExportAnimation"
                         ToolTip.Tip="Saves this action as a looping WebP or GIF" />

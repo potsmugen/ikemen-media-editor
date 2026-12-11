@@ -23,6 +23,14 @@ and constraints that are easy to miss when reading one code path in isolation.
   and restores each sub-tab's state plus the canvas zoom and pan. Closing a tab or quitting
   asks Save/Discard/Cancel per tab and runs that tab's Save All; a failed save stops the
   close. Onion pins are per tab and unsaved; clipboards are per window, so they cross tabs.
+- **Menu bar and project-tab strip heights**: both follow the Font scale (`UiMenuBarHeight`,
+  `UiProjectTabButtonSize` and its icon size, rescaled with the font in `ApplyUiScale`). The
+  menu bar's height is Fluent's fixed 32px and a project tab is as tall as its 22px close
+  button, so without these neither strip shrank when the Font scale went below 100%, while
+  the sub-tab headers did. The buttons' drawn marks stretch to fill their scaled box
+  (`Stretch="Uniform"` on the `projectTabButton` Path style): a Path's default `Stretch`
+  is `None`, which draws the geometry unscaled from the box's top-left corner, so above
+  100% the ✕ and + marks sat in the corner of their buttons instead of the center.
 - **Recovery with tabs**: each snapshot records its tab, order and name, and closing or
   discarding a tab's work drops only that tab's snapshots. Restore rebuilds one tab per
   group; older untabbed snapshots restore into one tab.
@@ -955,6 +963,12 @@ and constraints that are easy to miss when reading one code path in isolation.
   skipped or invalid items, and `trace.log` breadcrumbs. Each is capped at settings.json
   `Files LogMaxKilobytes` (default 256, 16–10240 KB); past the cap the newer half is kept.
   Settings > Open Logs Folder opens them.
+- **Frame-step buttons** (the Animations playback bar's |<, < and >): their width is the
+  `UiFrameStepButtonWidth` resource (44 at 100%), rescaled by `ApplyUiScale` with the button
+  size, because their padding is `ButtonPadding`, which grows with the same scale. A fixed
+  width starves the label: at 200% the padding leaves about 10 DIP, the two-glyph "|<" trims
+  to nothing (buttons trim with an ellipsis, App.axaml), and with no text line left the
+  button collapses to padding height while its one-glyph siblings keep theirs.
 - **Rounded corners** (Preferences > Appearance, settings.json `Appearance RoundedCorners`, on by
   default): `ApplyUiScale` sets `UiButtonCornerRadius` (3, Fluent's) and `UiTabCornerRadius`
   (4,4,0,0) to the rounded values or 0. App.axaml styles Button/ToggleButton/RepeatButton and

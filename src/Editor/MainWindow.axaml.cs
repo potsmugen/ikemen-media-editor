@@ -303,7 +303,12 @@ public partial class MainWindow : Window
         r["UiGapTop"] = new Thickness(0, g, 0, 0);
         r["UiGapRightBottom"] = new Thickness(g, 0, 0, g);
         r["UiDividerHeight"] = 20 * button; // toolbar dividers, sized to the button row
+        r["UiFrameStepButtonWidth"] = 44 * button; // frame-step buttons: fixed width, so it follows the button padding
         r["UiSwatchInfoHeight"] = 40 * font; // two lines, reserved so the first swatch pick does not resize the grid
+        r["UiTabMinHeight"] = 32 * font; // tab headers: the 32px desktop height at 100%, so lowering Font scale shrinks them too
+        r["UiMenuBarHeight"] = 32 * font; // the menu bar's 32px height at 100% (Fluent's MenuBarHeight), so lowering Font scale shrinks it too
+        r["UiProjectTabButtonSize"] = 22 * font; // project-tab close and + buttons: the 22px size at 100%; they are the tallest part of a project tab, so the strip follows them
+        r["UiProjectTabButtonIconSize"] = 8 * font; // the drawn marks inside those buttons
         double separatorTrackWidth = Settings.Checked(nameof(Settings.AppearanceSection.PanelSeparatorWidth), separatorWidth ?? _settings.Appearance.PanelSeparatorWidth,
             Settings.DefaultPanelSeparatorWidth, v => v >= 1 && v <= Settings.DefaultPanelSeparatorWidthMax);
         double contentInset = Settings.Checked(nameof(Settings.AppearanceSection.PanelContentInset), panelContentInset ?? _settings.Appearance.PanelContentInset,
