@@ -1424,6 +1424,9 @@ summaries; treat anything marked unverified as unknown.
   `ListBox` rows with headers; measure widths explicitly for headers and rows.
 - Use shared dynamic font-size resources for new text controls. Fixed-size glyph
   buttons are intentional exceptions.
+- The main window's MinWidth is the larger of the XAML value (820) and the menu bar's
+  items (`FitMinWidthToMenu`, on the menu's LayoutUpdated): the menu is one row that never
+  wraps, and at Font 200% its items need about 975 DIP. MinHeight stays the XAML value.
 - Sliders reserve 15 px above/below the thumb and have `MinHeight` 32 via
   `SliderPreContentMargin`, `SliderPostContentMargin`, and
   `SliderHorizontalHeight`. For a compact row, override those three resources

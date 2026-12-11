@@ -70,6 +70,8 @@ public partial class MainWindow : Window
         UpdatePaletteActionButtons();
         UpdateSoundButtonStates(); // nothing open yet
         StatusText.LayoutUpdated += (_, _) => SyncStatusTip();
+        _xamlMinWidth = MinWidth;
+        MainMenu.LayoutUpdated += (_, _) => FitMinWidthToMenu();
         // Palette files edited in other programs: remember them on leaving, reload on return
         Deactivated += (_, _) => BaselinePaletteFiles();
         Activated += async (_, _) => await CheckPaletteFilesOnDisk();
@@ -272,6 +274,24 @@ public partial class MainWindow : Window
 
     /// <summary>Rounded corner radii: Fluent's ControlCornerRadius for buttons, folder-tab tops for tabs.</summary>
     private const double ButtonCornerRadius = 3, TabCornerRadius = 4;
+
+    /// <summary>The window's MinWidth from the XAML: the floor FitMinWidthToMenu never goes below.</summary>
+    private double _xamlMinWidth;
+
+    /// <summary>The menu bar is one row that never wraps, and its items follow the Font scale: at 200%
+    /// they need about 975 DIP, past the XAML's 820, so at the minimum window width the right-hand
+    /// items were clipped. Keeps the window at least as wide as the menu's items. Only the width:
+    /// the height minimum stays as the XAML sets it.</summary>
+    private void FitMinWidthToMenu()
+    {
+        double items = 0;
+        foreach (var item in MainMenu.Items.OfType<MenuItem>())
+            if (item.IsVisible) items += item.DesiredSize.Width; // includes the item's margin
+        var padding = MainMenu.Padding;
+        var border = MainMenu.BorderThickness;
+        double min = Math.Max(_xamlMinWidth, Math.Ceiling(items + padding.Left + padding.Right + border.Left + border.Right));
+        if (min != MinWidth) MinWidth = min;
+    }
 
     /// <summary>Takes the values directly so Preferences can preview them before they're saved.</summary>
     private void ApplyUiScale(double fontPercent, double buttonPercent, double? gap = null, double? separatorWidth = null, double? panelContentInset = null, bool? roundedCorners = null, double? tabAndBarLineWidth = null)
