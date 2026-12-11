@@ -61,6 +61,11 @@
       <Setter Property="TextAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <!-- Text boxes center their text vertically too, so it does not hug the
+         top when a taller sibling in the row stretches the box. -->
+    <Style Selector="TextBox">
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
     <Style Selector="ButtonSpinner">
       <Setter Property="Template">
         <Setter.Value>

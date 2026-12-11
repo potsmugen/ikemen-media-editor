@@ -39,6 +39,9 @@ public sealed class ActionTextView : UserControl
         {
             AcceptsReturn = true,
             AcceptsTab = true,
+            // A multi-line editor stays top-anchored; the app-wide TextBox style
+            // centers single-line text vertically, which would float this text.
+            VerticalContentAlignment = VerticalAlignment.Top,
             TextWrapping = TextWrapping.NoWrap,
             FontFamily = Dialogs.MonoFont,
             Background = Brushes.Transparent,
