@@ -1458,7 +1458,12 @@
                   <Grid Grid.Row="1" x:Name="FrameTablePanel" IsVisible="True" RowDefinitions="Auto,*">
                     <!-- Column widths are set in code (FrameTableWidths), same numbers as every row's cells:
                          SharedSizeGroup did not keep the virtualized rows aligned. -->
-                    <Grid Grid.Row="0" x:Name="FrameTableHeader">
+                    <!-- The columns need more width than the panel has at its default size
+                         (the column floors alone sum to 606 against about 464 of content width),
+                         so the header scrolls sideways with the list instead of clipping Angle.
+                         Its own bars stay off; the list's scroll handler keeps its offset matched to the list. -->
+                    <ScrollViewer Grid.Row="0" x:Name="FrameTableHeaderScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                    <Grid x:Name="FrameTableHeader">
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
@@ -1511,7 +1516,8 @@
                         <TextBlock Text="Angle" Foreground="{DynamicResource ThemeMutedText}" FontWeight="Bold" FontSize="{DynamicResource UiFont11}" HorizontalAlignment="Center" />
                       </Border>
                     </Grid>
-                    <ListBox Grid.Row="1" x:Name="FrameTableList" SelectionMode="Multiple" SelectionChanged="OnFrameTableSelected" AutoScrollToSelectedItem="False" ScrollViewer.BringIntoViewOnFocusChange="False" PointerMoved="OnFrameTableHover" PointerExited="OnFrameTableExited" Background="{DynamicResource ThemeListBg}">
+                    </ScrollViewer>
+                    <ListBox Grid.Row="1" x:Name="FrameTableList" SelectionMode="Multiple" ScrollViewer.HorizontalScrollBarVisibility="Auto" SelectionChanged="OnFrameTableSelected" AutoScrollToSelectedItem="False" ScrollViewer.BringIntoViewOnFocusChange="False" PointerMoved="OnFrameTableHover" PointerExited="OnFrameTableExited" Background="{DynamicResource ThemeListBg}">
                       <ListBox.Styles>
                         <Style Selector="ListBoxItem">
                           <Setter Property="Padding" Value="0" />

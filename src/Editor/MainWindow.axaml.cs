@@ -942,6 +942,7 @@ public partial class MainWindow : Window
         // view, the only place a right-click on a frame is still reachable.
         FrameTableList.AddHandler(PointerPressedEvent, OnFrameTablePressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         FrameTableList.AddHandler(PointerReleasedEvent, OnFrameTableReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
+        FrameTableList.AddHandler(ScrollViewer.ScrollChangedEvent, (_, _) => SyncFrameTableHeaderOffset(), handledEventsToo: true);
         DragDrop.SetAllowDrop(FrameTableList, true);
         FrameTableList.AddHandler(DragDrop.DragOverEvent, OnFrameTableDragOver);
         FrameTableList.AddHandler(DragDrop.DropEvent, OnFrameTableDrop);

@@ -787,6 +787,13 @@ public partial class MainWindow
         FrameFillHandle.IsVisible = true;
     }
 
+    /// <summary>The header sits in its own scroller above the list; keep it over the same columns.</summary>
+    private void SyncFrameTableHeaderOffset()
+    {
+        if (FrameTableHeaderScroller is not null && FrameTableList.FindDescendantOfType<ScrollViewer>() is { } scroller)
+            FrameTableHeaderScroller.Offset = new Vector(scroller.Offset.X, 0);
+    }
+
     private bool _fillHandleHooked;
 
     /// <summary>
@@ -800,6 +807,7 @@ public partial class MainWindow
         _fillHandleHooked = true;
         FrameTableList.AddHandler(ScrollViewer.ScrollChangedEvent, (_, e) =>
         {
+            SyncFrameTableHeaderOffset();
             HideFillHandle();
             // Only a real scroll moves the cells; an editor over a right-clipped cell widens the extent and viewport, offset unchanged.
             if (e.OffsetDelta == default) return;
