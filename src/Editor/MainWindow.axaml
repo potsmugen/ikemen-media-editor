@@ -692,101 +692,107 @@
                 <TextBlock Grid.Column="2" x:Name="SpritePaletteLabel" Text="Sprite Tools" Foreground="{DynamicResource ThemeMutedText}"
                            VerticalAlignment="Center" Margin="6,0,0,0" />
               </Grid>
-              <Grid Grid.Row="1" x:Name="SpritePaletteBody">
-                <Grid.RowDefinitions>
-                  <RowDefinition Height="Auto" />
-                  <RowDefinition Height="{DynamicResource PanelSeparatorTrack}" />
-                  <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <Border Grid.Row="0" Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
-                  <StackPanel Spacing="6">
-                    <TextBlock Text="Axis" Foreground="{DynamicResource ThemeMutedText}" />
-                    <!-- The button rows get their own stack so the gap between them is the
-                         setting, like every other tab. The outer 6 is only the label's gap
-                         down to the group, which is panel rhythm rather than button spacing;
-                         merging the two stacks would tie that to the button gap too. -->
-                    <StackPanel Spacing="{DynamicResource UiButtonGap}">
-                      <!-- Arrow pad: moves the selected sprites like a canvas drag. Tooltips are set in code (SetupNudgePad). -->
-                      <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" HorizontalAlignment="Center">
-                        <Button x:Name="NudgeUpButton" Grid.Row="0" Grid.Column="1" Content="&#8593;" Width="22" Height="22" Padding="0"
-                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
-                        <Button x:Name="NudgeLeftButton" Grid.Row="1" Grid.Column="0" Content="&#8592;" Width="22" Height="22" Padding="0"
-                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
-                        <Button x:Name="NudgeRightButton" Grid.Row="1" Grid.Column="2" Content="&#8594;" Width="22" Height="22" Padding="0"
-                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
-                        <Button x:Name="NudgeDownButton" Grid.Row="2" Grid.Column="1" Content="&#8595;" Width="22" Height="22" Padding="0"
-                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
-                      </Grid>
-                      <Grid ColumnDefinitions="*,Auto,*">
-                        <Button Grid.Column="0" x:Name="SpriteAxisPresetsButton" Content="Presets" HorizontalAlignment="Stretch" Click="OnSetSpriteAxis"
-                                ToolTip.Tip="Places each selected sprite's axis at the chosen canvas position" />
-                        <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
-                        <Button Grid.Column="2" x:Name="SpriteAxisShiftButton" Content="Shift…" HorizontalAlignment="Stretch" Click="OnShiftSpriteOffsets"
-                                ToolTip.Tip="Shifts the selected sprites' axes by the same X/Y amount" />
-                      </Grid>
-                      <!-- Enabled state follows the shown onion (SyncOnionButtons). -->
-                      <Button x:Name="AlignOnionButton" Content="Align With Onion Skin…" HorizontalAlignment="Stretch"
-                              Click="OnAlignWithOnion" IsEnabled="False"
-                              ToolTip.Tip="Moves each selected sprite to line up with the onion skin" />
-                    </StackPanel>
-                    <Border Height="1" Background="{DynamicResource ThemeLine}" Margin="0,4" IsHitTestVisible="False" />
-                    <TextBlock Text="Transform" Foreground="{DynamicResource ThemeMutedText}" />
-                    <StackPanel Spacing="{DynamicResource UiButtonGap}">
-                      <Grid ColumnDefinitions="*,Auto,*">
-                        <Button Grid.Column="0" x:Name="SpriteCropButton" Content="Crop" HorizontalAlignment="Stretch" Click="OnCropSprite"
-                                ToolTip.Tip="Trims each selected sprite's empty border" />
-                        <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
-                        <Button Grid.Column="2" x:Name="SpriteResizeCanvasButton" Content="Resize Canvas…" HorizontalAlignment="Stretch" Click="OnResizeSpriteCanvas"
-                                ToolTip.Tip="Grows or shrinks each selected sprite's canvas around its pixels" />
-                      </Grid>
-                      <Button x:Name="SpriteResizePixelsButton" Content="Scale…" HorizontalAlignment="Stretch" Click="OnResizeSpritePixels"
-                              ToolTip.Tip="Scales each selected sprite's pixels to a new size" />
-                      <Grid ColumnDefinitions="*,Auto,*">
-                        <Button Grid.Column="0" x:Name="SpriteFlipButton" Content="Flip…" HorizontalAlignment="Stretch" Click="OnFlipSprite"
-                                ToolTip.Tip="Mirrors each selected sprite in place" />
-                        <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
-                        <Button Grid.Column="2" x:Name="SpriteRotateButton" Content="Rotate…" HorizontalAlignment="Stretch" Click="OnRotateSprite"
-                                ToolTip.Tip="Rotates each selected sprite by the chosen angle" />
-                      </Grid>
-                    </StackPanel>
-                  </StackPanel>
-                </Border>
-                <Border Grid.Row="1" Height="{DynamicResource PanelSeparatorWidth}" VerticalAlignment="Center" Margin="{DynamicResource PanelContentBleed}" Background="{DynamicResource ThemeSeparator}" IsHitTestVisible="False" />
-                <GridSplitter Grid.Row="1" Height="{DynamicResource PanelSeparatorWidth}" HorizontalAlignment="Stretch" ResizeDirection="Rows" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" />
-                <Border Grid.Row="2" Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
-                  <Grid RowDefinitions="Auto,Auto,*">
-                    <TextBlock Grid.Row="0" Text="Palette Tools" Foreground="{DynamicResource ThemeMutedText}" Margin="0,0,0,6" />
-                    <TextBlock Grid.Row="1" Text="Preview with" Foreground="{DynamicResource ThemeMutedText}" Margin="0,0,0,6" />
-                    <!-- Top-aligned so the swatch's spare height collects below the buttons, not around
-                         the swatch; the star row still lets the swatch shrink on a short window. -->
-                    <Grid Grid.Row="2" RowDefinitions="Auto,*,Auto" VerticalAlignment="Top">
-                      <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,8">
-                        <ComboBox x:Name="PaletteBox" HorizontalAlignment="Stretch"
-                                  SelectionChanged="OnPaletteSelected"
-                                  ToolTip.Tip="Chooses the palette used to preview this sprite" />
-                        <CheckBox x:Name="FollowSpritePaletteBox" Content="Follow sprite" IsChecked="True"
-                                  Click="OnToggleFollowSpritePalette"
-                                  ToolTip.Tip="Switches the preview to each sprite's own palette when the sprite changes" />
+              <!-- The body scrolls like the Paint Tools body: at a large font the sections
+                   outgrow the panel, and without it the bottom buttons are cut off. The
+                   sections grid's MinHeight is bound to the viewport, so with
+                   room to spare its star row still fills the panel. -->
+              <ScrollViewer Grid.Row="1" x:Name="SpritePaletteBody" Margin="{DynamicResource PanelContentBleed}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <Grid x:Name="SpritePaletteSections" Margin="{DynamicResource PanelContentSides}" MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="{DynamicResource PanelSeparatorTrack}" />
+                    <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+                  <Border Grid.Row="0" Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="Axis" Foreground="{DynamicResource ThemeMutedText}" />
+                      <!-- The button rows get their own stack so the gap between them is the
+                           setting, like every other tab. The outer 6 is only the label's gap
+                           down to the group, which is panel rhythm rather than button spacing;
+                           merging the two stacks would tie that to the button gap too. -->
+                      <StackPanel Spacing="{DynamicResource UiButtonGap}">
+                        <!-- Arrow pad: moves the selected sprites like a canvas drag. Tooltips are set in code (SetupNudgePad). -->
+                        <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" HorizontalAlignment="Center">
+                          <Button x:Name="NudgeUpButton" Grid.Row="0" Grid.Column="1" Content="&#8593;" Width="22" Height="22" Padding="0"
+                                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
+                          <Button x:Name="NudgeLeftButton" Grid.Row="1" Grid.Column="0" Content="&#8592;" Width="22" Height="22" Padding="0"
+                                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
+                          <Button x:Name="NudgeRightButton" Grid.Row="1" Grid.Column="2" Content="&#8594;" Width="22" Height="22" Padding="0"
+                                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
+                          <Button x:Name="NudgeDownButton" Grid.Row="2" Grid.Column="1" Content="&#8595;" Width="22" Height="22" Padding="0"
+                                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto,*">
+                          <Button Grid.Column="0" x:Name="SpriteAxisPresetsButton" Content="Presets" HorizontalAlignment="Stretch" Click="OnSetSpriteAxis"
+                                  ToolTip.Tip="Places each selected sprite's axis at the chosen canvas position" />
+                          <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
+                          <Button Grid.Column="2" x:Name="SpriteAxisShiftButton" Content="Shift…" HorizontalAlignment="Stretch" Click="OnShiftSpriteOffsets"
+                                  ToolTip.Tip="Shifts the selected sprites' axes by the same X/Y amount" />
+                        </Grid>
+                        <!-- Enabled state follows the shown onion (SyncOnionButtons). -->
+                        <Button x:Name="AlignOnionButton" Content="Align With Onion Skin…" HorizontalAlignment="Stretch"
+                                Click="OnAlignWithOnion" IsEnabled="False"
+                                ToolTip.Tip="Moves each selected sprite to line up with the onion skin" />
                       </StackPanel>
-                      <StackPanel Grid.Row="2" Spacing="{DynamicResource UiButtonGap}" Margin="0,8,0,0">
-                        <Border Height="{DynamicResource UiSwatchInfoHeight}" ClipToBounds="True">
-                          <TextBlock x:Name="SwatchInfo" Foreground="{DynamicResource ThemeMutedText}" TextWrapping="Wrap" TextAlignment="Center" />
-                        </Border>
-                        <Button x:Name="AssignPaletteButton" Content="Apply Preview Palette"
-                                HorizontalAlignment="Stretch" IsEnabled="False" Click="OnAssignPalette"
-                                ToolTip.Tip="Applies the preview palette to the selected sprites. External palettes are imported into the SFF file." />
-                        <Button x:Name="ImportPaletteIntoSpriteButton" Content="Import Palette into Sprite…" HorizontalAlignment="Stretch"
-                                Click="OnImportPaletteIntoSprite"
-                                ToolTip.Tip="Loads a palette file and applies it to the selected sprites" />
+                      <Border Height="1" Background="{DynamicResource ThemeLine}" Margin="0,4" IsHitTestVisible="False" />
+                      <TextBlock Text="Transform" Foreground="{DynamicResource ThemeMutedText}" />
+                      <StackPanel Spacing="{DynamicResource UiButtonGap}">
+                        <Grid ColumnDefinitions="*,Auto,*">
+                          <Button Grid.Column="0" x:Name="SpriteCropButton" Content="Crop" HorizontalAlignment="Stretch" Click="OnCropSprite"
+                                  ToolTip.Tip="Trims each selected sprite's empty border" />
+                          <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
+                          <Button Grid.Column="2" x:Name="SpriteResizeCanvasButton" Content="Resize Canvas…" HorizontalAlignment="Stretch" Click="OnResizeSpriteCanvas"
+                                  ToolTip.Tip="Grows or shrinks each selected sprite's canvas around its pixels" />
+                        </Grid>
+                        <Button x:Name="SpriteResizePixelsButton" Content="Scale…" HorizontalAlignment="Stretch" Click="OnResizeSpritePixels"
+                                ToolTip.Tip="Scales each selected sprite's pixels to a new size" />
+                        <Grid ColumnDefinitions="*,Auto,*">
+                          <Button Grid.Column="0" x:Name="SpriteFlipButton" Content="Flip…" HorizontalAlignment="Stretch" Click="OnFlipSprite"
+                                  ToolTip.Tip="Mirrors each selected sprite in place" />
+                          <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
+                          <Button Grid.Column="2" x:Name="SpriteRotateButton" Content="Rotate…" HorizontalAlignment="Stretch" Click="OnRotateSprite"
+                                  ToolTip.Tip="Rotates each selected sprite by the chosen angle" />
+                        </Grid>
                       </StackPanel>
-                      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
-                        <local:PaletteView x:Name="Swatches" CellSize="0" HorizontalAlignment="Center" VerticalAlignment="Top" ReadOnly="True" SingleSelect="True"
-                                           ToolTip.Tip="Click to select a color" />
-                      </ScrollViewer>
+                    </StackPanel>
+                  </Border>
+                  <Border Grid.Row="1" Height="{DynamicResource PanelSeparatorWidth}" VerticalAlignment="Center" Margin="{DynamicResource PanelContentBleed}" Background="{DynamicResource ThemeSeparator}" IsHitTestVisible="False" />
+                  <GridSplitter Grid.Row="1" Height="{DynamicResource PanelSeparatorWidth}" HorizontalAlignment="Stretch" ResizeDirection="Rows" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" />
+                  <Border Grid.Row="2" Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
+                    <Grid RowDefinitions="Auto,Auto,*">
+                      <TextBlock Grid.Row="0" Text="Palette Tools" Foreground="{DynamicResource ThemeMutedText}" Margin="0,0,0,6" />
+                      <TextBlock Grid.Row="1" Text="Preview with" Foreground="{DynamicResource ThemeMutedText}" Margin="0,0,0,6" />
+                      <!-- Top-aligned so the swatch's spare height collects below the buttons, not around
+                           the swatch; the star row still lets the swatch shrink on a short window. -->
+                      <Grid Grid.Row="2" RowDefinitions="Auto,*,Auto" VerticalAlignment="Top">
+                        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,8">
+                          <ComboBox x:Name="PaletteBox" HorizontalAlignment="Stretch"
+                                    SelectionChanged="OnPaletteSelected"
+                                    ToolTip.Tip="Chooses the palette used to preview this sprite" />
+                          <CheckBox x:Name="FollowSpritePaletteBox" Content="Follow sprite" IsChecked="True"
+                                    Click="OnToggleFollowSpritePalette"
+                                    ToolTip.Tip="Switches the preview to each sprite's own palette when the sprite changes" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Spacing="{DynamicResource UiButtonGap}" Margin="0,8,0,0">
+                          <Border Height="{DynamicResource UiSwatchInfoHeight}" ClipToBounds="True">
+                            <TextBlock x:Name="SwatchInfo" Foreground="{DynamicResource ThemeMutedText}" TextWrapping="Wrap" TextAlignment="Center" />
+                          </Border>
+                          <Button x:Name="AssignPaletteButton" Content="Apply Preview Palette"
+                                  HorizontalAlignment="Stretch" IsEnabled="False" Click="OnAssignPalette"
+                                  ToolTip.Tip="Applies the preview palette to the selected sprites. External palettes are imported into the SFF file." />
+                          <Button x:Name="ImportPaletteIntoSpriteButton" Content="Import Palette into Sprite…" HorizontalAlignment="Stretch"
+                                  Click="OnImportPaletteIntoSprite"
+                                  ToolTip.Tip="Loads a palette file and applies it to the selected sprites" />
+                        </StackPanel>
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+                          <local:PaletteView x:Name="Swatches" CellSize="0" HorizontalAlignment="Center" VerticalAlignment="Top" ReadOnly="True" SingleSelect="True"
+                                             ToolTip.Tip="Click to select a color" />
+                        </ScrollViewer>
+                      </Grid>
                     </Grid>
-                  </Grid>
-                </Border>
-              </Grid>
+                  </Border>
+                </Grid>
+              </ScrollViewer>
             </Grid>
           </Border>
         </Grid>
