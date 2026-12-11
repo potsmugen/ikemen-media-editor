@@ -75,7 +75,6 @@ public class PaletteView : Control
 
     public PaletteView()
     {
-        MinHeight = 120;
         Focusable = true;
         ClipToBounds = true;
         DragDrop.SetAllowDrop(this, true);

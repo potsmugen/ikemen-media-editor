@@ -288,11 +288,25 @@
                 <Button Grid.Column="2" x:Name="SpriteListToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9664;" Width="22" Height="22" Padding="0"
                         Click="OnToggleSpriteListPanel" ToolTip.Tip="Collapse panel" />
               </Grid>
-              <Grid Grid.Row="1" x:Name="SpriteListBody">
+              <!-- The filter, column header and list scroll like the Paint and
+                   Sprite Tools bodies: at a large font they alone outgrow a short
+                   panel. The buttons sit below the scroll viewer, pinned to the
+                   panel's bottom: as the scroll content's last rows they stayed
+                   at their full height below the panel's bottom edge on short
+                   panels, and reaching them meant scrolling the filter and the
+                   column header away too. The inner grid's MinHeight is bound to
+                   the viewport so that, with room to spare, the list still fills
+                   the space above the buttons exactly as before. -->
+              <Grid Grid.Row="1" x:Name="SpriteListBody" Margin="{DynamicResource PanelContentBleed}">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="*" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+              <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+              <Grid Margin="{DynamicResource PanelContentSides}" MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
                 <Grid.RowDefinitions>
                   <RowDefinition Height="Auto" />
-                  <RowDefinition Height="*" MinHeight="80" />
-                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="*" MinHeight="44" />
                 </Grid.RowDefinitions>
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
                   <TextBox Grid.Column="0" x:Name="FilterBox"
@@ -440,7 +454,10 @@
                   </ListBox>
                 </Grid>
 
-                <Grid Grid.Row="2" RowDefinitions="Auto,Auto" Margin="0,6,0,0">
+              </Grid>
+              </ScrollViewer>
+              <Grid Grid.Row="1" Margin="{DynamicResource PanelContentSides}">
+                <Grid RowDefinitions="Auto,Auto" Margin="0,6,0,0">
                   <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
                     <Button Grid.Column="0" x:Name="SpriteImportButton" Content="Import…" HorizontalAlignment="Stretch" Click="OnAddSprite" ToolTip.Tip="Adds images as new sprites after the selected one" />
                     <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
@@ -453,6 +470,7 @@
                     <Button Grid.Column="2" x:Name="SpriteDeleteButton" Content="Delete" HorizontalAlignment="Stretch" Click="OnDeleteSprite" ToolTip.Tip="Removes the selected sprites" />
                   </Grid>
                 </Grid>
+              </Grid>
               </Grid>
             </Grid>
           </Border>
@@ -812,28 +830,20 @@
                 <Button Grid.Column="2" x:Name="PaletteListToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9664;" Width="22" Height="22" Padding="0"
                         Click="OnTogglePaletteListPanel" ToolTip.Tip="Collapse panel" />
               </Grid>
-              <DockPanel Grid.Row="1" x:Name="PaletteListBody">
-              <StackPanel DockPanel.Dock="Bottom" Spacing="{DynamicResource UiButtonGap}" Margin="0,8,0,0">
-                <Grid ColumnDefinitions="*,Auto,*">
-                  <Button Grid.Column="0" Content="Import…" HorizontalAlignment="Stretch" Click="OnImportPaletteFiles" ToolTip.Tip="Loads palette files. They stay external until a sprite uses one." />
-                  <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
-                  <Button Grid.Column="2" x:Name="PaletteExportButton" Content="Export…" HorizontalAlignment="Stretch" Click="OnExportPalette" ToolTip.Tip="Saves the active palette, or each selected one, asking for the format" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto,*">
-                  <Button Grid.Column="0" x:Name="PaletteReplaceButton" Content="Replace…" HorizontalAlignment="Stretch" Click="OnReplacePalette"
-                          ToolTip.Tip="Loads a palette file over this palette, keeping its number and the sprites that use it" />
-                  <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
-                  <Button Grid.Column="2" x:Name="PaletteDeleteButton" Content="Delete" HorizontalAlignment="Stretch" Click="OnDeletePalette" ToolTip.Tip="Removes the selected palettes" />
-                </Grid>
-                <Button Content="New" HorizontalAlignment="Stretch" Click="OnNewPalette" ToolTip.Tip="Adds a blank temp palette" />
-              </StackPanel>
+              <!-- Laid out like the sprite list: the filter, column header and list scroll
+                   when a large font outgrows a short panel, and the three button rows stay
+                   pinned below them. The dock panel's MinHeight is bound to the viewport
+                   so that, with room to spare, the list still fills the space above. -->
+              <Grid Grid.Row="1" x:Name="PaletteListBody" Margin="{DynamicResource PanelContentBleed}" RowDefinitions="*,Auto">
+              <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+              <DockPanel Margin="{DynamicResource PanelContentSides}" MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
                 <TextBox Grid.Column="0" x:Name="PaletteFilterBox"
                          Watermark="Filter, e.g. 1,2 or F1"
                          TextChanged="OnPaletteFilterChanged" />
                 <Button Grid.Column="1" Content="Clear" Tag="PaletteFilterBox" Click="OnClearFilterClick" Margin="4,0,0,0" ToolTip.Tip="Removes the filter and shows the whole list" />
               </Grid>
-              <Grid RowDefinitions="Auto,*">
+              <Grid Grid.Row="1" RowDefinitions="Auto,*">
                 <!-- Widths set in code (TextTableWidths); SharedSizeGroup did not keep the virtualized rows aligned. -->
                 <Grid Grid.Row="0" x:Name="PaletteTableHeader">
                   <Grid.ColumnDefinitions>
@@ -921,6 +931,24 @@
                 </ListBox>
               </Grid>
               </DockPanel>
+              </ScrollViewer>
+              <Grid Grid.Row="1" Margin="{DynamicResource PanelContentSides}">
+                <StackPanel Spacing="{DynamicResource UiButtonGap}" Margin="0,8,0,0">
+                  <Grid ColumnDefinitions="*,Auto,*">
+                    <Button Grid.Column="0" Content="Import…" HorizontalAlignment="Stretch" Click="OnImportPaletteFiles" ToolTip.Tip="Loads palette files. They stay external until a sprite uses one." />
+                    <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
+                    <Button Grid.Column="2" x:Name="PaletteExportButton" Content="Export…" HorizontalAlignment="Stretch" Click="OnExportPalette" ToolTip.Tip="Saves the active palette, or each selected one, asking for the format" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto,*">
+                    <Button Grid.Column="0" x:Name="PaletteReplaceButton" Content="Replace…" HorizontalAlignment="Stretch" Click="OnReplacePalette"
+                            ToolTip.Tip="Loads a palette file over this palette, keeping its number and the sprites that use it" />
+                    <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
+                    <Button Grid.Column="2" x:Name="PaletteDeleteButton" Content="Delete" HorizontalAlignment="Stretch" Click="OnDeletePalette" ToolTip.Tip="Removes the selected palettes" />
+                  </Grid>
+                  <Button Content="New" HorizontalAlignment="Stretch" Click="OnNewPalette" ToolTip.Tip="Adds a blank temp palette" />
+                </StackPanel>
+              </Grid>
+              </Grid>
             </Grid>
           </Border>
 
@@ -955,17 +983,18 @@
               </Border>
             </DockPanel>
 
-            <DockPanel Grid.Row="2" Grid.Column="0" Margin="{DynamicResource PanelContentMargin}">
-              <TextBlock DockPanel.Dock="Top" Text="Scratch (Not Saved)" Foreground="{DynamicResource ThemeMutedText}"
+            <!-- Grid, not DockPanel, for the same reason as the palette list: the bottom-docked Clear button can end up below the row at large font scales; here the swatches absorb the shrink. -->
+            <Grid Grid.Row="2" Grid.Column="0" Margin="{DynamicResource PanelContentMargin}" RowDefinitions="Auto,*,Auto">
+              <TextBlock Grid.Row="0" Text="Scratch (Not Saved)" Foreground="{DynamicResource ThemeMutedText}"
                          Margin="0,0,0,4" />
-              <Button DockPanel.Dock="Bottom" Content="Clear" Click="OnClearScratch" HorizontalAlignment="Stretch"
+              <Button Grid.Row="2" Content="Clear" Click="OnClearScratch" HorizontalAlignment="Stretch"
                       Margin="0,4,0,0" ToolTip.Tip="Empties every scratch swatch" />
-              <Border Background="{DynamicResource ThemePanelBg}" Padding="4">
+              <Border Grid.Row="1" Background="{DynamicResource ThemePanelBg}" Padding="4">
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
                   <local:PaletteView x:Name="ScratchSwatches" CellSize="0" HorizontalAlignment="Center" VerticalAlignment="Center" ColorsDropped="OnScratchColorsDropped" ToolTip.Tip="Click to select; Shift or Ctrl-click for more. Drag onto another palette." />
                 </ScrollViewer>
               </Border>
-            </DockPanel>
+            </Grid>
 
             <Border Grid.Row="1" Grid.Column="0" Height="{DynamicResource PanelSeparatorWidth}" VerticalAlignment="Center" Background="{DynamicResource ThemeSeparator}"
                     IsHitTestVisible="False" />
@@ -1235,7 +1264,7 @@
               <Grid Grid.Row="1" x:Name="ActionListBody">
                 <!-- The list takes all the height; the buttons only what they need. -->
                 <Grid.RowDefinitions>
-                  <RowDefinition Height="*" MinHeight="120" />
+                  <RowDefinition Height="*" MinHeight="100" />
                   <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Grid Grid.Row="0" RowDefinitions="Auto,Auto,*" Grid.IsSharedSizeScope="True">
@@ -1413,9 +1442,9 @@
               </Grid>
               <Grid Grid.Row="1" x:Name="FramePanelBody">
                 <Grid.RowDefinitions>
-                  <RowDefinition Height="1.4*" MinHeight="160" />
+                  <RowDefinition Height="1.4*" MinHeight="80" />
                   <RowDefinition Height="{DynamicResource PanelSeparatorTrack}" />
-                  <RowDefinition Height="1*" MinHeight="220" />
+                  <RowDefinition Height="1*" MinHeight="100" />
                 </Grid.RowDefinitions>
 
               <DockPanel Grid.Row="0">
@@ -1811,24 +1840,15 @@
                 <Button Grid.Column="2" x:Name="SoundListToggle" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Content="&#9664;" Width="22" Height="22" Padding="0"
                         Click="OnToggleSoundListPanel" ToolTip.Tip="Collapse panel" />
               </Grid>
-              <DockPanel Grid.Row="1" x:Name="SoundListBody">
+              <!-- Laid out like the sprite list: the filter and list scroll when a large
+                   font outgrows a short panel, and the button rows stay pinned below
+                   them. The dock panel's MinHeight is bound to the viewport so that,
+                   with room to spare, the list still fills the space above. -->
+              <Grid Grid.Row="1" x:Name="SoundListBody" Margin="{DynamicResource PanelContentBleed}" RowDefinitions="*,Auto">
+              <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+              <DockPanel Margin="{DynamicResource PanelContentSides}" MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
               <!-- The .snd's summary line lives in the status bar now, next to
                    the .air's filename — the list below already says what's loaded. -->
-              <Grid DockPanel.Dock="Bottom" RowDefinitions="Auto,Auto" Margin="0,6,0,0">
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
-                  <Button Grid.Column="0" x:Name="SoundImportButton" Content="Import…" HorizontalAlignment="Stretch" Click="OnAddSound"
-                          ToolTip.Tip="Adds .wav files as new sounds after the selected one" />
-                  <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
-                  <Button Grid.Column="2" x:Name="SoundExportButton" Content="Export…" HorizontalAlignment="Stretch" Click="OnExportSound"
-                          ToolTip.Tip="Saves the selected sound as a .wav" />
-                </Grid>
-                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*" Margin="{DynamicResource UiGapTop}">
-                  <Button Grid.Column="0" x:Name="SoundReplaceButton" Content="Replace…" HorizontalAlignment="Stretch" Click="OnReplaceSound"
-                          ToolTip.Tip="Replaces the sound with a .wav" />
-                  <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
-                  <Button Grid.Column="2" x:Name="SoundDeleteButton" Content="Delete" HorizontalAlignment="Stretch" Click="OnDeleteSound" ToolTip.Tip="Removes the selected sounds" />
-                </Grid>
-              </Grid>
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
                 <TextBox Grid.Column="0" x:Name="SoundFilterBox" Watermark="Filter, e.g. 0 or 0,1"
                          TextChanged="OnSoundFilterChanged" />
@@ -1913,6 +1933,25 @@
                 </ListBox>
               </Grid>
               </DockPanel>
+              </ScrollViewer>
+              <Grid Grid.Row="1" Margin="{DynamicResource PanelContentSides}">
+                <Grid RowDefinitions="Auto,Auto" Margin="0,6,0,0">
+                  <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
+                    <Button Grid.Column="0" x:Name="SoundImportButton" Content="Import…" HorizontalAlignment="Stretch" Click="OnAddSound"
+                            ToolTip.Tip="Adds .wav files as new sounds after the selected one" />
+                    <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
+                    <Button Grid.Column="2" x:Name="SoundExportButton" Content="Export…" HorizontalAlignment="Stretch" Click="OnExportSound"
+                            ToolTip.Tip="Saves the selected sound as a .wav" />
+                  </Grid>
+                  <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*" Margin="{DynamicResource UiGapTop}">
+                    <Button Grid.Column="0" x:Name="SoundReplaceButton" Content="Replace…" HorizontalAlignment="Stretch" Click="OnReplaceSound"
+                            ToolTip.Tip="Replaces the sound with a .wav" />
+                    <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
+                    <Button Grid.Column="2" x:Name="SoundDeleteButton" Content="Delete" HorizontalAlignment="Stretch" Click="OnDeleteSound" ToolTip.Tip="Removes the selected sounds" />
+                  </Grid>
+                </Grid>
+              </Grid>
+              </Grid>
             </Grid>
           </Border>
 
@@ -1922,7 +1961,7 @@
           <Grid Grid.Column="2" x:Name="SoundRightGrid">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
-              <RowDefinition Height="180" />
+              <RowDefinition Height="0.72*" MinHeight="96" />
               <RowDefinition Height="{DynamicResource PanelSeparatorTrack}" />
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
