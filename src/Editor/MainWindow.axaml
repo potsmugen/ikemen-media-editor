@@ -8,7 +8,7 @@
 
   <DockPanel>
 
-    <Menu x:Name="MainMenu" DockPanel.Dock="Top" Background="{DynamicResource ThemeChromeBg}" Height="{DynamicResource UiMenuBarHeight}">
+    <Menu x:Name="MainMenu" DockPanel.Dock="Top" Background="{DynamicResource ThemeChromeBg}">
       <MenuItem Header="_File">
         <MenuItem Header="_Open .def…" x:Name="OpenDefItem" Click="OnOpenDef"
                   ToolTip.Tip="Opens a character, stage, common FX, screenpack, lifebar or storyboard .def with the files it points to" />

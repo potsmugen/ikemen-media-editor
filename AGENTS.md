@@ -2,7 +2,8 @@
 
 Read this before working in the repo. Feature behavior and implementation
 notes live in `agents/features.md`; UI conventions in `agents/ui.md`; read the relevant sections before changes
-and keep them current. Open, unchecked work is in `agents/todo.md`. User documentation lives in `docs/`,
+and keep them current. Open, unchecked work is in `agents/todo.md`. How a pull request is
+applied is in `agents/prs.md`. User documentation lives in `docs/`,
 indexed by `docs/README.md`; when a change alters what a user sees or does (menus, labels, shortcuts,
 defaults, file locations, behavior), update the affected page in the same change.
 

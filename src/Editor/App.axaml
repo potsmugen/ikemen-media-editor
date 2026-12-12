@@ -164,11 +164,11 @@
     <x:Double x:Key="UiFont20">20</x:Double>
     <!-- Tab header minimum height at 100%; MainWindow.ApplyUiScale rescales it with the font. -->
     <x:Double x:Key="UiTabMinHeight">32</x:Double>
-    <!-- Menu bar height and project-tab button size at 100%; MainWindow.ApplyUiScale rescales
-         them with the font, like the other font-sized metrics. Without these the menu bar kept
-         Fluent's fixed height and the project tabs kept their 22px buttons, so neither strip
-         shrank when the Font scale went below 100%. -->
-    <x:Double x:Key="UiMenuBarHeight">32</x:Double>
+    <!-- Project-tab button size at 100%; MainWindow.ApplyUiScale rescales it with the font, like
+         the other font-sized metrics. Without these the project tabs kept their 22px buttons and
+         the strip didn't shrink when the Font scale went below 100%. The menu bar needs no
+         resource of ours: ApplyUiScale sets Fluent's own MenuBarHeight, which its Menu theme binds
+         Height to. -->
     <x:Double x:Key="UiProjectTabButtonSize">22</x:Double>
     <x:Double x:Key="UiProjectTabButtonIconSize">8</x:Double>
     <Thickness x:Key="UiCompactButtonPadding">8,2</Thickness>

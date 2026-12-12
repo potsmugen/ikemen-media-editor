@@ -23,8 +23,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   and restores each sub-tab's state plus the zoom and pan of the sprite, animation and
   palette preview canvases. Closing a tab or quitting asks Save/Discard/Cancel per tab and
   runs that tab's Save All; a failed save stops the close. Onion pins are per tab and unsaved; clipboards are per window, so they cross tabs.
-- **Menu bar and project-tab strip heights**: both follow the Font scale (`UiMenuBarHeight`,
-  `UiProjectTabButtonSize` and its icon size, rescaled with the font in `ApplyUiScale`). The
+- **Menu bar and project-tab strip heights**: both follow the Font scale (`MenuBarHeight`, Fluent's
+  own resource, plus `UiProjectTabButtonSize` and its icon size, rescaled with the font in
+  `ApplyUiScale`). The
   menu bar's height is Fluent's fixed 32px and a project tab is as tall as its 22px close
   button, so without these neither strip shrank when the Font scale went below 100%, while
   the sub-tab headers did. The buttons' drawn marks stretch to fill their scaled box
@@ -1471,9 +1472,9 @@ summaries; treat anything marked unverified as unknown.
 - Virtualized table rows must be identified by item identity, not row
   position. Avalonia Fluent `SharedSizeGroup` does not align virtualized
   `ListBox` rows with headers; measure widths explicitly for headers and rows.
-- Use shared dynamic font-size resources for new text controls. Fixed-size glyph
-  buttons are intentional exceptions (the `panelGlyph` class holds the 22x22
-  panel header glyphs at 14, their 100% size).
+- Use shared dynamic font-size resources for new text controls. The 22x22 panel
+  header glyphs are the exception that isn't done yet: they inherit the window
+  font and clip at a large Font scale (see todo.md).
 - Sliders reserve 15 px above/below the thumb and have `MinHeight` 32 via
   `SliderPreContentMargin`, `SliderPostContentMargin`, and
   `SliderHorizontalHeight`. For a compact row, override those three resources
