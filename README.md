@@ -10,7 +10,7 @@ It's built primarily for Ikemen GO content and to be forward compatible. Because
 
 - **Sprites**: `.sff` files, versions 1.0.1.0, 2.0.0.0 and 2.0.1.0.
 - **Palettes**: embedded in `.sff` and external `.act` files.
-- **Animations**: `.air` files (characters) and `.def` files (stages, etc.).
+- **Animations**: `.air` files, and `[Begin Action]` blocks inside `.def` files.
 - **Sounds**: `.snd` files.
 
 It also imports and exports several common formats for each type.

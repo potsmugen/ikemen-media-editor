@@ -44,7 +44,7 @@ public partial class MainWindow
             var file = await PickSave(new FilePickerSaveOptions
             {
                 Title = "Export Sprite",
-                SuggestedFileName = $"{sprite.Group}_{sprite.Index}.{ext}",
+                SuggestedFileName = $"{ExportPrefix("sff", _path)}{sprite.Group}_{sprite.Index}.{ext}",
                 DefaultExtension = ext,
                 FileTypeChoices = [type],
             });
@@ -61,7 +61,7 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Writes each selected sprite as Group_Number.png/.pcx into a picked folder (" (2)" on
+    /// <summary>Writes each selected sprite as Prefix_Group_Number.png/.pcx into a picked folder (" (2)" on
     /// duplicate keys); asks before overwriting. Sprites PCX can't hold are skipped and listed.</summary>
     private async Task ExportSpritesMany(List<Sprite> many)
     {
@@ -83,9 +83,10 @@ public partial class MainWindow
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var paths = new List<string>();
         var (gw, iw) = choice.PadNumbers ? KeyWidths(eligible.Select(s => (s.Group, s.Index))) : (0, 0);
+        string prefix = ExportPrefix("sff", _path);
         foreach (var s in eligible)
         {
-            string stem = KeyName(s.Group, s.Index, gw, iw), name = stem;
+            string stem = prefix + KeyName(s.Group, s.Index, gw, iw), name = stem;
             for (int k = 2; !names.Add(name); k++) name = $"{stem} ({k})";
             paths.Add(Path.Combine(dir, $"{name}.{ext}"));
         }
@@ -655,6 +656,10 @@ public partial class MainWindow
         foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
         return name;
     }
+
+    /// <summary>The open file's name and "_", so exports from different characters don't share names. Empty for an unsaved file</summary>
+    private string ExportPrefix(string kind, string? path) =>
+        OriginalSource(kind, path) is { } p ? SanitizeFileName(Path.GetFileNameWithoutExtension(p)) + "_" : "";
 
     /// <summary>Logs skipped/failed items from a bulk operation to errors.log.</summary>
     private static void LogBulkProblems(string source, IEnumerable<string> errors, IEnumerable<string> unmatched)

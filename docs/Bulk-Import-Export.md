@@ -67,12 +67,12 @@ External character `.act` palettes are not exported and not touched.
 
 ## Export and import every sound
 
-**Sounds > Export All With Manifest…** writes `<prefix>_<group>_<number>.wav` files plus `[sound group,number]` manifest entries, refusing files whose entries share a group and number.
+**Sounds > Export All With Manifest…** writes `<prefix>_<group>_<number>.wav` files plus `[sound group,number]` manifest entries, refusing files whose entries share a group and number. **Export…** on the sound list names single and selected sounds the same way, after the open SND.
 **Sounds > Import All From Manifest…** reads it back, asks before overwriting existing entries, and reports duplicates and failures the same way.
 
 ## Export or import only some sprites
 
-**Export…** on the Sprite List saves one sprite to a chosen path, or several into a chosen folder named `Group_Number`, offering PNG or PCX, the preview palette when one is shown, and the padding options for several.
+**Export…** on the Sprite List saves one sprite to a chosen path, or several into a chosen folder, named `<file>_<group>_<number>` after the open SFF (no prefix while it is unsaved), offering PNG or PCX, the preview palette when one is shown, and the padding options for several.
 **Import…** adds images as new sprites through the palette dialog above and cannot overwrite; use the manifest import for that.
 
 ## Export a palette template

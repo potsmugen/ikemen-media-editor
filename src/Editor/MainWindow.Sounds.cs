@@ -1036,7 +1036,7 @@ public partial class MainWindow
             var file = await PickSave(new FilePickerSaveOptions
             {
                 Title = "Export Sound",
-                SuggestedFileName = $"{s.Group}_{s.Index}.wav",
+                SuggestedFileName = $"{ExportPrefix("snd", _sndPath)}{s.Group}_{s.Index}.wav",
                 DefaultExtension = "wav",
                 FileTypeChoices = [WavType],
             });

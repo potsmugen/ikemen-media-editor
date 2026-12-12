@@ -434,7 +434,8 @@ public partial class MainWindow
         }
         if (await PickFolder("Export Sounds") is not { } dir) return;
 
-        var files = many.Select(s => (Sound: s, Path: Path.Combine(dir, $"{s.Group}_{s.Index}.wav"))).ToList();
+        string prefix = ExportPrefix("snd", _sndPath);
+        var files = many.Select(s => (Sound: s, Path: Path.Combine(dir, $"{prefix}{s.Group}_{s.Index}.wav"))).ToList();
         int existing = files.Count(f => File.Exists(f.Path));
         if (existing > 0 && !await Dialogs.Confirm(this, "Export Sounds",
                 $"{existing} of these files already exist in that folder and will be overwritten.", "Overwrite")) return;
