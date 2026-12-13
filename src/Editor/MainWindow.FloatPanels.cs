@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
 
 namespace Editor;
@@ -246,7 +247,7 @@ public partial class MainWindow
     /// <summary>The docked layout plus a draggable header that rolls the window up and docks it.</summary>
     private Control BuildFloatContent(FloatPanel p, Window window)
     {
-        Button HeaderButton(string glyph, string tip)
+        Button HeaderButton(Geometry glyph, string tip)
         {
             // Sized like the docked toggle.
             var b = new Button
@@ -259,8 +260,8 @@ public partial class MainWindow
             ToolTip.SetTip(b, tip);
             return b;
         }
-        var rollUp = HeaderButton("▲", "Collapse panel");
-        var close = HeaderButton("✕", "Dock panel");
+        var rollUp = HeaderButton(Icons.ChevronUp, "Collapse panel");
+        var close = HeaderButton(Icons.X, "Dock panel");
         Grid.SetColumn(close, 2);
         var label = new TextBlock { Text = p.Title, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) };
         label.Bind(TextBlock.ForegroundProperty, label.GetResourceObservable("ThemeMutedText"));
@@ -299,7 +300,7 @@ public partial class MainWindow
             else if (rolled) p.ExpandedSize = new Size(window.Width, window.Height); // not shown yet
             p.RolledUp = rolled;
             p.Body.IsVisible = expand;
-            rollUp.Content = expand ? "\u25B2" : "\u25BC";
+            rollUp.Content = expand ? Icons.ChevronUp : Icons.ChevronDown;
             // Rolled up, the window shrinks to fit its header and can't be resized until expanded again.
             window.CanResize = expand;
             window.SizeToContent = expand ? SizeToContent.Manual : SizeToContent.WidthAndHeight;

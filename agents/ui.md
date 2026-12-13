@@ -76,6 +76,9 @@ Punctuation (https://plugins.jetbrains.com/docs/intellij/punctuation.html)
   explains itself. When the reason it's disabled isn't obvious (not just "nothing is
   open"), say why, e.g. by switching the tip while disabled ("Available for
   true-color sprites only.").
+- Icon-only buttons draw a Lucide line icon (`Icons.cs`, shown by `IconView`), not a Unicode symbol:
+  symbol fonts differ by OS and don't sit centered. Take new icons from Lucide, copy the path data into
+  `Icons.cs`, and keep `third-party/Lucide-LICENSE.txt` current.
 - Dialog and popup titles use Title Case ("Global Shared Palette"); so do panel headers and
   section headings. Field labels use sentence case. (Matches the guidelines.)
 - Dependent options are disabled until their parent option is chosen, never hidden.

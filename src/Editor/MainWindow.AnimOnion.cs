@@ -155,7 +155,7 @@ public partial class MainWindow
     private void OnToggleAnimOnionPanel(object? sender, RoutedEventArgs e)
     {
         AnimOnionPanelBody.IsVisible = !AnimOnionPanelBody.IsVisible;
-        AnimOnionPanelToggle.Content = AnimOnionPanelBody.IsVisible ? "\u25B2" : "\u25BC";
+        AnimOnionPanelToggle.Content = AnimOnionPanelBody.IsVisible ? Icons.ChevronUp : Icons.ChevronDown;
     }
 
     /// <summary>Frame table menu: pins the selected frame and turns the onion skin on.</summary>

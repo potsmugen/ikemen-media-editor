@@ -2023,7 +2023,7 @@ public partial class MainWindow : Window
         double separatorWidth = Settings.Checked(nameof(Settings.AppearanceSection.PanelSeparatorWidth), _settings.Appearance.PanelSeparatorWidth,
             Settings.DefaultPanelSeparatorWidth, v => v >= 1 && v <= Settings.DefaultPanelSeparatorWidthMax);
         var splitter = new GridLength(separatorWidth);
-        var bodies = new List<(Control Body, Button Toggle, Control Label, string Glyph)>();
+        var bodies = new List<(Control Body, Button Toggle, Control Label, Geometry Glyph)>();
         Grid grid;
         ResetFloatingPanels(tab); // reset means the default layout, docked
 
@@ -2042,11 +2042,11 @@ public partial class MainWindow : Window
                 _preCollapseWidths.Remove(PaintPanelBody);
                 _settings.Layout.SpritesPaintWidth = null;
                 OnionPanelBody.IsVisible = true;
-                PaintPanelToggle.Content = "▶";
-                OnionPanelToggle.Content = "▲";
+                PaintPanelToggle.Content = Icons.ChevronRight;
+                OnionPanelToggle.Content = Icons.ChevronUp;
                 _preCollapseWidths.Remove(OnionPanelBody);
-                bodies.Add((SpriteListBody, SpriteListToggle, SpriteListLabel, "◀"));
-                bodies.Add((SpritePaletteBody, SpritePaletteToggle, SpritePaletteLabel, "▶"));
+                bodies.Add((SpriteListBody, SpriteListToggle, SpriteListLabel, Icons.ChevronLeft));
+                bodies.Add((SpritePaletteBody, SpritePaletteToggle, SpritePaletteLabel, Icons.ChevronRight));
                 SpritesLeftSplitter.IsEnabled = SpritesRightSplitter.IsEnabled = true;
                 _settings.Layout.SpritesListWidth = _settings.Layout.SpritesPaletteWidth = null;
                 Swatches.CellSize = 0;
@@ -2062,8 +2062,8 @@ public partial class MainWindow : Window
                 PaletteSwatchEditorGrid.ColumnDefinitions[1].Width = splitter;
                 PaletteSwatchEditorGrid.ColumnDefinitions[2].Width = star;
                 PaletteRightBody.RowDefinitions[1].Height = splitter;
-                bodies.Add((PaletteListBody, PaletteListToggle, PaletteListLabel, "◀"));
-                bodies.Add((PaletteRightBody, PaletteRightToggle, PaletteRightLabel, "▶"));
+                bodies.Add((PaletteListBody, PaletteListToggle, PaletteListLabel, Icons.ChevronLeft));
+                bodies.Add((PaletteRightBody, PaletteRightToggle, PaletteRightLabel, Icons.ChevronRight));
                 PalettesLeftSplitter.IsEnabled = PalettesRightSplitter.IsEnabled = true;
                 _settings.Layout.PalettesListWidth = null;
                 foreach (var view in new[] { BigSwatches, ScratchSwatches })
@@ -2077,8 +2077,8 @@ public partial class MainWindow : Window
                 Reset(AnimationsGrid, new GridLength(233), splitter, star, splitter, new GridLength(440)); // as in the XAML
                 AnimationsGrid.RowDefinitions[1].Height = splitter;
                 FramePanelBody.RowDefinitions[1].Height = splitter;
-                bodies.Add((ActionListBody, ActionListToggle, ActionListLabel, "◀"));
-                bodies.Add((FramePanelBody, FramePanelToggle, FramePanelLabel, "▶"));
+                bodies.Add((ActionListBody, ActionListToggle, ActionListLabel, Icons.ChevronLeft));
+                bodies.Add((FramePanelBody, FramePanelToggle, FramePanelLabel, Icons.ChevronRight));
                 AnimLeftSplitter.IsEnabled = AnimRightSplitter.IsEnabled = true;
                 _settings.Layout.AnimActionsWidth = _settings.Layout.AnimFramePanelWidth = null;
                 break;
@@ -2087,7 +2087,7 @@ public partial class MainWindow : Window
                 Reset(SoundsGrid, new GridLength(267), splitter, star);
                 SoundRightGrid.RowDefinitions[1].Height = new GridLength(180); // waveform panel, as in the XAML
                 SoundRightGrid.RowDefinitions[2].Height = splitter;
-                bodies.Add((SoundListBody, SoundListToggle, SoundListLabel, "◀"));
+                bodies.Add((SoundListBody, SoundListToggle, SoundListLabel, Icons.ChevronLeft));
                 SoundsSplitter.IsEnabled = true;
                 _settings.Layout.SoundsListWidth = null;
                 _settings.Layout.SoundsWaveformHeight = null;
@@ -2212,7 +2212,7 @@ public partial class MainWindow : Window
     /// collapsed; falling back to the panel's own *current* (collapsed) width there would
     /// make Restore a no-op, leaving the panel stuck invisible with no way back.</summary>
     private void ToggleSidePanel(Grid grid, int column, Control body, Button toggle,
-        GridSplitter splitter, Control? label, string collapsedGlyph, string expandedGlyph, GridLength expandedDefault)
+        GridSplitter splitter, Control? label, Geometry collapsedGlyph, Geometry expandedGlyph, GridLength expandedDefault)
     {
         var col = grid.ColumnDefinitions[column];
         if (body.IsVisible)
@@ -2237,7 +2237,7 @@ public partial class MainWindow : Window
 
     /// <summary>Same idea as ToggleSidePanel, but for a horizontal strip above a canvas — collapses/restores a row's height instead of a column's width. Every top panel's natural size is Auto, so unlike ToggleSidePanel there's no per-caller default to pass.</summary>
     private void ToggleTopPanel(Grid grid, int row, Control body, Button toggle,
-        string collapsedGlyph, string expandedGlyph)
+        Geometry collapsedGlyph, Geometry expandedGlyph)
     {
         var r = grid.RowDefinitions[row];
         if (body.IsVisible)
@@ -2256,32 +2256,32 @@ public partial class MainWindow : Window
     }
 
     private void OnToggleSpriteListPanel(object? sender, RoutedEventArgs e) =>
-        ToggleSidePanel(SpritesGrid, 0, SpriteListBody, SpriteListToggle, SpritesLeftSplitter, SpriteListLabel, "\u25C0", "\u25B6", new GridLength(300));
+        ToggleSidePanel(SpritesGrid, 0, SpriteListBody, SpriteListToggle, SpritesLeftSplitter, SpriteListLabel, Icons.ChevronLeft, Icons.ChevronRight, new GridLength(300));
 
     private void OnToggleSpritePalettePanel(object? sender, RoutedEventArgs e) =>
-        ToggleSidePanel(SpritesGrid, 4, SpritePaletteBody, SpritePaletteToggle, SpritesRightSplitter, SpritePaletteLabel, "\u25B6", "\u25C0", new GridLength(300));
+        ToggleSidePanel(SpritesGrid, 4, SpritePaletteBody, SpritePaletteToggle, SpritesRightSplitter, SpritePaletteLabel, Icons.ChevronRight, Icons.ChevronLeft, new GridLength(300));
 
     private void OnTogglePaletteListPanel(object? sender, RoutedEventArgs e) =>
-        ToggleSidePanel(PalettesGrid, 0, PaletteListBody, PaletteListToggle, PalettesLeftSplitter, PaletteListLabel, "\u25C0", "\u25B6", new GridLength(220));
+        ToggleSidePanel(PalettesGrid, 0, PaletteListBody, PaletteListToggle, PalettesLeftSplitter, PaletteListLabel, Icons.ChevronLeft, Icons.ChevronRight, new GridLength(220));
 
     private void OnTogglePaletteRightPanel(object? sender, RoutedEventArgs e) =>
-        ToggleSidePanel(PalettesGrid, 4, PaletteRightBody, PaletteRightToggle, PalettesRightSplitter, PaletteRightLabel, "\u25B6", "\u25C0", new GridLength(1, GridUnitType.Star));
+        ToggleSidePanel(PalettesGrid, 4, PaletteRightBody, PaletteRightToggle, PalettesRightSplitter, PaletteRightLabel, Icons.ChevronRight, Icons.ChevronLeft, new GridLength(1, GridUnitType.Star));
 
     private void OnToggleActionListPanel(object? sender, RoutedEventArgs e) =>
-        ToggleSidePanel(AnimationsGrid, 0, ActionListBody, ActionListToggle, AnimLeftSplitter, ActionListLabel, "\u25C0", "\u25B6", new GridLength(250));
+        ToggleSidePanel(AnimationsGrid, 0, ActionListBody, ActionListToggle, AnimLeftSplitter, ActionListLabel, Icons.ChevronLeft, Icons.ChevronRight, new GridLength(250));
 
     private void OnToggleFramePanel(object? sender, RoutedEventArgs e) =>
-        ToggleSidePanel(AnimationsGrid, 4, FramePanelBody, FramePanelToggle, AnimRightSplitter, FramePanelLabel, "\u25B6", "\u25C0", new GridLength(260));
+        ToggleSidePanel(AnimationsGrid, 4, FramePanelBody, FramePanelToggle, AnimRightSplitter, FramePanelLabel, Icons.ChevronRight, Icons.ChevronLeft, new GridLength(260));
 
     private void OnToggleSoundListPanel(object? sender, RoutedEventArgs e) =>
-        ToggleSidePanel(SoundsGrid, 0, SoundListBody, SoundListToggle, SoundsSplitter, SoundListLabel, "\u25C0", "\u25B6", new GridLength(280));
+        ToggleSidePanel(SoundsGrid, 0, SoundListBody, SoundListToggle, SoundsSplitter, SoundListLabel, Icons.ChevronLeft, Icons.ChevronRight, new GridLength(280));
 
     /// <summary>The Paint column starts sized to its content (Auto) until its splitter is dragged.</summary>
     private void OnTogglePaintPanel(object? sender, RoutedEventArgs e) =>
-        ToggleSidePanel(SpriteCenterGrid, 2, PaintPanelBody, PaintPanelToggle, PaintPanelSplitter, PaintPanelLabel, "\u25B6", "\u25C0", GridLength.Auto);
+        ToggleSidePanel(SpriteCenterGrid, 2, PaintPanelBody, PaintPanelToggle, PaintPanelSplitter, PaintPanelLabel, Icons.ChevronRight, Icons.ChevronLeft, GridLength.Auto);
 
     private void OnToggleOnionPanel(object? sender, RoutedEventArgs e) =>
-        ToggleTopPanel(SpriteCanvasArea, 1, OnionPanelBody, OnionPanelToggle, "\u25B2", "\u25BC");
+        ToggleTopPanel(SpriteCanvasArea, 1, OnionPanelBody, OnionPanelToggle, Icons.ChevronUp, Icons.ChevronDown);
 
     /// <summary>Jumps to a tab after opening that format's file, if the setting allows it.</summary>
     private void SwitchToTab(int index)

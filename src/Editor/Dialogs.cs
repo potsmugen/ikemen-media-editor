@@ -2561,8 +2561,8 @@ public static partial class Dialogs
         dialog.Opened += (_, _) => Refresh();
 
         // Steps through every image the import adds; hidden for a single one.
-        var prev = new Button { Content = "<", Width = 44 };
-        var next = new Button { Content = ">", Width = 44 };
+        var prev = new Button { Content = Icons.ChevronLeft, Width = 44 };
+        var next = new Button { Content = Icons.ChevronRight, Width = 44 };
         ToolTip.SetTip(prev, "Previous image");
         ToolTip.SetTip(next, "Next image");
         var position = new TextBlock { VerticalAlignment = VerticalAlignment.Center, MinWidth = 60, TextAlignment = TextAlignment.Center };

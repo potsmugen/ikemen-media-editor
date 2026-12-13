@@ -19,6 +19,12 @@ SkiaSharp 2.88.9 and HarfBuzzSharp 8.3.1.1 (graphics and text; libSkiaSharp, lib
   Their native libraries include other third-party components, listed in:
   SkiaSharp-HarfBuzzSharp-THIRD-PARTY-NOTICES.txt
 
+Lucide icons, from lucide-static 1.86.0 (button icons, drawn from path data in the editor)
+  ISC, and MIT for the icons derived from Feather. Copyright (c) 2026 Lucide Icons and
+  Contributors; Feather portions Copyright (c) 2013-present Cole Bemis.
+  https://github.com/lucide-icons/lucide
+  Lucide-LICENSE.txt
+
 MicroCom.Runtime 0.11.0
   MIT. Copyright (c) 2021 Nikita Tsukanov.
   https://github.com/kekekeks/MicroCom
