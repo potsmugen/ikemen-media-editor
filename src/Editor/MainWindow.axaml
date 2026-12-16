@@ -86,6 +86,8 @@
 
       <MenuItem Header="_Palettes" SubmenuOpened="OnPalettesMenuOpened">
         <MenuItem Header="_Import…" x:Name="ImportPaletteItem" Click="OnImportPaletteFiles" />
+        <MenuItem Header="Import from _Project…" x:Name="ImportPalettesFromProjectItem" Click="OnImportPalettesFromProject"
+                  ToolTip.Tip="Copies palettes from another open tab as temp palettes" />
         <MenuItem Header="_Add to SFF…" x:Name="AddPaletteToSffMenuItem" Click="OnAddPaletteToSff" />
         <MenuItem Header="_Create From Images…" Click="OnCreatePaletteFromImages"
                   ToolTip.Tip="Builds one palette from the colors of PNG or PCX images, most used first. Over 255 colors are reduced." />

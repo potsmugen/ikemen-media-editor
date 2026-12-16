@@ -2291,7 +2291,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             : $"{p.Colors.Length} colors";
     }
 
-    private PaletteRow ToRow(Palette p, int number, bool v1,
+    private PaletteRow ToRow(SffFile file, Palette p, int number, bool v1,
         IReadOnlyDictionary<Palette, int> v1Ordinals,
         IReadOnlyDictionary<Palette, Sprite> carriers,
         IReadOnlyDictionary<Palette, int> externalOrdinals,
@@ -2316,13 +2316,13 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             : v1 && carriers.ContainsKey(p) ? "sprite" : "sff",
         DepthText = PaletteDepthText(p),
         // Same convention as the sprites' Shared column: the target's # in this list.
-        LinkText = p.LinksTo is { } t && _file?.Palettes.IndexOf(t) is int ti and >= 0 ? $"{ti + 1}" : "",
+        LinkText = p.LinksTo is { } t && file.Palettes.IndexOf(t) is int ti and >= 0 ? $"{ti + 1}" : "",
         LinkToolTip = p.Source == PaletteSource.External ? "Only embedded palettes can be linked or merged"
             : v1 ? "Palette links and merges are available in SFF v2." : "Double-click to link, merge, change or unlink this palette",
         Kind = p.Source == PaletteSource.External
             ? IsTempPalette(p) ? TempPaletteKind : $"Imported from {System.IO.Path.GetFileName(p.SourcePath)}"
             : v1 && carriers.TryGetValue(p, out var carrier)
-                ? $"Palette carried by sprite #{SpriteOrdinal(_file!, carrier, spriteOrdinals)} in SFF v1"
+                ? $"Palette carried by sprite #{SpriteOrdinal(file, carrier, spriteOrdinals)} in SFF v1"
                 : v1 ? "SFF v1 palette not carried by a sprite" : "Embedded in the sprite file",
     };
 
@@ -2347,28 +2347,35 @@ private void ClearOtherSwatchSelections(PaletteView keep)
     }
 
     /// <summary>The palette filter's rule, also used by Move Selection. Loose palette files also match on file name, type and "#".</summary>
-    private bool PaletteRowMatches(PaletteRow row, string text) =>
+    private bool PaletteRowMatches(PaletteRow row, string text) => PaletteRowMatches(row, text, standalone: _file is null);
+
+    /// <summary>Same rule for any tab: standalone says the rows are loose palette files (no sprite file).</summary>
+    private static bool PaletteRowMatches(PaletteRow row, string text, bool standalone) =>
         MatchesPalette(row, text)
-        || (_file is null && (row.Kind.Contains(text, StringComparison.OrdinalIgnoreCase)
+        || (standalone && (row.Kind.Contains(text, StringComparison.OrdinalIgnoreCase)
             || row.SourceText.StartsWith(text, StringComparison.OrdinalIgnoreCase)
             || row.Number.StartsWith(text, StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>A row for every palette in list order, before any filter, as the palette list builds them.</summary>
-    private List<PaletteRow> AllPaletteRows()
+    private List<PaletteRow> AllPaletteRows() => PaletteRowsOf(_file, _standalonePalettes);
+
+    /// <summary>The palette list's rows for a tab's sprite file, or for its standalone palettes when it has none.
+    /// Import from Project builds another tab's rows with it.</summary>
+    private List<PaletteRow> PaletteRowsOf(SffFile? file, IReadOnlyList<Palette> standalone)
     {
-        if (_file is null) return StandalonePaletteRows();
-        bool v1 = SffVersions.IsV1(_file.Version);
-        var carriers = V1PaletteCarriers(_file);
-        var externalOrdinals = ExternalPaletteOrdinals(_file);
-        var spriteOrdinals = _file.Sprites.Select((sprite, i) => (sprite, ordinal: i + 1)).ToDictionary(x => x.sprite, x => x.ordinal);
-        var v1Ordinals = V1PaletteOrdinals(_file);
-        return _file.Palettes.Select((p, i) => ToRow(p, i + 1, v1, v1Ordinals, carriers, externalOrdinals, spriteOrdinals)).ToList();
+        if (file is null) return StandalonePaletteRows(standalone);
+        bool v1 = SffVersions.IsV1(file.Version);
+        var carriers = V1PaletteCarriers(file);
+        var externalOrdinals = ExternalPaletteOrdinals(file);
+        var spriteOrdinals = file.Sprites.Select((sprite, i) => (sprite, ordinal: i + 1)).ToDictionary(x => x.sprite, x => x.ordinal);
+        var v1Ordinals = V1PaletteOrdinals(file);
+        return file.Palettes.Select((p, i) => ToRow(file, p, i + 1, v1, v1Ordinals, carriers, externalOrdinals, spriteOrdinals)).ToList();
     }
 
-    private List<PaletteRow> StandalonePaletteRows()
+    private static List<PaletteRow> StandalonePaletteRows(IReadOnlyList<Palette> palettes)
     {
-        var ordinals = ExternalPaletteOrdinals(_standalonePalettes);
-        return _standalonePalettes.Select((p, i) => new PaletteRow
+        var ordinals = ExternalPaletteOrdinals(palettes);
+        return palettes.Select((p, i) => new PaletteRow
         {
             Palette = p,
             Number = (i + 1).ToString(CultureInfo.InvariantCulture),
@@ -2388,7 +2395,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
     {
         if (_file is null)
         {
-            var all = StandalonePaletteRows();
+            var all = StandalonePaletteRows(_standalonePalettes);
             var widths = TextTableWidths(PaletteTableHeader, all.Select(r => new[]
                 { r.NumberText, r.GroupText, r.IndexText, r.SourceText, r.DepthText, r.LinkText }).ToList());
             foreach (var row in all) row.Widths = widths;
@@ -2444,7 +2451,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             // it are hidden — same spirit as the action list keeping Action.Number stable.
             var current = _paletteOverride >= 0 && _paletteOverride < _file.Palettes.Count ? _file.Palettes[_paletteOverride] : null;
 
-            var all = _file.Palettes.Select((p, i) => ToRow(p, i + 1, v1, v1Ordinals, carriers, externalOrdinals, spriteOrdinals)).ToList();
+            var all = _file.Palettes.Select((p, i) => ToRow(_file, p, i + 1, v1, v1Ordinals, carriers, externalOrdinals, spriteOrdinals)).ToList();
             // Widths over every palette, so filtering doesn't move the columns.
             var widths = TextTableWidths(PaletteTableHeader, all.Select(r => new[]
                 { r.NumberText, r.GroupText, r.IndexText, r.SourceText, r.DepthText, r.LinkText }).ToList());

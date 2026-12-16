@@ -1222,6 +1222,14 @@ public partial class MainWindow
 
         if (FindDuplicatePalettesItem is not null) FindDuplicatePalettesItem.IsEnabled = _file is { Palettes.Count: > 1 };
         if (FindUnusedPalettesItem is not null) FindUnusedPalettesItem.IsEnabled = _file is { Palettes.Count: > 0 };
+        if (ImportPalettesFromProjectItem is not null)
+        {
+            bool hasSource = PaletteImportSources().Count > 0;
+            ImportPalettesFromProjectItem.IsEnabled = hasSource;
+            ToolTip.SetTip(ImportPalettesFromProjectItem, hasSource
+                ? "Copies palettes from another open tab as temp palettes"
+                : "Available when another tab has palettes");
+        }
 
         if (SaveAsAnimationsItem is not null) SaveAsAnimationsItem.IsEnabled = _air is not null;
         if (SortActionsItem is not null) SortActionsItem.IsEnabled = _air is { Actions.Count: > 1 };

@@ -89,3 +89,8 @@ Check the report first: content can select palettes by name at runtime (`RemapPa
 
 **Palettes > Add to SFF…** (SFF v2 only) moves an imported `.act` into the file at a key you choose, so alternate colors ship before any sprite uses them.
 A taken key asks whether to replace that palette's colors, keeping key, sprites and links; a different color count is refused.
+
+## Copy palettes from another character
+
+**Palettes > Import from Project…** copies palettes from another open tab. Pick the tab and check the palettes (the filter works as in the list, and the header box checks or clears the shown rows).
+They arrive as temp palettes after the selected palette, like **Duplicate**, so nothing is overwritten: apply one to sprites or use **Add to SFF…** to keep it. The menu item is unavailable until another tab has palettes.

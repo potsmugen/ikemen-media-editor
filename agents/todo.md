@@ -240,8 +240,8 @@ Mouse and key conventions from other image editors (2026-11-28):
   Actions in the `_Animations` top menu after Save As. Keep conflicts (skip/overwrite)
   asked before placement.
 - Import from Project… in the Sprites, Palettes, Animations and Sounds menus (menu bar only;
-  no button, since most imports are from files). Design settled 2026-12-16. Sounds is built
-  (features.md); Palettes, Animations and Sprites remain, reusing the same dialogs:
+  no button, since most imports are from files). Design settled 2026-12-16. Sounds and
+  Palettes are built (features.md); Animations and Sprites remain, reusing the same dialogs:
   - Main dialog: source is another open project tab (Browse… for loose .def/.sff/.air/.snd
     later). List is that type's own list for the source, with its filter, a checkbox column and
     a check-all header box that follows the filter. Sprites add "Include palettes", on by default.
