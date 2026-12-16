@@ -131,6 +131,8 @@
                   ToolTip.Tip="Exports every sound as .wav, with a manifest" />
         <MenuItem Header="_Import All From Manifest…" x:Name="ImportAllSoundsItem" Click="OnImportAllSounds"
                   ToolTip.Tip="Imports from an Export All manifest. Asks before overwriting." />
+        <MenuItem Header="Import from _Project…" x:Name="ImportSoundsFromProjectItem" Click="OnImportSoundsFromProject"
+                  ToolTip.Tip="Imports sounds from another open tab" />
         <MenuItem Header="_Downsample All…" x:Name="DownsampleAllItem" Click="OnDownsampleAll"
                   ToolTip.Tip="Lowers every sound above the chosen rate" />
       </MenuItem>

@@ -39,6 +39,7 @@ With several entries selected, every edit, **Export…** and **Duplicate** act o
 - **Import…** adds WAV files after the selected sound using its group and first free numbers after it, in file-name order, as one undo step.
 - **Replace…** swaps one entry's sound and keeps its group and number.
 - **Duplicate** copies the selected sounds into the first free numbers and leaves the copies selected.
+- **Sounds > Import from Project…** copies sounds from another open tab. Pick the tab, check the sounds (the filter works as in the list, and the header box checks or clears the shown rows), and they land after the selected sound as one undo step. If some numbers are already used, the editor asks once: **Skip**, **Keep Both** (the imported sound takes the next free number in its group) or **Overwrite** (it takes the existing sound's place). The menu item is unavailable until another tab has sounds.
 
 When an entry's data is missing or broken, a warnings line explains why (the engines would skip such a sound) and **Play**, **Loop**, **Trim to Selection** and the edit buttons are disabled, while **Replace…** and **Delete** stay available.
 Playback stops when another sound file opens, a new one starts, or the tab or all files close, so a loop never plays on with nothing selected.

@@ -443,6 +443,20 @@ and constraints that are easy to miss when reading one code path in isolation.
   is one undo step, and the imported actions end up selected; undo or redo that removes the
   shown action selects a neighbor instead of leaving it on the canvas. Copy Action targets
   are imported as written, so a target action must exist too.
+- **Import from Project** (Sounds done; Sprites, Palettes and Animations planned in todo.md): a menu item per
+  type that copies checked items from another open tab. `Dialogs.PromptImportFromProject` is shared: source
+  dropdown, the type's filter rule, a read-only copy of the list's columns built in code, without # and Link, whose values are row numbers (the tab lists'
+  templates are wired to MainWindow handlers), a check-all header box that follows the filter, and an
+  "N of M checked" line. Rows stay checked while filtered out and are imported. Taken numbers ask once in
+  `PromptImportConflicts` (Skip, Keep Both, Overwrite, Cancel). `ProjectImport.Plan` numbers the picks:
+  the target counts items added earlier in the same import, Keep both takes `NextFreeNumber` after the
+  item's own number in its group, past every number another picked item has (so items the popup doesn't
+  list keep theirs), and skips when the group is full. Items land after the selected one in
+  source order; overwritten ones replace the entry in place. Sounds share the WAV array with the source
+  (edits replace arrays, never change them). The menu item is dimmed until another tab has sounds.
+- **Animations are text**: moving, copying or importing actions never brings, checks or
+  rewrites the sprites they reference. Sprites come in through their own import. Settled; don't
+  re-ask or add sprite tracking, renumber notes or missing-sprite warnings.
 
 ### Sprites and palettes
 

@@ -2462,12 +2462,7 @@ public partial class MainWindow
     }
 
     /// <summary>The first number above after that isn't used, else the lowest free one; 65536 when all are taken.</summary>
-    private static int NextFreeNumber(HashSet<int> used, int after)
-    {
-        for (int n = Math.Max(0, after + 1); n <= 65535; n++) if (!used.Contains(n)) return n;
-        for (int n = 0; n <= Math.Min(after, 65535); n++) if (!used.Contains(n)) return n;
-        return 65536;
-    }
+    private static int NextFreeNumber(HashSet<int> used, int after) => ProjectImport.NextFreeNumber(used, after);
 
     /// <summary>In SFF v2 a temp palette moves into the SFF when applied, so no duplicate is left behind.</summary>
     private static bool MovesIntoSff(SffFile file, Palette chosen) => IsTempPalette(chosen) && !SffVersions.IsV1(file.Version);

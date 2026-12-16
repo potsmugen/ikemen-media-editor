@@ -1233,6 +1233,15 @@ public partial class MainWindow
         if (SortSoundsItem is not null) SortSoundsItem.IsEnabled = hasSounds;
         if (ExportAllSoundsItem is not null) ExportAllSoundsItem.IsEnabled = hasSounds;
         if (ImportAllSoundsItem is not null) ImportAllSoundsItem.IsEnabled = hasSnd;
+        if (ImportSoundsFromProjectItem is not null)
+        {
+            bool hasSource = SoundImportSources().Count > 0;
+            ImportSoundsFromProjectItem.IsEnabled = hasSnd && hasSource;
+            // Without a sound file here the reason is plain; without another tab with sounds it is not
+            ToolTip.SetTip(ImportSoundsFromProjectItem, hasSnd && !hasSource
+                ? "Available when another tab has sounds"
+                : "Imports sounds from another open tab");
+        }
         if (DownsampleAllItem is not null) DownsampleAllItem.IsEnabled = hasSounds;
     }
 

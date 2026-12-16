@@ -239,6 +239,25 @@ Mouse and key conventions from other image editors (2026-11-28):
   matches them. If done, Export Actions goes in the action-list right-click menu and Import
   Actions in the `_Animations` top menu after Save As. Keep conflicts (skip/overwrite)
   asked before placement.
+- Import from Project… in the Sprites, Palettes, Animations and Sounds menus (menu bar only;
+  no button, since most imports are from files). Design settled 2026-12-16. Sounds is built
+  (features.md); Palettes, Animations and Sprites remain, reusing the same dialogs:
+  - Main dialog: source is another open project tab (Browse… for loose .def/.sff/.air/.snd
+    later). List is that type's own list for the source, with its filter, a checkbox column and
+    a check-all header box that follows the filter. Sprites add "Include palettes", on by default.
+    With only one tab open the menu item is dimmed; its tooltip says to open another character.
+  - Conflict dialog, only when needed: lists taken numbers (sprite palette keys too) with one
+    choice for all: Skip (default), Keep both, Overwrite. Keep both takes the next free index in
+    the item's own group; actions take the next free number after their own. Skip on a palette
+    key means the sprite uses the target's palette there. When the target has a palette with
+    identical colors, the same dialog asks whether to reuse it.
+  - Placement: after the selected item. One undo step; imported items end up selected; skipped
+    items go in the skipped-items popup.
+  - Sprites: palettes on keep their own colors. Off keeps pixel indexes: v2 uses the target
+    palette with the source key, else 1,1; v1 reuses the previous sprite's palette. True color
+    into v1 is skipped and listed. A link to an unpicked sprite comes in with its own pixels.
+  - Palettes: imported as temp palettes in v1 and v2, so they never conflict.
+  - Animations: text only, no sprite checks or warnings (see features.md, Animations are text).
 
 ### Saving and recovery
 
@@ -323,6 +342,11 @@ file, or that don't show at all ("DECODE FAILED"). Design only; nothing built.
   radio options (Find Similar Sprites, Align With Onion Skin), instead of tooltips. Both used
   that once (a SemiBold label over a ThemeMutedText line). The SFF v1 Palette dialog explains
   its two options in one line above them, which is a third shape to weigh.
+- Icon buttons (2026-12-13): the float, collapse, nudge and |< < > buttons were switched from Unicode
+  symbols to Lucide line icons (`Icons.cs`); the gain looked small. Either check that the old symbols
+  (⧉ ◀ ▶ ▲ ▼ ✕ ← → ↑ ↓) render, centered, on Windows, Linux and macOS and go back to them, or draw
+  original icons of our own and drop the Lucide license. Ties in with "Panel header glyphs" above:
+  either way the icon grows with the font and can clip in the 22x22 boxes.
 - Panel section headings (Axis, Tools, Layers, Transform, Palette Tools, ...): tried bold like the import
   dialog's sections (2026-11-21); little gain, reverted. Try another way to set them apart.
 
