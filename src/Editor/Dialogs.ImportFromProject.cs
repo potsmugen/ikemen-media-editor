@@ -41,10 +41,11 @@ public static partial class Dialogs
     /// Import from Project: picks another tab and checks the items to import from its list, which
     /// shows the same columns and takes the same filter as the tab's own list. The header box checks
     /// or clears the rows the filter shows. Returns null if canceled or nothing is checked.
+    /// leftAligned marks text columns (such as comments) that read better from the left, as in the tab's list.
     /// </summary>
     public static Task<ImportPick<T>?> PromptImportFromProject<T>(Window owner, string title, string pluralNoun,
         IReadOnlyList<ImportSource<T>> sources, string[] headers, Func<T, string[]> cells,
-        Func<T, string, bool> matches, string filterHint)
+        Func<T, string, bool> matches, string filterHint, bool[]? leftAligned = null)
     {
         var result = new TaskCompletionSource<ImportPick<T>?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var dialog = new Window
@@ -165,7 +166,12 @@ public static partial class Dialogs
             var texts = new TextBlock[headers.Length];
             for (int c = 0; c < headers.Length; c++)
             {
-                texts[c] = new TextBlock { FontSize = cellFont, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                bool left = leftAligned is not null && c < leftAligned.Length && leftAligned[c];
+                texts[c] = new TextBlock
+                {
+                    FontSize = cellFont, VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = left ? HorizontalAlignment.Left : HorizontalAlignment.Center,
+                };
                 row.Children.Add(Cell(texts[c], widths[c], header: false, last: c == headers.Length - 1));
             }
 
@@ -296,24 +302,27 @@ public static partial class Dialogs
 
         LoadSource();
         // Wide enough for the columns and a scroll bar, and for the source picker
-        dialog.Width = Math.Max(420, checkWidth + widths.Sum() + 40 + 24);
+        // Long comments scroll sideways instead of making the window wider than most screens
+        dialog.Width = Math.Clamp(checkWidth + widths.Sum() + 40 + 24, 420, 900);
         dialog.ShowModal(owner, allowMaximize: true);
         return result.Task;
     }
 
     /// <summary>
     /// Import from Project: some picked numbers are already used. One choice applies to all of them.
-    /// keys are shown as written ("0,3"). Returns null if canceled.
+    /// keys are shown as written ("0,3"). grouped is false for numbers without a group (actions). Returns null if canceled.
     /// </summary>
-    public static Task<ImportConflictChoice?> PromptImportConflicts(Window owner, string noun, string pluralNoun, IReadOnlyList<string> keys)
+    public static Task<ImportConflictChoice?> PromptImportConflicts(Window owner, string noun, string pluralNoun, IReadOnlyList<string> keys,
+        bool grouped = true)
     {
         string list = string.Join(", ", keys.Take(12));
         if (keys.Count > 12) list += $", and {keys.Count - 12} more";
         bool one = keys.Count == 1;
         string them = one ? $"This {noun} number already exists" : $"These {keys.Count} {noun} numbers already exist";
+        string where = grouped ? (one ? " in its group" : " in their group") : (one ? " after its own" : " after their own");
         string question = one
-            ? "Skip it, keep both, or overwrite the existing one? Keep both gives the imported one the next free number in its group."
-            : $"Skip them, keep both, or overwrite the existing ones? Keep both gives the imported {pluralNoun} the next free number in their group.";
+            ? $"Skip it, keep both, or overwrite the existing one? Keep both gives the imported one the next free number{where}."
+            : $"Skip them, keep both, or overwrite the existing ones? Keep both gives the imported {pluralNoun} the next free number{where}.";
         string place = $"Overwritten {pluralNoun} keep their place in the list.";
         string title = char.ToUpperInvariant(noun[0]) + noun[1..] + " Numbers Already Used";
         return Show<ImportConflictChoice?>(owner, title,

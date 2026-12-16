@@ -56,6 +56,7 @@ Adding one box and Copy All Clsn need a single frame.
 
 **Export…** under the Action List writes the selected actions (or the current one) as plain `.air` text; sprites stay referenced by group and number, so the target sprite file must already have them.
 **Import…** asks skip or overwrite for existing numbers, then **After Last Action** or **In Number Order** for the rest, as one undo step.
+**Animations > Import from Project…** copies actions from another open tab after the selected action. Pick the tab and check the actions (the filter works as in the list). Sprites stay referenced by group and number, as with **Import…**. If some numbers are already used, the editor asks once: **Skip**, **Keep Both** (the imported action takes the next free number after its own) or **Overwrite** (it takes the existing action's place).
 
 **Animations > Save** writes the `.air` file, or rewrites only the action blocks in a `.def`.
 A save first reports changes it would make with no edits of yours (recounting boxes, converting encoding) and asks; when the file changed on disk it asks before overwriting — see [Troubleshooting](Troubleshooting.md).

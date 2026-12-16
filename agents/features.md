@@ -443,7 +443,7 @@ and constraints that are easy to miss when reading one code path in isolation.
   is one undo step, and the imported actions end up selected; undo or redo that removes the
   shown action selects a neighbor instead of leaving it on the canvas. Copy Action targets
   are imported as written, so a target action must exist too.
-- **Import from Project** (Sounds and Palettes done; Sprites and Animations planned in todo.md): a menu item per
+- **Import from Project** (Sounds, Palettes and Animations done; Sprites planned in todo.md): a menu item per
   type that copies checked items from another open tab. `Dialogs.PromptImportFromProject` is shared: source
   dropdown, the type's filter rule, a read-only copy of the list's columns built in code, without # and Link, whose values are row numbers (the tab lists'
   templates are wired to MainWindow handlers), a check-all header box that follows the filter, and an
@@ -457,6 +457,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   Palettes copy as temp palettes the way Duplicate does (colors cloned, alpha kept until applied; with a
   sprite file one `Edit` step after `ActivePalette()`, without one `AddTempPalette` each), so they never
   clash. Source rows come from `PaletteRowsOf(file, standalone)`, the list's own row builder.
+  Actions are copied through `AirWriter.WriteAction` and `AirParser.Parse`, so tabs never share frames; they
+  number as group 0 (Keep both: next free number after their own) and keep each source's suggested names
+  for the Comment column and filter.
 - **Animations are text**: moving, copying or importing actions never brings, checks or
   rewrites the sprites they reference. Sprites come in through their own import. Settled; don't
   re-ask or add sprite tracking, renumber notes or missing-sprite warnings.

@@ -240,8 +240,8 @@ Mouse and key conventions from other image editors (2026-11-28):
   Actions in the `_Animations` top menu after Save As. Keep conflicts (skip/overwrite)
   asked before placement.
 - Import from Project… in the Sprites, Palettes, Animations and Sounds menus (menu bar only;
-  no button, since most imports are from files). Design settled 2026-12-16. Sounds and
-  Palettes are built (features.md); Animations and Sprites remain, reusing the same dialogs:
+  no button, since most imports are from files). Design settled 2026-12-16. Sounds,
+  Palettes and Animations are built (features.md); Sprites remains, reusing the same dialogs:
   - Main dialog: source is another open project tab (Browse… for loose .def/.sff/.air/.snd
     later). List is that type's own list for the source, with its filter, a checkbox column and
     a check-all header box that follows the filter. Sprites add "Include palettes", on by default.
@@ -258,6 +258,8 @@ Mouse and key conventions from other image editors (2026-11-28):
     into v1 is skipped and listed. A link to an unpicked sprite comes in with its own pixels.
   - Palettes: imported as temp palettes in v1 and v2, so they never conflict.
   - Animations: text only, no sprite checks or warnings (see features.md, Animations are text).
+- Maybe: remove the Sort Ascending items from the Sprites, Animations and Sounds menus
+  (Sort Boxes For All stays). Probably no longer needed; check where else sorting is offered first.
 
 ### Saving and recovery
 

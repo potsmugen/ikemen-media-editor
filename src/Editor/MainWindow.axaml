@@ -108,6 +108,8 @@
         <MenuItem Header="_Open .air or .def…" x:Name="OpenAirItem" Click="OnOpenAir" />
         <MenuItem Header="_Save" x:Name="SaveAnimationsItem" Click="OnSaveAir" />
         <MenuItem Header="Save _As…" x:Name="SaveAsAnimationsItem" Click="OnSaveAirAs" />
+        <MenuItem Header="Import from _Project…" x:Name="ImportActionsFromProjectItem" Click="OnImportActionsFromProject"
+                  ToolTip.Tip="Imports actions from another open tab" />
         <Separator />
         <MenuItem Header="_Sort Actions Ascending" x:Name="SortActionsItem" Click="OnSortActionsAscending"
                   ToolTip.Tip="Orders every action by number" />

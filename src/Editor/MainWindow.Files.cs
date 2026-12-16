@@ -1236,6 +1236,14 @@ public partial class MainWindow
         if (ApplySuggestedNamesItem is not null) ApplySuggestedNamesItem.IsEnabled = hasAir;
         if (AutoClsnAllItem is not null) AutoClsnAllItem.IsEnabled = hasFrames;
         if (SortBoxesAllItem is not null) SortBoxesAllItem.IsEnabled = hasFrames;
+        if (ImportActionsFromProjectItem is not null)
+        {
+            bool hasSource = ActionImportSources().Count > 0;
+            ImportActionsFromProjectItem.IsEnabled = _air is not null && hasSource;
+            ToolTip.SetTip(ImportActionsFromProjectItem, _air is not null && !hasSource
+                ? "Available when another tab has actions"
+                : "Imports actions from another open tab");
+        }
 
         if (SaveAsSoundsItem is not null) SaveAsSoundsItem.IsEnabled = hasSnd;
         if (SortSoundsItem is not null) SortSoundsItem.IsEnabled = hasSounds;
