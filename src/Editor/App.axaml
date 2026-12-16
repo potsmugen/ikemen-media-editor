@@ -5,8 +5,8 @@
              RequestedThemeVariant="Dark">
   <!-- A button whose Content is one of Icons' geometries shows it as a line icon (Icons.cs) -->
   <Application.DataTemplates>
-    <DataTemplate DataType="Geometry">
-      <local:IconView Data="{Binding}" />
+    <DataTemplate DataType="Geometry" x:DataType="Geometry">
+      <local:IconView Data="{CompiledBinding}" />
     </DataTemplate>
   </Application.DataTemplates>
 

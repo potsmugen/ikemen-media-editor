@@ -173,7 +173,7 @@
     </Border>
     <!-- Line between the panels and the status bar, like the ones under the menu and tabs. -->
     <Border DockPanel.Dock="Bottom" Height="{DynamicResource TabAndBarLineWidth}" Background="{DynamicResource ThemeSeparator}"
-            IsHitTestVisible="False" IsVisible="{Binding #StatusBar.IsVisible}" />
+            IsHitTestVisible="False" IsVisible="{CompiledBinding #StatusBar.IsVisible}" />
 
     <!-- Project tabs: one per open .def or set of loose files (MainWindow.ProjectTabs.cs).
          Drawn as folder tabs: the current one shares the panel color and covers the baseline
@@ -526,7 +526,7 @@
                         <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                       </Slider.Resources>
                     </Slider>
-                    <TextBlock Text="{Binding Value, ElementName=OnionOpacitySlider, StringFormat={}{0:0}%}"
+                    <TextBlock Text="{CompiledBinding Value, ElementName=OnionOpacitySlider, StringFormat={}{0:0}%}"
                                VerticalAlignment="Center" MinWidth="34" />
                     <CheckBox x:Name="OnionGrayscaleBox" Content="Grayscale" Click="OnToggleOnionGrayscale" VerticalAlignment="Center" />
                     <CheckBox x:Name="OnionOnTopBox" Content="On top" Click="OnToggleOnionOnTop" VerticalAlignment="Center" />
@@ -538,7 +538,7 @@
               <Border Grid.Row="2" Height="1" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
               <Grid Grid.Row="3">
                 <local:SpriteView x:Name="SpriteCanvas" />
-                <local:CanvasScrollBars Target="{Binding #SpriteCanvas}" />
+                <local:CanvasScrollBars Target="{CompiledBinding #SpriteCanvas}" />
               </Grid>
             </Grid>
             <Border Grid.Column="1" x:Name="PaintPanelSeparator" Width="{DynamicResource PanelSeparatorWidth}" HorizontalAlignment="Center" Background="{DynamicResource ThemeSeparator}" IsHitTestVisible="False" />
@@ -1039,7 +1039,7 @@
                       </Slider.Resources>
                     </Slider>
                     <NumericUpDown Grid.Row="0" Grid.Column="2" x:Name="RBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
-                                   IsEnabled="{Binding IsEnabled, ElementName=RSlider}" />
+                                   IsEnabled="{CompiledBinding IsEnabled, ElementName=RSlider}" />
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="G" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
                     <Slider Grid.Row="1" Grid.Column="1" x:Name="GSlider" Minimum="0" Maximum="255" ValueChanged="OnColorChanged"
                             SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True">
@@ -1050,7 +1050,7 @@
                       </Slider.Resources>
                     </Slider>
                     <NumericUpDown Grid.Row="1" Grid.Column="2" x:Name="GBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
-                                   IsEnabled="{Binding IsEnabled, ElementName=GSlider}" />
+                                   IsEnabled="{CompiledBinding IsEnabled, ElementName=GSlider}" />
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="B" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
                     <Slider Grid.Row="2" Grid.Column="1" x:Name="BSlider" Minimum="0" Maximum="255" ValueChanged="OnColorChanged"
                             SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True">
@@ -1061,7 +1061,7 @@
                       </Slider.Resources>
                     </Slider>
                     <NumericUpDown Grid.Row="2" Grid.Column="2" x:Name="BBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
-                                   IsEnabled="{Binding IsEnabled, ElementName=BSlider}" />
+                                   IsEnabled="{CompiledBinding IsEnabled, ElementName=BSlider}" />
                     <TextBlock Grid.Row="3" Grid.Column="0" Text="A" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
                     <Slider Grid.Row="3" Grid.Column="1" x:Name="ASlider" Minimum="0" Maximum="255" ValueChanged="OnColorChanged"
                             SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True">
@@ -1072,7 +1072,7 @@
                       </Slider.Resources>
                     </Slider>
                     <NumericUpDown Grid.Row="3" Grid.Column="2" x:Name="ABox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
-                                   IsEnabled="{Binding IsEnabled, ElementName=ASlider}" />
+                                   IsEnabled="{CompiledBinding IsEnabled, ElementName=ASlider}" />
                   </Grid>
                   <Button x:Name="PickColorButton" Content="Color Picker" Click="OnPickColor" HorizontalAlignment="Stretch"
                           HorizontalContentAlignment="Center"
@@ -1092,7 +1092,7 @@
                       </Slider.Resources>
                     </Slider>
                     <NumericUpDown Grid.Row="0" Grid.Column="2" x:Name="RAddBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
-                                   IsEnabled="{Binding IsEnabled, ElementName=RAddSlider}" />
+                                   IsEnabled="{CompiledBinding IsEnabled, ElementName=RAddSlider}" />
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="G" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
                     <Slider Grid.Row="1" Grid.Column="1" x:Name="GAddSlider" Minimum="-255" Maximum="255" Value="0" ValueChanged="OnColorAdjustChanged">
                       <Slider.Resources>
@@ -1102,7 +1102,7 @@
                       </Slider.Resources>
                     </Slider>
                     <NumericUpDown Grid.Row="1" Grid.Column="2" x:Name="GAddBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
-                                   IsEnabled="{Binding IsEnabled, ElementName=GAddSlider}" />
+                                   IsEnabled="{CompiledBinding IsEnabled, ElementName=GAddSlider}" />
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="B" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
                     <Slider Grid.Row="2" Grid.Column="1" x:Name="BAddSlider" Minimum="-255" Maximum="255" Value="0" ValueChanged="OnColorAdjustChanged">
                       <Slider.Resources>
@@ -1112,7 +1112,7 @@
                       </Slider.Resources>
                     </Slider>
                     <NumericUpDown Grid.Row="2" Grid.Column="2" x:Name="BAddBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
-                                   IsEnabled="{Binding IsEnabled, ElementName=BAddSlider}" />
+                                   IsEnabled="{CompiledBinding IsEnabled, ElementName=BAddSlider}" />
                     <TextBlock Grid.Row="3" Grid.Column="0" Text="H" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" ToolTip.Tip="Hue" />
                     <Slider Grid.Row="3" Grid.Column="1" x:Name="HueSlider" Minimum="-180" Maximum="180" Value="0" ValueChanged="OnColorAdjustChanged">
                       <Slider.Resources>
@@ -1122,7 +1122,7 @@
                       </Slider.Resources>
                     </Slider>
                     <NumericUpDown Grid.Row="3" Grid.Column="2" x:Name="HueBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
-                                   IsEnabled="{Binding IsEnabled, ElementName=HueSlider}" />
+                                   IsEnabled="{CompiledBinding IsEnabled, ElementName=HueSlider}" />
                     <TextBlock Grid.Row="4" Grid.Column="0" Text="S" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" ToolTip.Tip="Saturation" />
                     <Slider Grid.Row="4" Grid.Column="1" x:Name="SaturationSlider" Minimum="-100" Maximum="100" Value="0" ValueChanged="OnColorAdjustChanged">
                       <Slider.Resources>
@@ -1132,7 +1132,7 @@
                       </Slider.Resources>
                     </Slider>
                     <NumericUpDown Grid.Row="4" Grid.Column="2" x:Name="SaturationBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
-                                   IsEnabled="{Binding IsEnabled, ElementName=SaturationSlider}" />
+                                   IsEnabled="{CompiledBinding IsEnabled, ElementName=SaturationSlider}" />
                     <TextBlock Grid.Row="5" Grid.Column="0" Text="L" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" ToolTip.Tip="Lightness" />
                     <Slider Grid.Row="5" Grid.Column="1" x:Name="LightenSlider" Minimum="-100" Maximum="100" Value="0" ValueChanged="OnColorAdjustChanged">
                       <Slider.Resources>
@@ -1142,7 +1142,7 @@
                       </Slider.Resources>
                     </Slider>
                     <NumericUpDown Grid.Row="5" Grid.Column="2" x:Name="LightenBox" Width="72" Margin="6,0,0,0" Increment="1" FormatString="0"
-                                   IsEnabled="{Binding IsEnabled, ElementName=LightenSlider}" />
+                                   IsEnabled="{CompiledBinding IsEnabled, ElementName=LightenSlider}" />
                   </Grid>
                   <Button Content="Shuffle" Click="OnShuffleColors" HorizontalAlignment="Stretch"
                           ToolTip.Tip="Gives the selected colors a random alternative, changing related colors together and keeping each ramp in order" />
@@ -1374,7 +1374,7 @@
                     <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
                   </Slider.Resources>
                 </Slider>
-                <TextBlock Text="{Binding Value, ElementName=AnimOnionOpacitySlider, StringFormat={}{0:0}%}"
+                <TextBlock Text="{CompiledBinding Value, ElementName=AnimOnionOpacitySlider, StringFormat={}{0:0}%}"
                            VerticalAlignment="Center" MinWidth="34" />
                 <CheckBox x:Name="AnimOnionGrayscaleBox" Content="Grayscale" Click="OnToggleAnimOnionGrayscale" VerticalAlignment="Center" />
                 <CheckBox x:Name="AnimOnionClsnBox" Content="Clsn" Click="OnToggleAnimOnionClsn" VerticalAlignment="Center" />
@@ -1385,7 +1385,7 @@
             <Border Grid.Row="2" Height="1" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
             <Grid Grid.Row="3">
               <local:SpriteView x:Name="AnimCanvas" />
-              <local:CanvasScrollBars Target="{Binding #AnimCanvas}" />
+              <local:CanvasScrollBars Target="{CompiledBinding #AnimCanvas}" />
             </Grid>
           </Grid>
 
