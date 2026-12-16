@@ -52,6 +52,13 @@ Near-identical sprites are not linked; **Find Similar Sprites** on the canvas ri
 
 The right-click menu also offers **Duplicate** into the first free numbers after the selection, **Convert Color Depth** in SFF 2.0.1.0 files only, and **Move Selection** to the top, bottom or before a named sprite.
 
+## Copy sprites from another character
+
+**Sprites > Import from Project…** copies sprites from another open tab after the selected sprite. Pick the tab and check the sprites (the filter works as in the list).
+With **Include palettes** on, the palettes they use come along under their keys (from an SFF v1 file, the keys a save as v2 would give them). Off, they use this file's palette with the same key, or 1,1; in SFF v1, the previous sprite's palette.
+If sprite numbers or palette keys are already used, the editor asks once: **Skip**, **Keep Both** (the next free number in the group) or **Overwrite**. A skipped palette leaves its sprites on this file's palette with that key. When an imported palette has the same colors as one already in the file, the same question offers to use that one instead.
+Links between imported sprites stay links; a sprite linked to one you did not import comes with its own pixels. True-color sprites are skipped in files that cannot store them, and so are sprites whose colors run past the end of the palette they would use.
+
 ## Paint a sprite
 
 Turn on **Paint Mode** in the **Paint Tools** panel, then paint with **Pencil**, **Eraser**, **Fill**, **Eyedropper**, **Replace** or **Select** (Rectangle, Lasso, Polygon or Magic Wand shapes, with **Copy** and **Paste**).

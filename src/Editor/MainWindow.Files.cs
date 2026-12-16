@@ -1218,6 +1218,14 @@ public partial class MainWindow
         if (LinkAllDuplicateSpritesItem is not null) LinkAllDuplicateSpritesItem.IsEnabled = hasSprites;
         if (UnlinkAllSpritesItem is not null) UnlinkAllSpritesItem.IsEnabled = _file?.Sprites.Any(s => s.SharesWith is not null) == true;
         if (ImportSpriteSheetItem is not null) ImportSpriteSheetItem.IsEnabled = hasSff;
+        if (ImportSpritesFromProjectItem is not null)
+        {
+            bool hasSource = SpriteImportSources().Count > 0;
+            ImportSpritesFromProjectItem.IsEnabled = hasSff && hasSource;
+            ToolTip.SetTip(ImportSpritesFromProjectItem, hasSff && !hasSource
+                ? "Available when another tab has sprites"
+                : "Imports sprites from another open tab");
+        }
         if (CreatePaletteTemplateItem is not null) CreatePaletteTemplateItem.IsEnabled = hasPaletteTemplateSource;
 
         if (FindDuplicatePalettesItem is not null) FindDuplicatePalettesItem.IsEnabled = _file is { Palettes.Count: > 1 };

@@ -13,8 +13,9 @@ namespace Editor;
 /// <summary>A project Import from Project can read from: its tab label and the items it holds, in list order.</summary>
 public sealed record ImportSource<T>(string Label, IReadOnlyList<T> Items);
 
-/// <summary>What Import from Project picked: the source's position in the list it was given, and the checked items in list order.</summary>
-public sealed record ImportPick<T>(int Source, List<T> Items);
+/// <summary>What Import from Project picked: the source's position in the list it was given, the checked items in list
+/// order, and the option checkbox's state (false when the dialog had none).</summary>
+public sealed record ImportPick<T>(int Source, List<T> Items, bool Option = false);
 
 public static partial class Dialogs
 {
@@ -42,10 +43,12 @@ public static partial class Dialogs
     /// shows the same columns and takes the same filter as the tab's own list. The header box checks
     /// or clears the rows the filter shows. Returns null if canceled or nothing is checked.
     /// leftAligned marks text columns (such as comments) that read better from the left, as in the tab's list.
+    /// option adds one checkbox under the list, checked at first (Include palettes for sprites).
     /// </summary>
     public static Task<ImportPick<T>?> PromptImportFromProject<T>(Window owner, string title, string pluralNoun,
         IReadOnlyList<ImportSource<T>> sources, string[] headers, Func<T, string[]> cells,
-        Func<T, string, bool> matches, string filterHint, bool[]? leftAligned = null)
+        Func<T, string, bool> matches, string filterHint, bool[]? leftAligned = null,
+        string? option = null, string? optionTip = null)
     {
         var result = new TaskCompletionSource<ImportPick<T>?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var dialog = new Window
@@ -270,10 +273,13 @@ public static partial class Dialogs
             SyncChecks();
         };
 
+        var optionBox = option is null ? null : new CheckBox { Content = option, IsChecked = true };
+        if (optionBox is not null && optionTip is not null) ToolTip.SetTip(optionBox, optionTip);
         ok.Click += (_, _) =>
         {
             var picked = allRows.Where(r => r.Checked).Select(r => r.Item).ToList();
-            result.TrySetResult(picked.Count == 0 ? null : new ImportPick<T>(Math.Max(0, source.SelectedIndex), picked));
+            result.TrySetResult(picked.Count == 0 ? null
+                : new ImportPick<T>(Math.Max(0, source.SelectedIndex), picked, optionBox?.IsChecked == true));
             dialog.Close();
         };
         cancel.Click += (_, _) => { result.TrySetResult(null); dialog.Close(); };
@@ -289,13 +295,18 @@ public static partial class Dialogs
         Grid.SetColumn(buttons, 1);
         footer.Children.Add(buttons);
 
-        var body = new Grid { Margin = new Thickness(20), RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto"), RowSpacing = 8 };
+        var body = new Grid { Margin = new Thickness(20), RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto,Auto"), RowSpacing = 8 };
         body.Children.Add(sourceRow);
         Grid.SetRow(filterRow, 1);
         body.Children.Add(filterRow);
         Grid.SetRow(table, 2);
         body.Children.Add(table);
-        Grid.SetRow(footer, 3);
+        if (optionBox is not null)
+        {
+            Grid.SetRow(optionBox, 3);
+            body.Children.Add(optionBox);
+        }
+        Grid.SetRow(footer, 4);
         body.Children.Add(footer);
         dialog.Content = body;
         dialog.Closed += (_, _) => result.TrySetResult(null);

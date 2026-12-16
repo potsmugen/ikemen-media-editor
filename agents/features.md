@@ -443,7 +443,7 @@ and constraints that are easy to miss when reading one code path in isolation.
   is one undo step, and the imported actions end up selected; undo or redo that removes the
   shown action selects a neighbor instead of leaving it on the canvas. Copy Action targets
   are imported as written, so a target action must exist too.
-- **Import from Project** (Sounds, Palettes and Animations done; Sprites planned in todo.md): a menu item per
+- **Import from Project** (Sprites, Palettes, Animations and Sounds): a menu item per
   type that copies checked items from another open tab. `Dialogs.PromptImportFromProject` is shared: source
   dropdown, the type's filter rule, a read-only copy of the list's columns built in code, without # and Link, whose values are row numbers (the tab lists'
   templates are wired to MainWindow handlers), a check-all header box that follows the filter, and an
@@ -460,6 +460,15 @@ and constraints that are easy to miss when reading one code path in isolation.
   Actions are copied through `AirWriter.WriteAction` and `AirParser.Parse`, so tabs never share frames; they
   number as group 0 (Keep both: next free number after their own) and keep each source's suggested names
   for the Comment column and filter.
+  Sprites: the pick dialog's option is Include palettes. A v1 source's palettes take `SffWriter.V1ConvertedKeys`.
+  Palette keys clash only with embedded palettes and share the sprites' one choice; Skip maps sprites to the
+  target palette at that key. Palettes with identical colors (v2, same key first) are offered for reuse in
+  `PromptSpriteImportConflicts`, which also opens when only that applies. Off: target palette by key, else
+  1,1 (v1: the previous palette-storing sprite's). Skipped and listed: no pixels, true color where the version
+  can't store it (24/32-bit needs 2.0.1.0), no palette to use, indexes past the palette's end. Overwrite keeps
+  the sprite object (links into it stay) via `SpriteSnapshot`. Only palettes an imported sprite uses are added
+  or overwritten; alpha asks once (`PromptPaletteAlphaLoss`); `RefuseV1PaletteLoss` guards v1 links.
+  Palette column text comes from `SpritePaletteTexts(file)`, shared with the sprite list.
 - **Animations are text**: moving, copying or importing actions never brings, checks or
   rewrites the sprites they reference. Sprites come in through their own import. Settled; don't
   re-ask or add sprite tracking, renumber notes or missing-sprite warnings.

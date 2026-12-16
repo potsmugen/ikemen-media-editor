@@ -32,37 +32,9 @@ public partial class MainWindow
 
         if (_file is null) { SpriteList.ItemsSource = null; return true; }
 
-        // SFF v1 stores palettes as a chain: a sprite whose palette is the
-        // previous carrier's reuses it ("Previous"); any other shows its S number.
-        // SFF v2 always shows the key.
-        bool v1 = SffVersions.IsV1(_file.Version);
-        var externalOrdinals = ExternalPaletteOrdinals(_file);
-        var v1Ordinals = V1PaletteOrdinals(_file);
         var spriteIndex = new Dictionary<Sprite, int>(_file.Sprites.Count);
         for (int s = 0; s < _file.Sprites.Count; s++) spriteIndex[_file.Sprites[s]] = s;
-
-        var paletteText = new Dictionary<Sprite, string>(_file.Sprites.Count);
-        Palette? previousPalette = null;
-        foreach (var sprite in _file.Sprites)
-        {
-            // A true-color sprite carries no palette of its own; the column would
-            // otherwise show the first palette the sprite happens to reference.
-            if (sprite.Direct is not null)
-            {
-                int depth = sprite.SrcDepth is 24 or 32 ? sprite.SrcDepth : 32;
-                paletteText[sprite] = $"{depth}-bit";
-                continue;
-            }
-            if (sprite.Palette is not { } palette) { paletteText[sprite] = ""; continue; }
-            if (v1 && ReferenceEquals(palette, previousPalette))
-                paletteText[sprite] = "Previous";
-            else if (palette.Source == PaletteSource.External)
-                paletteText[sprite] = externalOrdinals.TryGetValue(palette, out int externalIndex) ? $"{ExternalGroup(palette)}{externalIndex}" : ExternalGroup(palette);
-            else
-                paletteText[sprite] = v1Ordinals.TryGetValue(palette, out int sn) ? $"S{sn}" : $"{palette.Group},{palette.Index}";
-            // Links store no palette in v1, so they don't advance the chain.
-            if (sprite.SharesWith is null) previousPalette = palette;
-        }
+        var paletteText = SpritePaletteTexts(_file);
 
         // Widths over every sprite, so filtering doesn't move the columns; X/Y fit any axis, as they change live.
         var flags = _file.Sprites.ToDictionary(s => s, s => SharedOrErrorText(s, spriteIndex));
@@ -126,6 +98,41 @@ public partial class MainWindow
         var changed = sprites.ToHashSet();
         foreach (var row in rows)
             if (changed.Contains(row.Sprite)) row.UpdateAxes(row.Sprite.AxisX, row.Sprite.AxisY);
+    }
+
+    /// <summary>The sprite list's Palette column for every sprite in a file. Import from Project shows another tab's with it.</summary>
+    private static Dictionary<Sprite, string> SpritePaletteTexts(SffFile file)
+    {
+        // SFF v1 stores palettes as a chain: a sprite whose palette is the
+        // previous carrier's reuses it ("Previous"); any other shows its S number.
+        // SFF v2 always shows the key.
+        bool v1 = SffVersions.IsV1(file.Version);
+        var externalOrdinals = ExternalPaletteOrdinals(file);
+        var v1Ordinals = V1PaletteOrdinals(file);
+
+        var paletteText = new Dictionary<Sprite, string>(file.Sprites.Count);
+        Palette? previousPalette = null;
+        foreach (var sprite in file.Sprites)
+        {
+            // A true-color sprite carries no palette of its own; the column would
+            // otherwise show the first palette the sprite happens to reference.
+            if (sprite.Direct is not null)
+            {
+                int depth = sprite.SrcDepth is 24 or 32 ? sprite.SrcDepth : 32;
+                paletteText[sprite] = $"{depth}-bit";
+                continue;
+            }
+            if (sprite.Palette is not { } palette) { paletteText[sprite] = ""; continue; }
+            if (v1 && ReferenceEquals(palette, previousPalette))
+                paletteText[sprite] = "Previous";
+            else if (palette.Source == PaletteSource.External)
+                paletteText[sprite] = externalOrdinals.TryGetValue(palette, out int externalIndex) ? $"{ExternalGroup(palette)}{externalIndex}" : ExternalGroup(palette);
+            else
+                paletteText[sprite] = v1Ordinals.TryGetValue(palette, out int sn) ? $"S{sn}" : $"{palette.Group},{palette.Index}";
+            // Links store no palette in v1, so they don't advance the chain.
+            if (sprite.SharesWith is null) previousPalette = palette;
+        }
+        return paletteText;
     }
 
     // Shows the linked-to sprite's real position in the file (its "#" — what you'd

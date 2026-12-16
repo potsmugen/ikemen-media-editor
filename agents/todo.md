@@ -77,11 +77,9 @@ UI beyond the fault it fixed. What each was for, and how to redo it:
   the Paint panel (`RBox` through `LightenBox`) declare no range, so they would have kept their
   natural width and resized as the value's digits changed, dragging the slider column. Redo with
   the ranges declared on those boxes first; the measuring math is a small pure function.
-- Text box text and paint sliders (PR 16): text in a single-line box stretched by a taller sibling
-  in its row hugged the top, and the ten paint sliders sat off their rows. The dropped patch
-  centered `TextBox` text app-wide and added `VerticalAlignment="Center"` to each paint slider.
-  The sliders are a one-line fix worth taking; for the text, fix the rows that stretch the box
-  rather than the control style.
+- Text box text (PR 16): text in a single-line box stretched by a taller sibling in its row
+  hugged the top. The dropped patch centered `TextBox` text app-wide; fix the rows that stretch
+  the box rather than the control style.
 
 Still deferred:
 
@@ -104,6 +102,7 @@ Still deferred:
 Verified unless noted.
 
 - Low priority: at the 200% font and button scale maximum, some controls still break or clip (found in the Linux sandbox, not reported by users). The 12-12 font-scale batch fixed the cases it covered; the rest is under Deferred font-scale fixes. Either fix what remains, or lower UiScaleMaxPercent to the highest scale where nothing does.
+- Cosmetic (2026-12-16): pick dialog rows are about 35 px tall against 19 px in the tab lists (the row checkbox keeps its Fluent height: the 11.3.2 template puts the mark in a fixed 32 px grid, so MinHeight 0 can't shrink it). Left as is (2026-12-16); a fix needs a compact CheckBox theme of our own.
 
 ### Sprites and palettes
 
@@ -239,25 +238,6 @@ Mouse and key conventions from other image editors (2026-11-28):
   matches them. If done, Export Actions goes in the action-list right-click menu and Import
   Actions in the `_Animations` top menu after Save As. Keep conflicts (skip/overwrite)
   asked before placement.
-- Import from Project… in the Sprites, Palettes, Animations and Sounds menus (menu bar only;
-  no button, since most imports are from files). Design settled 2026-12-16. Sounds,
-  Palettes and Animations are built (features.md); Sprites remains, reusing the same dialogs:
-  - Main dialog: source is another open project tab (Browse… for loose .def/.sff/.air/.snd
-    later). List is that type's own list for the source, with its filter, a checkbox column and
-    a check-all header box that follows the filter. Sprites add "Include palettes", on by default.
-    With only one tab open the menu item is dimmed; its tooltip says to open another character.
-  - Conflict dialog, only when needed: lists taken numbers (sprite palette keys too) with one
-    choice for all: Skip (default), Keep both, Overwrite. Keep both takes the next free index in
-    the item's own group; actions take the next free number after their own. Skip on a palette
-    key means the sprite uses the target's palette there. When the target has a palette with
-    identical colors, the same dialog asks whether to reuse it.
-  - Placement: after the selected item. One undo step; imported items end up selected; skipped
-    items go in the skipped-items popup.
-  - Sprites: palettes on keep their own colors. Off keeps pixel indexes: v2 uses the target
-    palette with the source key, else 1,1; v1 reuses the previous sprite's palette. True color
-    into v1 is skipped and listed. A link to an unpicked sprite comes in with its own pixels.
-  - Palettes: imported as temp palettes in v1 and v2, so they never conflict.
-  - Animations: text only, no sprite checks or warnings (see features.md, Animations are text).
 - Maybe: remove the Sort Ascending items from the Sprites, Animations and Sounds menus
   (Sort Boxes For All stays). Probably no longer needed; check where else sorting is offered first.
 
