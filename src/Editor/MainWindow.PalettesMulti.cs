@@ -300,8 +300,10 @@ public partial class MainWindow
         if (_file is not { } file)
         {
             if (!await SettlePendingColorAdjust()) return;
-            foreach (var source in many)
-                AddTempPalette(new Palette { Colors = (Rgba[])source.Colors.Clone() }, "duplicate palette", after: source);
+            var standaloneCopies = many.Select(source => new Palette { Colors = (Rgba[])source.Colors.Clone() }).ToList();
+            // Added last to first, so the first copy ends up shown, as with a sprite file; all stay selected
+            for (int k = many.Count - 1; k >= 0; k--) AddTempPalette(standaloneCopies[k], "duplicate palette", after: many[k]);
+            SelectPaletteRows(standaloneCopies, standaloneCopies[0]);
             StatusText.Text = $"Duplicated {many.Count} palettes as temp palettes.";
             return;
         }
