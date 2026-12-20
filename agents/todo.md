@@ -230,6 +230,14 @@ Mouse and key conventions from other image editors (2026-11-28):
   asked before placement.
 - Maybe: remove the Sort Ascending items from the Sprites, Animations and Sounds menus
   (Sort Boxes For All stays). Probably no longer needed; check where else sorting is offered first.
+  Checked 2026-12-20. Where sorting is offered: Sprites menu Sort Ascending (whole file, group 9000
+  first per `SortPortraitsFirst`) and right-click Sort Selected Ascending (selection, no portraits-first);
+  Palettes right-click Sort Ascending only (no top-menu item), plus an automatic sort when a save
+  converts to v1 and rekeys palettes; Actions in the Animations menu, right-click and Import Actions'
+  "In Number Order"; Sounds in the Sounds menu and right-click. Guidelines are against removing:
+  Apple HIG (Context menus), KDE HIG (Context Menu) and Microsoft's Windows 7 menu guide all want
+  right-click items in the main menu too, and IntelliJ does that in practice (JetBrains' own menu
+  pages weren't read). The same rule makes Palettes' right-click-only Sort Ascending the outlier.
 
 ### Saving and recovery
 
