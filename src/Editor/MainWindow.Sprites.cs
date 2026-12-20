@@ -2024,7 +2024,10 @@ public partial class MainWindow
                 newPal.Group = choices.PaletteGroup;
                 newPal.Index = choices.PaletteIndex;
             }
+            // A palette Replace adds must leave again on undo, or each replace and undo leaves one behind
+            var addedPalette = sprite.Palette is { } added && !file.Palettes.Contains(added) ? added : null;
             file.EnsurePalette(sprite.Palette);
+            int addedAt = addedPalette is null ? -1 : file.Palettes.IndexOf(addedPalette);
             // SFF v1: sprites after it that shared its old palette take the new one, as they would on disk
             var followers = file.FollowNewPalette(sprite, beforePalette);
             (Action Remove, Action Restore)? paletteRemoval = deletePalettes ? BuildPaletteRemoval(file, orphaned) : null;
@@ -2040,11 +2043,13 @@ public partial class MainWindow
                     Restore(sprite, before); sprite.Palette = beforePalette; (sprite.SrcFormat, sprite.SrcDepth) = beforeFormat;
                     foreach (var (t, old) in followers) t.Palette = old;
                     paletteRemoval?.Restore();
+                    if (addedPalette is not null) file.Palettes.Remove(addedPalette);
                     AfterEdit();
                 },
                 () =>
                 {
                     Restore(sprite, after); sprite.Palette = afterPalette; (sprite.SrcFormat, sprite.SrcDepth) = afterFormat;
+                    if (addedPalette is not null) file.Palettes.Insert(addedAt, addedPalette);
                     foreach (var (t, _) in followers) t.Palette = afterPalette;
                     paletteRemoval?.Remove();
                     AfterEdit();
