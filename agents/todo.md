@@ -80,9 +80,6 @@ Still deferred:
   the minimum, and the dialog sizes to its largest page. Deferred because the proposed fix (a
   shared-size scope per page, rebuilt whenever the dialog's font changes) was more complex than
   the problem. Revisit only if it is reported.
-- Main window minimum width at large Font scales: the menu bar is one row that needs about 975 DIP
-  at 200%, so it clips. The proposed fix measured the menu on every `LayoutUpdated` and widened
-  the window; compute the width in `ApplyUiScale` instead, once per font change.
 - Floating panels at large Font scales: minimum width and roll-up behavior. Deferred as a niche
   path with a state-heavy fix.
 - Check and radio marks above 100% Font scale ride above center: Fluent pins the mark's container

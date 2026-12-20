@@ -339,6 +339,7 @@ public partial class MainWindow : Window
         r["UiTabCornerRadius"] = new CornerRadius(rounded ? TabCornerRadius : 0, rounded ? TabCornerRadius : 0, 0, 0);
         if (font == _tablesFont) return; // table columns follow the font size only
         _tablesFont = font;
+        FitMinWidthToMenu(); // the menu bar is one row, so the window must not get narrower than it
         if (ActionList is not null) RebuildActionList(); // its Number column width follows the font size
         if (FrameTableList is not null) RebuildFrameTable(); // so do the frame table's columns
         if (SpriteList is not null) RebuildSpriteTable(); // and every other table's
@@ -348,6 +349,31 @@ public partial class MainWindow : Window
 
     /// <summary>Font scale the tables were last sized for, so other appearance changes skip the rebuild.</summary>
     private double _tablesFont = double.NaN;
+
+    /// <summary>The XAML MinWidth, the floor when the menu bar is narrower.</summary>
+    private double _baseMinWidth = double.NaN;
+
+    /// <summary>Raises MinWidth to the menu bar's width after the next layout pass, once per font change.</summary>
+    private void FitMinWidthToMenu()
+    {
+        if (double.IsNaN(_baseMinWidth)) _baseMinWidth = MinWidth;
+        void OnLayout(object? sender, EventArgs e)
+        {
+            LayoutUpdated -= OnLayout;
+            try
+            {
+                // Menu items keep their natural width even when the bar clips them, so the last one's right edge is the width needed
+                if (MainMenu.Items.OfType<MenuItem>().LastOrDefault(i => i.IsVisible) is not { } last) return;
+                if (last.TranslatePoint(new Point(last.Bounds.Width, 0), this) is not { } edge) return;
+                double need = Math.Max(_baseMinWidth, Math.Ceiling(edge.X + MainMenu.Padding.Right));
+                if (need == MinWidth) return;
+                MinWidth = need;
+                if (WindowState == WindowState.Normal && Width < need) Width = need;
+            }
+            catch (Exception ex) { CrashLog.Write("FitMinWidthToMenu", ex); }
+        }
+        LayoutUpdated += OnLayout;
+    }
 
     private void ApplyEditorLimits()
     {

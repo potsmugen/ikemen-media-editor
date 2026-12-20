@@ -23,6 +23,11 @@ and constraints that are easy to miss when reading one code path in isolation.
   and restores each sub-tab's state plus the zoom and pan of the sprite, animation and
   palette preview canvases. Closing a tab or quitting asks Save/Discard/Cancel per tab and
   runs that tab's Save All; a failed save stops the close. Onion pins are per tab and unsaved; clipboards are per window, so they cross tabs.
+- **Window minimum width follows the menu bar**: the menu bar is one row, so at a large Font scale it
+  clipped the last menus. On a font change `ApplyUiScale` calls `FitMinWidthToMenu`, which waits for one
+  `LayoutUpdated`, reads the right edge of the last visible top-level `MenuItem` (a horizontal StackPanel
+  gives it its natural width even when clipped) and sets `MinWidth` to that, never below the XAML's 820.
+  A restored window narrower than that grows to fit. It runs once per font change, not on every layout.
 - **Menu bar and project-tab strip heights**: both follow the Font scale (`MenuBarHeight`, Fluent's
   own resource, plus `UiProjectTabButtonSize` and its icon size, rescaled with the font in
   `ApplyUiScale`). The
