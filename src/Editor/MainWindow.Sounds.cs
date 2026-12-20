@@ -70,6 +70,7 @@ public partial class MainWindow
             SoundFilterBox.Text = "";
             ApplySoundFilter();
             UpdateTitle();
+            SyncSaveMenu();
             StatusText.Text = "New sound file. Add sounds, then Save.";
             SwitchToTab(3);
         }
@@ -203,6 +204,7 @@ public partial class MainWindow
         ApplySoundFilter();
         ShowSound(); // ApplySoundFilter selects row 0 with events suppressed, so nothing else shows it
         UpdateTitle();
+        SyncSaveMenu();
         FocusTabList();
         return true;
     }
