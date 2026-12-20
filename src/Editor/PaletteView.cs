@@ -46,6 +46,10 @@ public class PaletteView : Control
     /// <summary>Cell size wanted when nothing limits the grid, as when a panel measures its natural width.</summary>
     public double NaturalCellSize { get; set; } = 12;
 
+    /// <summary>Measured with unbounded height, ask for the smallest cells, not the width's. For a swatch in a
+    /// vertical ScrollStrip, so it shrinks before the panel scrolls.</summary>
+    public bool MinWhenUnbounded { get; set; }
+
     /// <summary>Backdrop color; kept in step with the app theme (see MainWindow.ApplyTheme).</summary>
     public IBrush Background { get; set; } = new SolidColorBrush(Color.FromRgb(0x2a, 0x2a, 0x2e));
 
@@ -133,6 +137,7 @@ public class PaletteView : Control
         double cell = (CellSize > 0 ? CellSize : NaturalCellSize);
         if (!double.IsInfinity(availableSize.Width)) cell = (availableSize.Width - GridMargin) / 16;
         if (!double.IsInfinity(availableSize.Height)) cell = Math.Min(cell, (availableSize.Height - GridMargin) / Rows);
+        else if (MinWhenUnbounded) cell = MinCell;
         cell = Math.Clamp(cell, MinCell, MaxCell);
         return new Size(16 * cell + GridMargin, Rows * cell + GridMargin);
     }

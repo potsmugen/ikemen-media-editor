@@ -87,13 +87,17 @@ Punctuation (https://plugins.jetbrains.com/docs/intellij/punctuation.html)
   "Reconsider disabled controls"); Nielsen Norman Group: use disabled controls sparingly and explain
   why (https://www.nngroup.com/videos/why-disabled-buttons-hurt-ux-and-how-to-fix-them/).
 - Content that doesn't fit: every control must be visible at the default window size, Font and Button
-  scale and panel widths. Below that, a control row scrolls sideways in a `ScrollStrip`
-  (`ScrollStrip.cs`): a scroll bar in its own strip under the row, so it never covers the controls. It
-  exists only while the row overflows, so the default look doesn't change, and auto-hides to a thin line
-  that widens on hover like other scroll bars (settings.json `ScrollBarsAutoHide` applies). Used by both onion
-  skin rows and the Animations playback row. A panel too short for its content scrolls vertically
-  (Paint Tools body). The window keeps a minimum width for the menu bar (`FitMinWidthToMenu`).
-  Decided by the maintainer 2026-12-20.
+  scale and panel widths. Below that, content scrolls in a `ScrollStrip` (`ScrollStrip.cs`), whose
+  scroll bar sits in its own strip beside the content, so it never covers controls. The bar exists only
+  while the content overflows, so the default look doesn't change, and auto-hides to a thin line that
+  widens on hover like other scroll bars (settings.json `ScrollBarsAutoHide` applies). The window keeps a
+  minimum width for the menu bar (`FitMinWidthToMenu`). Decided by the maintainer 2026-12-20.
+  - Control rows scroll sideways, bar underneath: both onion skin rows and the Animations playback row.
+  - Side panels scroll up and down, bar on the right, and shrink first: star rows and the swatch (down
+    to its smallest cells, `PaletteView.MinWhenUnbounded`) give up space before the panel scrolls.
+    Microsoft: "set minimum resizable element sizes to their smallest functional sizes"
+    (https://learn.microsoft.com/en-au/windows/win32/uxguide/top-violations). Sprite Tools uses it; the
+    Paint Tools body predates it and still uses a plain ScrollViewer.
   - Sources: Microsoft, "When there is more UI content to show than you can fit in an area, use a
     scroll viewer control", and keep its overlay bar off interactive content
     (https://learn.microsoft.com/en-us/windows/apps/design/controls/scroll-controls); IntelliJ's own

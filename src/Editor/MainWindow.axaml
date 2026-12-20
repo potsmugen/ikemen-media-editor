@@ -710,7 +710,11 @@
                 <TextBlock Grid.Column="2" x:Name="SpritePaletteLabel" Text="Sprite Tools" Foreground="{DynamicResource ThemeMutedText}"
                            VerticalAlignment="Center" Margin="6,0,0,0" />
               </Grid>
+              <!-- The body stays the outer element: floating and collapsing move or hide it as a whole -->
               <Grid Grid.Row="1" x:Name="SpritePaletteBody">
+              <!-- Scrolls up and down when the panel is too short (ui.md, Content that doesn't fit) -->
+              <local:ScrollStrip Orientation="Vertical">
+              <Grid x:Name="SpritePaletteRows">
                 <Grid.RowDefinitions>
                   <RowDefinition Height="Auto" />
                   <RowDefinition Height="{DynamicResource PanelSeparatorTrack}" />
@@ -798,12 +802,14 @@
                                 ToolTip.Tip="Loads a palette file and applies it to the selected sprites" />
                       </StackPanel>
                       <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
-                        <local:PaletteView x:Name="Swatches" CellSize="0" HorizontalAlignment="Center" VerticalAlignment="Top" ReadOnly="True" SingleSelect="True"
+                        <local:PaletteView x:Name="Swatches" CellSize="0" MinWhenUnbounded="True" HorizontalAlignment="Center" VerticalAlignment="Top" ReadOnly="True" SingleSelect="True"
                                            ToolTip.Tip="Click to select a color" />
                       </ScrollViewer>
                     </Grid>
                   </Grid>
                 </Border>
+              </Grid>
+              </local:ScrollStrip>
               </Grid>
             </Grid>
           </Border>

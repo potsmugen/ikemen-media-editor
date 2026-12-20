@@ -43,13 +43,6 @@ UI beyond the fault it fixed. What each was for, and how to redo it:
   a second `ScrollChanged` handler that searched the visual tree on every scroll; that second
   scroller and the extra bar were why it went. Redo with one handler that caches the list's
   `ScrollViewer`, and decide first whether a sideways-scrolling frame table is wanted at all.
-- Sprite Tools body on a short window (PR 8): at a large font the Axis and Transform sections
-  outgrow the panel and the Palette Tools buttons at the bottom, the palette box and the swatches
-  are cut off. The dropped patch wrapped the sections in a vertical `ScrollViewer` whose content
-  `MinHeight` binds to the viewport, so the star row still fills the panel when there is room to
-  spare. Do it as its own change and compare it against the tree first; that branch was cut before
-  the 12-11/12-12 work, so its patch also reverted the Palettes and Settings access keys, Help >
-  User Guide and all four tabs' default column widths.
 - Paint Tools panel width (PR 13): the Paint Tools stack and the Pending Changes editor were capped
   at 210 and 320, so they ignored the width the user gives the panel. The dropped patch removed
   both caps, which let the panel shrink to its widest row and left the Eyedropper button wider
@@ -292,6 +285,12 @@ file, or that don't show at all ("DECODE FAILED"). Design only; nothing built.
 
 ### Controls and layout
 
+- Audit the other side panels on a short window (ui.md, Content that doesn't fit) and move any that cut
+  off controls to a vertical `ScrollStrip`, shrinking first: Sprite list, Paint Tools (a plain
+  ScrollViewer whose bar covers its content), palette list and the Palettes tab's right panel, action
+  list, Frames panel (its rows have MinHeight 160 and 220), sound list and the Sounds tab's right
+  panel. Check at the minimum window height (520) and default Font scale; leave panels that already fit.
+  Control rows elsewhere get the same check for the horizontal strip.
 - Some way to increase/decrease values faster with the mouse (Shift+wheel?); design undecided.
 - Investigate Ctrl/Cmd+drag left/right on a number field to scrub its value, with Shift for steps
   of 10, as Photoshop and Clip Studio Paint do. Suggested 2026-12-03, e.g. Off X in the frames
