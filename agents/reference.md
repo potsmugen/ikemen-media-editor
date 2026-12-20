@@ -548,6 +548,15 @@ and constraints that are easy to miss when reading one code path in isolation.
   asks once per change. The reload is one undo step; undoing it marks the palette unsaved.
   Character .def palettes re-read as the engine does (reversed, no trailer), imports as on import.
   A missing file is ignored. Follows editor convention (VS Code): no prompt when nothing is lost.
+- **Animations reload from disk** (`MainWindow.AirDiskReload.cs`) the same way and at the same
+  moments (window focus, project-tab switch): silent with a status note when nothing is unsaved,
+  else one prompt per change; a declined change still gets Save's "File Changed Outside Media"
+  question. One undo step; undoing it marks the animations unsaved, and older steps still act on the
+  restored actions. The shown action (by number) and frame stay when the file still has them. A .def
+  compares its actions only (`AirDiskActionsHash`, the written-out parsed actions), so an edit to
+  [BG] or other sections neither reloads nor asks; Save splices the actions into the file as it is
+  then. A .def left with no actions isn't reloaded (logged). SFF has no reload: rarely edited
+  elsewhere at once, and its reload drops undo history.
 - **Create From Images** builds one 256-color palette from the visible pixels of picked PNG
   or PCX files: index 0 is a transparent black mask, up to 255 colors are kept exactly most
   used first, and the rest are reduced by frequency-weighted median cut or padded with black.

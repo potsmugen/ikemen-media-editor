@@ -1019,4 +1019,54 @@ public class AirTests
         Assert.Equal([0], action.FramesWithDefaultAndOwnClsn());
         Assert.False(action.Elements[1].OwnHurtBoxes); // the next frame just inherits
     }
+
+    // The animations reload compares a .def's written-out actions, so edits outside them must not count
+    [Fact]
+    public void WrittenActionsIgnoreEditsOutsideActionBlocks()
+    {
+        var before = AirParser.Parse("""
+            [Info]
+            name = "Stage"
+            [BGdef]
+            spr = stage.sff
+            [BG Flames]
+            type = anim
+            actionno = 21
+            [Begin Action 21]
+            2,0, 0,0, 12
+            """);
+        var after = AirParser.Parse("""
+            [Info]
+            name = "Renamed Stage"
+            [BGdef]
+            spr = other.sff
+            [BG Flames]
+            type = anim
+            actionno = 21
+            sx = 2
+            [Begin Action 21]
+            2,0, 0,0, 12
+            """);
+
+        Assert.Equal(AirWriter.Write(before), AirWriter.Write(after));
+    }
+
+    [Fact]
+    public void WrittenActionsChangeWhenAFrameChanges()
+    {
+        var before = AirParser.Parse("""
+            [BGdef]
+            spr = stage.sff
+            [Begin Action 21]
+            2,0, 0,0, 12
+            """);
+        var after = AirParser.Parse("""
+            [BGdef]
+            spr = stage.sff
+            [Begin Action 21]
+            2,0, 0,0, 13
+            """);
+
+        Assert.NotEqual(AirWriter.Write(before), AirWriter.Write(after));
+    }
 }

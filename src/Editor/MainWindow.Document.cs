@@ -30,6 +30,8 @@ public partial class MainWindow
     private bool _airEmbeddedInDef { get => _doc.AirEmbeddedInDef; set => _doc.AirEmbeddedInDef = value; }
     private bool _airShowsSuggestedNames { get => _doc.AirShowsSuggestedNames; set => _doc.AirShowsSuggestedNames = value; }
     private byte[]? _airDiskHash { get => _doc.AirDiskHash; set => _doc.AirDiskHash = value; }
+    private byte[]? _airDiskActionsHash { get => _doc.AirDiskActionsHash; set => _doc.AirDiskActionsHash = value; }
+    private byte[]? _airSeenDiskHash { get => _doc.AirSeenDiskHash; set => _doc.AirSeenDiskHash = value; }
     private List<AnimationAction> _airDefSourceActions { get => _doc.AirDefSourceActions; set => _doc.AirDefSourceActions = value; }
     private AnimationAction? _action { get => _doc.Action; set => _doc.Action = value; }
     private bool _airDirty { get => _doc.AirDirty; set => _doc.AirDirty = value; }

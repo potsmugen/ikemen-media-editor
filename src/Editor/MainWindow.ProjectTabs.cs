@@ -191,6 +191,7 @@ public partial class MainWindow
         _doc = target;
         ShowDocument();
         await CheckPaletteFilesOnDisk(); // files may have changed while another tab was shown
+        await CheckAirFileOnDisk();
         return true;
     }
 

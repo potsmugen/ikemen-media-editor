@@ -164,9 +164,6 @@ Mouse and key conventions from other image editors (2026-11-28):
 - Canvas and Export Animation: true arithmetic Subtract (render.go's reverse subtract) instead of
   the Multiply stand-in, also for SubAdd's subtract pass. Needs reading back the drawn background
   (e.g. an offscreen render under the sprite), so it was left out of the easy fixes.
-- Reload a .air or .def changed on disk, like palettes do (silent when unchanged here, ask when
-  there are unsaved edits). People edit these in text editors alongside. Today only Save warns.
-  SFF stays as is: rarely edited elsewhere at once, and its reload drops undo history.
 
 ### Sounds
 

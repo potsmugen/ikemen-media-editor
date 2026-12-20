@@ -52,6 +52,10 @@ internal sealed class Document
     /// background actions aren't gameplay states the user would name).</summary>
     public bool AirShowsSuggestedNames;
     public byte[]? AirDiskHash;
+    /// <summary>A .def's actions as last read or written here, to tell an edit elsewhere in the file from one to its actions.</summary>
+    public byte[]? AirDiskActionsHash;
+    /// <summary>The last on-disk change already acted on or declined, so one change prompts once.</summary>
+    public byte[]? AirSeenDiskHash;
     public List<AnimationAction> AirDefSourceActions = [];
     public AnimationAction? Action;
     public bool AirDirty;

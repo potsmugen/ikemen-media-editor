@@ -198,6 +198,8 @@ public partial class MainWindow
             _airEmbeddedInDef = false;
             _airShowsSuggestedNames = true;
             _airDiskHash = SHA256.HashData(bytes);
+            _airDiskActionsHash = null;
+            _airSeenDiskHash = null;
             _airDefSourceActions = [];
             _airDirty = false;
             _undo.MarkSaved(AirKind);
@@ -220,8 +222,10 @@ public partial class MainWindow
         _airPath = defPath;
         _airEmbeddedInDef = defPath is not null;
         _airShowsSuggestedNames = showSuggestedNames;
-        _airDiskHash = defBytes is not null ? SHA256.HashData(defBytes)
-            : defPath is not null ? SHA256.HashData(File.ReadAllBytes(defPath)) : null;
+        defBytes ??= defPath is not null ? File.ReadAllBytes(defPath) : null;
+        _airDiskHash = defBytes is not null ? SHA256.HashData(defBytes) : null;
+        _airDiskActionsHash = defBytes is not null ? AirActionsHash(defBytes) : null;
+        _airSeenDiskHash = null;
         _airDefSourceActions = defPath is not null ? [.. air.Actions] : [];
         _airDirty = false;
         _undo.MarkSaved(AirKind);
@@ -229,7 +233,7 @@ public partial class MainWindow
         ApplyLoadedAir();
     }
 
-    private void ApplyLoadedAir()
+    private void ApplyLoadedAir(bool focus = true)
     {
         CrashLog.Trace("LoadAir: parsed, resetting state");
         Pause(); // stop any playback of the action being replaced before tearing it down
@@ -269,7 +273,7 @@ public partial class MainWindow
             if (a.FramesWithDefaultAndOwnClsn() is { Count: > 0 } both)
                 CrashLog.Trace($"[air] action {a.Number}: default and own Clsn on frame {string.Join(", ", both.Select(i => i + 1))}");
         SyncSaveMenu();
-        FocusTabList();
+        if (focus) FocusTabList(); // not on a reload from disk, which happens as the window gets focus
         CrashLog.Trace("LoadAir: done");
     }
 
@@ -496,11 +500,14 @@ public partial class MainWindow
                 Sff.AtomicFile.WriteAllBytes(path, definitionToWrite!);
                 _airDefSourceActions = writtenDefOrder!;
                 _airDiskHash = SHA256.HashData(definitionToWrite!);
+                _airDiskActionsHash = AirActionsHash(definitionToWrite!);
+                _airSeenDiskHash = null;
             }
             else
             {
                 _air.Save(path);
                 _airDiskHash = SHA256.HashData(AirFile.Encode(AirWriter.Write(_air), _air.TextEncoding));
+                _airSeenDiskHash = null;
             }
             ClearClsnLint(); // the file on disk is clean now
             _airPath = path;

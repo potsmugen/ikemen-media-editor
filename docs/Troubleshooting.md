@@ -3,7 +3,7 @@
 ## A file changed outside the editor
 
 - **Palettes with their own file** reload when the file changes on disk — checked when the window gets focus, when you switch project tab, and after an export — silently when clean, asking once when edits are unsaved; a deleted palette file is ignored.
-- **Animations** ask at save time before overwriting a changed `.air` or `.def`, under the title **File Changed Outside Media**.
+- **Animations** reload the same way when their `.air` changes, or when a `.def`'s actions change (edits elsewhere in a `.def` are kept and need no reload). If you decline, Save asks before overwriting the changed file, under the title **File Changed Outside Media**.
 - **Sprite and sound files** are saved without comparing to disk, so Save replaces another program's meantime changes; the `.bak` versions in [Files and Tabs](Files-And-Tabs.md) keep what was replaced.
 
 Work recovered from a snapshot whose source changed since gets the same **File Changed Outside Media** question at save.

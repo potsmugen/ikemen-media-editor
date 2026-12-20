@@ -1097,6 +1097,8 @@ public partial class MainWindow
         _airPath = null;
         _airEmbeddedInDef = false;
         _airDiskHash = null;
+        _airDiskActionsHash = null;
+        _airSeenDiskHash = null;
         _airDefSourceActions = [];
         _airDirty = false;
         _action = null;
