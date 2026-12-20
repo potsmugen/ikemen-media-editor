@@ -94,6 +94,9 @@ defaults, file locations, behavior), update the affected page in the same change
   - Types: `feat:` is new user-visible behavior or capability. `refactor:` keeps behavior
     the same while moving, relabeling or replacing controls, settings or code. `fix:` is
     wrong behavior or output. A noticeable UI cleanup is still a refactor.
+  - When the change relates to a pull request (one redone, replaced or only taken as a
+    starting point), add a footer after a blank line: `Refs: <PR link>`. Never `Closes` or
+    `Fixes`, which close the linked PR or issue on GitHub.
 - Line endings follow the GitHub convention: the repo stores LF, and the Windows
   checkout has CRLF (Git autocrlf). Keep each file's existing line endings when
   editing (read and write in binary/newline-preserving mode), never convert a

@@ -50,12 +50,6 @@ UI beyond the fault it fixed. What each was for, and how to redo it:
   spare. Do it as its own change and compare it against the tree first; that branch was cut before
   the 12-11/12-12 work, so its patch also reverted the Palettes and Settings access keys, Help >
   User Guide and all four tabs' default column widths.
-- Onion skin and playback bars (PR 10): the Sprite Onion Skin row and the Animations playback row
-  are wider than the canvas column at the default panel size, so their right end is clipped and
-  the On Top, Grayscale and playback buttons can't be reached. The dropped patch gave each row a
-  horizontal `ScrollViewer` with its bar in a strip underneath, kept in step by a new
-  `WireStripScroll` and a `stripScrollBar` class. Deferred because it is a second copy of the
-  timeline's own bar sync; extend that one instead of adding another.
 - Paint Tools panel width (PR 13): the Paint Tools stack and the Pending Changes editor were capped
   at 210 and 320, so they ignored the width the user gives the panel. The dropped patch removed
   both caps, which let the panel shrink to its widest row and left the Eyedropper button wider

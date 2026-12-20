@@ -36,10 +36,13 @@ public partial class App : Application
             style.Setters.Add(new Setter(ScrollViewer.AllowAutoHideProperty, false));
             Styles.Add(style);
         }
-        // The standalone canvas bars (CanvasScrollBars) are not inside a ScrollViewer.
+        // The standalone canvas bars (CanvasScrollBars) and row bars (ScrollStrip) are not inside a ScrollViewer.
         var bars = new Style(x => x.OfType<CanvasScrollBars>().Descendant().OfType<ScrollBar>());
         bars.Setters.Add(new Setter(ScrollBar.AllowAutoHideProperty, false));
         Styles.Add(bars);
+        var stripBars = new Style(x => x.OfType<ScrollStrip>().Child().OfType<ScrollBar>());
+        stripBars.Setters.Add(new Setter(ScrollBar.AllowAutoHideProperty, false));
+        Styles.Add(stripBars);
     }
 
     /// <summary>With a number highlighted, Down only drops the highlight and Up already steps. Dropping it first makes Down step on the first press too.</summary>

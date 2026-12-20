@@ -86,6 +86,26 @@ Punctuation (https://plugins.jetbrains.com/docs/intellij/punctuation.html)
   can easily deduce why (https://learn.microsoft.com/en-au/windows/win32/uxguide/top-violations,
   "Reconsider disabled controls"); Nielsen Norman Group: use disabled controls sparingly and explain
   why (https://www.nngroup.com/videos/why-disabled-buttons-hurt-ux-and-how-to-fix-them/).
+- Content that doesn't fit: every control must be visible at the default window size, Font and Button
+  scale and panel widths. Below that, a control row scrolls sideways in a `ScrollStrip`
+  (`ScrollStrip.cs`): a scroll bar in its own strip under the row, so it never covers the controls. It
+  exists only while the row overflows, so the default look doesn't change, and auto-hides to a thin line
+  that widens on hover like other scroll bars (settings.json `ScrollBarsAutoHide` applies). Used by both onion
+  skin rows and the Animations playback row. A panel too short for its content scrolls vertically
+  (Paint Tools body). The window keeps a minimum width for the menu bar (`FitMinWidthToMenu`).
+  Decided by the maintainer 2026-12-20.
+  - Sources: Microsoft, "When there is more UI content to show than you can fit in an area, use a
+    scroll viewer control", and keep its overlay bar off interactive content
+    (https://learn.microsoft.com/en-us/windows/apps/design/controls/scroll-controls); IntelliJ's own
+    editor tabs can scroll when they don't fit (https://www.jetbrains.com/help/idea/settings-editor-tabs.html).
+  - Departs from JetBrains' Toolbar rule (https://plugins.jetbrains.com/docs/intellij/toolbar.html),
+    which hides what doesn't fit under a chevron: a » button at the end of the row that opens a popup
+    with the hidden items. Avalonia's built-in controls seem to have no toolbar with overflow (not
+    checked), and these rows hold live controls (number boxes, sliders) a popup would have to take in
+    and give back.
+  - Tried and rejected 2026-12-20: the plain ScrollViewer's overlay bar (drawn over the controls) and
+    wrapping groups onto new lines. PR 10 (https://github.com/potsmugen/ikemen-media-editor/pull/10)
+    had the bar below but copied its sync code into each row; `ScrollStrip` holds it once.
 - Icon-only buttons draw a Lucide line icon (`Icons.cs`, shown by `IconView`), not a Unicode symbol:
   symbol fonts differ by OS and don't sit centered. Take new icons from Lucide, copy the path data into
   `Icons.cs`, and keep `third-party/Lucide-LICENSE.txt` current.

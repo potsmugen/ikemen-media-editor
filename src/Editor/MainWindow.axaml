@@ -499,6 +499,8 @@
               </Border>
               <Grid Grid.Row="1" x:Name="OnionPanelBody">
                 <Border Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
+                  <!-- Scrolls sideways with a bar underneath when the canvas column is narrower than the row (ui.md, Content that doesn't fit) -->
+                  <local:ScrollStrip>
                   <StackPanel Orientation="Horizontal" Spacing="10">
                     <ToggleButton x:Name="OnionEnabledBox" Content="Show" Click="OnToggleOnion" ToolTip.Tip="Shows the previous or pinned sprite faded behind this one" />
                     <Border Width="1" Height="{DynamicResource UiDividerHeight}" Margin="4,0" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
@@ -531,6 +533,7 @@
                     <CheckBox x:Name="OnionOnTopBox" Content="On top" Click="OnToggleOnionOnTop" VerticalAlignment="Center" />
                     </StackPanel>
                   </StackPanel>
+                  </local:ScrollStrip>
                 </Border>
               </Grid>
 
@@ -1347,6 +1350,8 @@
               </StackPanel>
             </Border>
             <Border Grid.Row="1" x:Name="AnimOnionPanelBody" Background="{DynamicResource ThemePanelBg}" Padding="{DynamicResource PanelContentPadding}">
+              <!-- Scrolls sideways with a bar underneath when the canvas column is narrower than the row (ui.md, Content that doesn't fit) -->
+              <local:ScrollStrip>
               <StackPanel Orientation="Horizontal" Spacing="10">
                 <ToggleButton x:Name="AnimOnionEnabledBox" Content="Show" Click="OnToggleAnimOnion" ToolTip.Tip="Shows the previous or pinned frame faded behind this one" />
                 <Border Width="1" Height="{DynamicResource UiDividerHeight}" Margin="4,0" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
@@ -1380,6 +1385,7 @@
                 <CheckBox x:Name="AnimOnionOnTopBox" Content="On top" Click="OnToggleAnimOnionOnTop" VerticalAlignment="Center" />
                 </StackPanel>
               </StackPanel>
+              </local:ScrollStrip>
             </Border>
             <Border Grid.Row="2" Height="1" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
             <Grid Grid.Row="3">
@@ -1398,6 +1404,8 @@
                                  FrameClicked="OnTimelineFrameClicked" TickScrubbed="OnTimelineScrubbed" />
                 <ScrollBar x:Name="TimelineScroll" Orientation="Horizontal" AllowAutoHide="False" Margin="0,4,0,0" />
               </StackPanel>
+              <!-- Scrolls sideways with a bar underneath when the canvas column is narrower than the row (ui.md, Content that doesn't fit) -->
+              <local:ScrollStrip>
               <StackPanel Orientation="Horizontal" Spacing="{DynamicResource UiButtonGap}">
                 <ToggleButton x:Name="PlayButton" Content="Play" Click="OnPlayPause" MinWidth="80" ToolTip.Tip="Plays or pauses the action" />
                 <Border Width="1" Height="{DynamicResource UiDividerHeight}" Margin="4,0" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
@@ -1410,6 +1418,7 @@
                 <Border Width="1" Height="{DynamicResource UiDividerHeight}" Margin="4,0" VerticalAlignment="Center" Background="{DynamicResource ThemeLine}" IsHitTestVisible="False" />
                 <TextBlock x:Name="FrameInfo" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
               </StackPanel>
+              </local:ScrollStrip>
             </StackPanel>
           </Border>
 
