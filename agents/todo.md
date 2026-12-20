@@ -37,17 +37,6 @@ UI beyond the fault it fixed. What each was for, and how to redo it:
   panel's side padding, so the folded toggle sits off-center and can stick out past the strip. The
   dropped patch kept the label in layout at `Opacity` 0, dropped the border's side padding and
   spanned the toggle across the header while folded. Redo only if this is reported.
-- Frame table Angle column (PR 7): the column floors add up to about 606 against about 464 of
-  panel content at the default size, so the Angle column is clipped and its cells can't be
-  reached. The dropped patch gave the table a horizontal scroll and moved the header with it from
-  a second `ScrollChanged` handler that searched the visual tree on every scroll; that second
-  scroller and the extra bar were why it went. Redo with one handler that caches the list's
-  `ScrollViewer`, and decide first whether a sideways-scrolling frame table is wanted at all.
-- Paint Tools panel width (PR 13): the Paint Tools stack and the Pending Changes editor were capped
-  at 210 and 320, so they ignored the width the user gives the panel. The dropped patch removed
-  both caps, which let the panel shrink to its widest row and left the Eyedropper button wider
-  than Fill. Redo with a panel width that is a real default (the XAML and `ResetPanelSizes` agree)
-  instead of undoing the caps alone.
 - Number box widths (PR 15): fixed pixel widths (90 to 120 in dialogs, and the style's `MinWidth`
   60) clipped digits at a large font and wasted room on short ranges. The dropped patch sized
   every `NumericUpDown` to the widest value in its range, measured at its own font, through a class
