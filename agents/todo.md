@@ -359,8 +359,12 @@ no camera move on Show, frame change or playback; cursors and box handles; statu
   (swatch click, selecting another palette or sprite, switching tabs) should prompt to keep or
   discard, which should keep the change pending, and which should discard silently. Settle one
   rule for all of them.
-- Audit actions that open a popup or status message when they can't run (wrong selection,
-  nothing open) and make them disabled, with the reason as tooltip, like the swatch menu.
+- Actions that can't run, per ui.md ("Actions that can't run"): status-bar refusals with an easy-to-see
+  reason to disable ("Open an .air first", "Select a box first", "Select part of the waveform first",
+  "this sound's header could not be read" in Sounds); popups for hidden or after-choice reasons to move to
+  the status bar (Import Palette on a sprite `Sprites.cs:1049-1066`, Align With Onion Skin, Play, Convert
+  Depth, link to a later or linked palette or sprite, Replace Palette, no free numbers, axis range,
+  Nothing to Export).
 - SFF v1 character palette display (see Official tools in reference.md): decide (A) draw
   sprites on 9000,0's or 0,0's palette with pal1 when the .def's .acts are loaded, as MUGEN's
   hack does, or (B) rely on the preview override; and whether an SFF opened alone looks for

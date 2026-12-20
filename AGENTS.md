@@ -140,6 +140,9 @@ From the 2026-11-03 session on SFF v1 duplicate palettes and links:
   reference.md for the topic first; if a note answers it, ask before spending time verifying it.
 - Reported a possible engine mismatch from a fallback path (MUGEN's software renderer) before
   reading the main one (OpenGL shader). Check the path the engine normally uses before raising it.
+- Wrote done work, same-session checks and smoke checks into agents/todo.md, often. It lists open
+  work only: remove an item when it's done, and list checks for this session's changes in the reply,
+  not the file. Reread the rules at the top of todo.md before every edit to it.
 
 ## Project
 

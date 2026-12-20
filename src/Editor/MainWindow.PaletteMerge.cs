@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Sff;
 
@@ -374,7 +375,34 @@ public partial class MainWindow
     {
         int count = PaletteList?.SelectedItems?.Count ?? 0;
         CombinePalettesMenuItem.IsEnabled = count >= 2;
-        MergePalettesMenuItem.IsEnabled = count >= 2 && _file is not null;
+        string? reason = MergeBlocker(SelectedPalettesInOrder());
+        MergePalettesMenuItem.IsEnabled = reason is null;
+        ToolTip.SetTip(MergePalettesMenuItem, reason ?? MergeTip);
+    }
+
+    private const string MergeTip = "Merges the selected palettes into one and remaps their sprites. Imported palettes only add colors.";
+
+    /// <summary>Why Merge and Update Sprites can't run for these palettes, or null when it can.
+    /// Only the checks that need no work; MergePalettesInto still refuses the rest.</summary>
+    private string? MergeBlocker(IReadOnlyList<Palette> chosen)
+    {
+        if (_file is not { } file) return "Open a sprite file first";
+        if (chosen.Count < 2) return "Select two or more palettes";
+        var embedded = chosen.Where(p => p.Source == PaletteSource.Embedded).ToList();
+        if (embedded.Count == 0) return "Select at least one SFF palette";
+        // A link can't take the colors in SFF v2, so it can't be the target
+        if (!SffVersions.IsV1(file.Version) && embedded.All(p => p.LinksTo is not null))
+            return "Every selected SFF palette is a link. Unlink one first.";
+        return null;
+    }
+
+    /// <summary>The palette list's right-click entry, in the same state as the Palettes menu item.</summary>
+    private MenuItem MergeMenuItem(Palette? into, IReadOnlyList<Palette> chosen)
+    {
+        string? reason = MergeBlocker(chosen);
+        var item = MenuAction("Merge and Update Sprites", () => _ = MergePalettesInto(into), reason is null);
+        ToolTip.SetTip(item, reason ?? MergeTip);
+        return item;
     }
 
     private void OnPalettesMenuOpened(object? sender, RoutedEventArgs e)

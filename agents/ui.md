@@ -76,6 +76,16 @@ Punctuation (https://plugins.jetbrains.com/docs/intellij/punctuation.html)
   explains itself. When the reason it's disabled isn't obvious (not just "nothing is
   open"), say why, e.g. by switching the tip while disabled ("Available for
   true-color sprites only.").
+- Actions that can't run: disable them when the reason is easy to see from the selection or the
+  open file (nothing open, too few items selected, wrong kind of palette, SFF version), with the reason
+  as the tooltip. When the reason is state the user can't see (a sprite's pixels, link or inherited
+  palette, a broken sound) or only shows after a choice, keep the action enabled and explain when it's
+  used, in the status bar rather than a popup. A popup that lists items stays a popup until there is a
+  non-modal place for lists. Sources: JetBrains avoids modal message boxes for errors
+  (https://plugins.jetbrains.com/docs/intellij/notifications.html); Microsoft: disable only when users
+  can easily deduce why (https://learn.microsoft.com/en-au/windows/win32/uxguide/top-violations,
+  "Reconsider disabled controls"); Nielsen Norman Group: use disabled controls sparingly and explain
+  why (https://www.nngroup.com/videos/why-disabled-buttons-hurt-ux-and-how-to-fix-them/).
 - Icon-only buttons draw a Lucide line icon (`Icons.cs`, shown by `IconView`), not a Unicode symbol:
   symbol fonts differ by OS and don't sit centered. Take new icons from Lucide, copy the path data into
   `Icons.cs`, and keep `third-party/Lucide-LICENSE.txt` current.

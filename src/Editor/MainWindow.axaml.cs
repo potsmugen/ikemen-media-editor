@@ -918,7 +918,7 @@ public partial class MainWindow : Window
                 MenuAction("Duplicate", () => OnDuplicatePalette(null, new RoutedEventArgs())),
                 new Separator(),
                 MenuAction("Combine Into New", () => _ = CombinePalettesFrom(clickedPalette), selectedCount >= 2),
-                MenuAction("Merge and Update Sprites", () => _ = MergePalettesInto(clickedPalette), selectedCount >= 2 && _file is not null),
+                MergeMenuItem(clickedPalette, selectedPalettes),
                 new Separator(),
                 MenuAction("Convert Palette Depth", () => _ = ConvertPaletteDepth(selectedPalettes),
                     _file is not null && selectedPalettes.Count > 0 && DepthsForAll(_file, selectedPalettes).Length > 0),

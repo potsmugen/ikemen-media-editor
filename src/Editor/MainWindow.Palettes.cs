@@ -1259,7 +1259,10 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             var selected = view.Selection.Where(i => i >= 0 && i < pal.Colors.Length).OrderBy(i => i).ToList();
             if (selected.Count < 2) return; // the menu item is disabled then
             var others = OtherSelectedPalettes(pal);
-            var choice = await Dialogs.PromptColorSort(this, ReorderScopeFor(pal, others));
+            // Only a manual sort moves index 0, so index 0 and one other color leave Manual alone
+            string? autoBlocked = ReorderSelection(view, pal) is null
+                ? "Select at least two colors besides index 0. Only a manual sort moves index 0." : null;
+            var choice = await Dialogs.PromptColorSort(this, ReorderScopeFor(pal, others), autoBlocked);
             if (choice is not { } picked) return;
 
             if (picked.Key == ColorSortKey.Manual)

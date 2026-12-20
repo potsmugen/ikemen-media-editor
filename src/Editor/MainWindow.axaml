@@ -95,8 +95,7 @@
                   ToolTip.Tip="Builds one palette from the colors of PNG or PCX images, most used first. Over 255 colors are reduced." />
         <MenuItem x:Name="CombinePalettesMenuItem" Header="Com_bine Into New…" Click="OnCombinePalettes"
                   ToolTip.Tip="Builds a temp palette from the colors of the selected palettes. Nothing else changes." />
-        <MenuItem x:Name="MergePalettesMenuItem" Header="_Merge and Update Sprites…" Click="OnMergePalettes"
-                  ToolTip.Tip="Merges the selected palettes into one and remaps their sprites. Imported palettes only add colors." />
+        <MenuItem x:Name="MergePalettesMenuItem" Header="_Merge and Update Sprites…" Click="OnMergePalettes" />
         <Separator />
         <MenuItem Header="_Find Duplicate Palettes" x:Name="FindDuplicatePalettesItem" Click="OnFindDuplicatePalettes"
                   ToolTip.Tip="Finds duplicate embedded palettes and lets you merge or link them" />

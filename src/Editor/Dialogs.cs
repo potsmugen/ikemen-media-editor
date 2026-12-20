@@ -3619,8 +3619,9 @@ public static partial class Dialogs
         return update;
     }
 
-    /// <summary>Asks how to sort the selected colors, and whether sprites using the palettes follow. Returns null if canceled.</summary>
-    public static Task<ColorReorderChoice?> PromptColorSort(Window owner, ReorderScope scope)
+    /// <summary>Asks how to sort the selected colors, and whether sprites using the palettes follow. Returns null if canceled.
+    /// With autoBlocked set, only Manual is available and the other keys show that reason.</summary>
+    public static Task<ColorReorderChoice?> PromptColorSort(Window owner, ReorderScope scope, string? autoBlocked = null)
     {
         var result = new TaskCompletionSource<ColorReorderChoice?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var brightness = new RadioButton { GroupName = "ColorSortKey", Content = "Brightness" };
@@ -3632,6 +3633,16 @@ public static partial class Dialogs
         var descending = new RadioButton { GroupName = "ColorSortOrder", Content = "Descending" };
         // A manual order has no direction
         manual.IsCheckedChanged += (_, _) => ascending.IsEnabled = descending.IsEnabled = manual.IsChecked != true;
+        if (autoBlocked is not null)
+        {
+            foreach (var key in new[] { index, brightness, hue })
+            {
+                key.IsEnabled = false;
+                ToolTip.SetTip(key, autoBlocked);
+            }
+            index.IsChecked = false;
+            manual.IsChecked = true;
+        }
         var update = ReorderUpdateBox(scope);
 
         var dialog = new Window
