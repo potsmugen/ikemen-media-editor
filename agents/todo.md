@@ -96,7 +96,7 @@ Verified unless noted.
 
 ### Sprites and palettes
 
-- Bug: Follow palette stopped working (found 2026-11-27, cause unknown, not caused by the .act same-colors change). Seen after selecting several .act palettes, Shuffle on them, a Swap Colors on multiple selected palettes (13), and many Undos. Not seen in the log: no exception, only silent returns. Suspects: stale `_paletteOverride` or `_suppressEvents`, an active sprite filter, `RebuildPaletteList` replacing the rows (drops the multi-selection) once per palette in a multi-palette swap and its undo. FollowPalette changed after the report: 8bc1848/138e61c (11-27) changed which sprite it shows, and 05fef82 (12-05, the next commit after this entry) adds a deliberate early return when an .act's 0,0 palette is already shown, so some silent returns are now by design. Next: restart and retest with 2-3 palettes selected. If it works, it is stale state from the sequence; if not, check the Follow box, settings and that early return. Then add CrashLog.Trace at each remaining silent return in FollowPalette and OnPaletteListSelected and repeat the sequence once.
+- Bug: Follow palette stopped working (found 2026-11-27, cause unknown, not caused by the .act same-colors change). Seen after selecting several .act palettes, Shuffle on them, a Swap Colors on multiple selected palettes (13), and many Undos. Not seen in the log: no exception, only silent returns. Suspects: stale `_paletteOverride` or `_suppressEvents`, an active sprite filter, `RebuildPaletteList` replacing the rows (drops the multi-selection) once per palette in a multi-palette swap and its undo. FollowPalette changed after the report: 8bc1848/138e61c (11-27) changed which sprite it shows, and 05fef82 (12-05, the next commit after this entry) adds a deliberate early return when an .act's 0,0 palette is already shown, so some silent returns are now by design. Not reproduced since; don't work on it until it happens again with steps to repeat it.
 - Idea: opening a character .def could select sprite 0,0 and zoom it to fit, centered. Not decided or built.
   Open points: fit vs 100%; the canvas is hidden when another tab is active; character .defs only or all kinds.
 - Test and revisit the nearest-color alpha threshold: pixels below
@@ -337,10 +337,6 @@ Verified by reading code; none of it is tried in the app yet. Ordered by suggest
   field and shrink the status message; decide whether to widen it, shorten the label, or leave it.
 - No edge auto-scroll while a selection, paint stroke or box drag is captured; the only way to
   reach past the edge is to zoom out first.
-- Maybe (2026-12-06): the timeline reports nothing under the pointer; `FrameTickAt` (`Timeline.cs:194`) exists and
-  `OnPointerMoved` runs only while pressed (`Timeline.cs:330`). A hover readout in the status bar
-  would match the waveform. Main gain: Split Frame cuts at the tick under the pointer, which
-  is invisible before the click.
 - No pixel grid aid exists (checkerboard, bounds, guides and selection outlines do). Decide whether
   it belongs in View next to Bounds and Guides.
 

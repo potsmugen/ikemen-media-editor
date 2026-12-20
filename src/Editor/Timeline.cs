@@ -52,6 +52,8 @@ public class Timeline : Control
 
     private double? _pressX;
     private bool _dragging;
+    private double? _hoverX;
+    private (int Frame, int Elapsed)? _hover;
 
     /// <summary>Deepest zoom, in pixels per tick (settings.json TimelineMaxPixelsPerTick).</summary>
     public double MaxPixelsPerTick { get; set; } = Settings.DefaultTimelineMaxPixelsPerTick;
@@ -70,6 +72,8 @@ public class Timeline : Control
     public event Action<int>? TickScrubbed;
     /// <summary>Raised when zoom, scroll position or the frames change, so a scrollbar can follow.</summary>
     public event Action? ViewChanged;
+    /// <summary>Raised with the frame and tick under the pointer (as FrameTickAt), null when it leaves.</summary>
+    public event Action<(int Frame, int Elapsed)?>? HoverChanged;
 
     public Timeline() { Focusable = true; ClipToBounds = true; }
 
@@ -129,6 +133,22 @@ public class Timeline : Control
         _viewStart = Math.Clamp(start, 0, Math.Max(0, TotalTicks - VisibleTicks));
         InvalidateVisual();
         ViewChanged?.Invoke();
+        if (_hoverX is { } x) SetHover(x); // frames or zoom changed under a still pointer
+    }
+
+    private void SetHover(double? x)
+    {
+        _hoverX = x;
+        var hover = x is { } at ? FrameTickAt(at) : null;
+        if (hover == _hover) return;
+        _hover = hover;
+        HoverChanged?.Invoke(hover);
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        SetHover(null);
     }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
@@ -327,6 +347,7 @@ public class Timeline : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
+        SetHover(e.GetPosition(this).X);
         if (_pressX is not { } pressX || _frames.Count == 0) return;
         double x = e.GetPosition(this).X;
         if (!_dragging && Math.Abs(x - pressX) < DragThreshold) return;

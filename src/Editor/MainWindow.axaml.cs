@@ -1812,7 +1812,10 @@ public partial class MainWindow : Window
         if (Tabs?.SelectedIndex == 0)
             SetCursorStatus(_spriteCursorPosition, SpriteCanvas.Zoom);
         else if (Tabs?.SelectedIndex == 2)
-            SetCursorStatus(_animCursorPosition, AnimCanvas.Zoom);
+        {
+            if (TimelineHoverStatus() is { } hover) CursorStatusText.Text = hover;
+            else SetCursorStatus(_animCursorPosition, AnimCanvas.Zoom);
+        }
         else if (Tabs?.SelectedIndex == 1)
             CursorStatusText.Text = _paletteHover is { } h
                 ? $"Color: {h.Index} ({h.Color.R}, {h.Color.G}, {h.Color.B}, {h.Color.A})" : "Color: n/a";

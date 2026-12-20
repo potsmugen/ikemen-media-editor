@@ -1992,6 +1992,24 @@ public partial class MainWindow
     private void WireTimelineEvents()
     {
         TimelineView.ContextRequested += OnTimelineContextRequested;
+        TimelineView.HoverChanged += hover =>
+        {
+            _timelineHover = hover;
+            if (Tabs?.SelectedIndex == 2) UpdateCursorStatus();
+        };
+    }
+
+    /// <summary>Frame and tick under the pointer on the timeline, shown in the status bar instead of the canvas cursor.</summary>
+    private (int Frame, int Elapsed)? _timelineHover;
+
+    /// <summary>Where Split Frame would cut: frames count from 1, ticks from 0 like the ticks already played.</summary>
+    private string? TimelineHoverStatus()
+    {
+        if (_timelineHover is not { } h || _action is not { } a || h.Frame >= a.Elements.Count) return null;
+        int d = a.Elements[h.Frame].Duration;
+        return d < 0 ? $"Frame {h.Frame + 1}, hold"
+            : d == 0 ? $"Frame {h.Frame + 1}, 0 ticks"
+            : $"Frame {h.Frame + 1}, tick {h.Elapsed} of {d}";
     }
 
     private void OnTimelineContextRequested(object? sender, ContextRequestedEventArgs e)

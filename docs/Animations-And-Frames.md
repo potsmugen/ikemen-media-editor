@@ -43,7 +43,7 @@ Own and inherited boxes draw in different colors, set under **Settings > Prefere
 **Special Flags…** sets Loopstart for one frame and Interpolate for the selected frames; with several selected Loopstart is unavailable, since an action has one loop point.
 During playback the line under the canvas adds interpolated offset, scale, angle and alpha to the frame and time readout.
 
-On the timeline, a click jumps to a frame's start and a drag past a short distance pauses and scrubs to the tick; right-click **Split Frame** cuts the frame under the pointer after the ticks already played.
+On the timeline, a click jumps to a frame's start and a drag past a short distance pauses and scrubs to the tick; right-click **Split Frame** cuts the frame under the pointer after the ticks already played. While the pointer is over the timeline, the status bar shows the frame and tick under it ("Frame 3, tick 4 of 10"), which is where Split Frame would cut.
 
 ## Act on several frames at once
 
