@@ -521,6 +521,12 @@ and constraints that are easy to miss when reading one code path in isolation.
   palette (none for 32-bit). A link whose original is not converted is skipped. Only 8-bit and
   32-bit are offered: 24-bit is chosen by the writer for opaque sprites. 2.0.1.0 engines force no
   alpha anywhere, index 0 included (maintainer, 2026-11-21).
+  Verified 2026-12-20: Ikemen GO forces index 0 clear and the rest opaque only for 2.0.0.0
+  (`src/image.go` `ReadPalette`); its sprite shader uses palette alpha as stored. MUGEN 1.1 does the
+  same at load (mugen-unleashed `src/sff.c` `Sff2_Load`), and its OpenGL shader (`data/indexed.frag`
+  `nearest`) uses palette alpha as stored, discarding only alpha 0; its index-0 discard is commented
+  out. MUGEN's 16-bit software renderer differs: it skips index 0 on masked draws and ignores palette
+  alpha (`src/softrender.c` `Soft_Blit`).
 - **Mask on import**: index 0 is never picked for an opaque pixel by color distance. **Keep
   mask** (indexed images) sends pixels at the image's index 0 to 0 whatever their color, so a
   black mask and black outlines stay apart. Otherwise the mask comes from alpha, or in images

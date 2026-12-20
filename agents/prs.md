@@ -34,7 +34,7 @@ related PRs in one sitting.
 
 ## Conflicts
 
-- `agents/features.md` conflicts are normal: each commit adds its entry there.
+- `agents/reference.md` conflicts are normal: each commit adds its entry there.
   Keep both entries and merge any shared sentence once.
 - When a commit restructures a control (for example swapping a body `Grid` for a
   `ScrollViewer`) and resolving it means taking that file from the PR, the earlier
@@ -47,7 +47,7 @@ related PRs in one sitting.
   any; the visual pass at 75/100/150/200% and narrow panels is the maintainer's.
 - Add xUnit tests only for pure logic (range/format math, settings checks). Do not
   invent tests for layout.
-- Keep the `features.md` entry the PR needs; update `docs/` if a user-visible
+- Keep the `reference.md` entry the PR needs; update `docs/` if a user-visible
   label, shortcut or default changes.
 
 ## Trimming

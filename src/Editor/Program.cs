@@ -73,7 +73,7 @@ internal static class Program
     /// <summary>
     /// macOS refuses to load a browser-downloaded dylib that isn't notarized ("library load
     /// disallowed by system policy"). The user already approved the exe, so the libraries we
-    /// ship beside it get the same trust. Unverified on a Mac; see agents/features.md.
+    /// ship beside it get the same trust. Unverified on a Mac; see agents/reference.md.
     /// </summary>
     [SupportedOSPlatform("macos")]
     private static void ClearQuarantine(string lib)

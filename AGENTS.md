@@ -1,7 +1,7 @@
 # Agent briefing
 
 Read this before working in the repo. Feature behavior and implementation
-notes live in `agents/features.md`; UI conventions in `agents/ui.md`; read the relevant sections before changes
+notes live in `agents/reference.md`; UI conventions in `agents/ui.md`; read the relevant sections before changes
 and keep them current. Open, unchecked work is in `agents/todo.md`. How a pull request is
 applied is in `agents/prs.md`. User documentation lives in `docs/`,
 indexed by `docs/README.md`; when a change alters what a user sees or does (menus, labels, shortcuts,
@@ -39,7 +39,7 @@ defaults, file locations, behavior), update the affected page in the same change
   MUGEN (mugen-unleashed) and Ikemen GO source (see Reference notes). When they answer a format
   or behavior question, follow them: don't invent rules, don't show data differently from how
   the engines read it, and don't ask the maintainer to decide what they already answer. Ask
-  only about what they leave open (UI, wording, workflow). Record findings in features.md.
+  only about what they leave open (UI, wording, workflow). Record findings in reference.md.
 - Give honest opinions, not agreeable ones. When asked "what do you think", pick
   one option and say why; don't drift toward the latest suggestion or defend work
   already done. Disagree plainly when a request seems worse than an alternative.
@@ -119,7 +119,7 @@ From the 2026-11-03 session on SFF v1 duplicate palettes and links:
 - Asked the maintainer to decide things the original tools already answer (how a v1 link
   picks its palette). Read the engine source and SprMaker disassembly first, then follow them.
 - Changed the v1 link palette rule (a flagged link uses the previous palette) twice from a
-  reading of engine source, though features.md records it as decided and the sprites_org
+  reading of engine source, though reference.md records it as decided and the sprites_org
   dust shows it. Don't change a recorded decision from a code reading; when a reading
   disagrees with a decision or a sample, report it and leave the code alone.
 - Recorded a rule in AGENTS.md as "settled" with "don't argue it from engine source", which
@@ -136,6 +136,10 @@ From the 2026-11-03 session on SFF v1 duplicate palettes and links:
   out of summaries until asked. List every change, extras included, before and after acting.
 - Long answers and repeated questions. Keep replies short; ask one question only when the
   references leave it open.
+- Researched an open todo question that reference.md already answered in a maintainer note. Search
+  reference.md for the topic first; if a note answers it, ask before spending time verifying it.
+- Reported a possible engine mismatch from a fallback path (MUGEN's software renderer) before
+  reading the main one (OpenGL shader). Check the path the engine normally uses before raising it.
 
 ## Project
 
@@ -156,7 +160,7 @@ looping there relaunches the player until Stop. Kernel32 calls in `Program.cs` r
 Windows. The editor is portable: everything it writes stays in its own folder
 (`AppPaths.Data` = `data/`, plus `logs/` and `themes/`), never AppData or Temp.
 Published native DLLs live in `lib/` (`Program.UseLibFolder`); on macOS the editor
-clears their download quarantine first (`Program.ClearQuarantine`, see features.md). Windows, Linux and macOS are tested.
+clears their download quarantine first (`Program.ClearQuarantine`, see reference.md). Windows, Linux and macOS are tested.
 
 ## Architecture
 
@@ -210,7 +214,7 @@ Code that depends on how Avalonia behaves inside, not on its documented API. Aft
 Avalonia upgrade, recheck each entry in the app. Add one when a workaround relies on such
 behavior; remove it once the workaround is gone.
 
-- **Bare Alt** (`MainWindow.Shortcuts.cs`, features.md Bare Alt tap): swallowing bare Alt
+- **Bare Alt** (`MainWindow.Shortcuts.cs`, reference.md Bare Alt tap): swallowing bare Alt
   assumes Avalonia's access-key handler reads Alt+letter from the letter's modifiers. Check
   that Alt+F/Alt+P open their menus, a bare tap does nothing, underlines show only while Alt
   is held, and Alt+Tab or Alt+Up/Down leave none behind.
@@ -218,7 +222,7 @@ behavior; remove it once the workaround is gone.
 ## Reference notes
 
 Read the relevant feature and implementation-note sections in
-`agents/features.md`. In particular, read **Auto Clsn2 experiments** before
+`agents/reference.md`. In particular, read **Auto Clsn2 experiments** before
 adding options to Auto Clsn2. `agents/todo.md` tracks open work not yet checked
 in the app.
 
@@ -226,3 +230,7 @@ For how the engine reads a format, check the engine source before relying on too
 docs: https://github.com/zxmarcos/mugen-unleashed (C reconstruction of MUGEN 1.1 Beta 1,
 e.g. `src/sff.c`, `src/char.c`) and https://github.com/ikemen-engine/Ikemen-GO
 (e.g. `src/image.go`). Cite the file and function when recording a finding.
+MUGEN 1.1's OpenGL sprite shaders (`data/indexed.frag`, `data/rgba.frag`) aren't in mugen-unleashed,
+which only loads them (`Gl_LoadShader`); ask the maintainer for access to a MUGEN 1.1 install's
+`data/` folder. The software renderer (`src/softrender.c`) is a 16-bit fallback, not the reference
+for how sprites look.

@@ -61,7 +61,7 @@ public sealed class SprMakerOptions
 /// safe starting point, not the tool's own defaults: lz5/rle8 and PNG32 true color (raw
 /// true color failed a MUGEN load test), with autocrop and palette dedupe off because
 /// they silently change sprites and palettes. The tool's no-option and txt2def template
-/// values are recorded in features.md; the dialog can opt into them.
+/// values are recorded in reference.md; the dialog can opt into them.
 /// </summary>
 public sealed class SprMaker2Options
 {

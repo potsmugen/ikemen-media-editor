@@ -512,7 +512,7 @@ public sealed class Settings
         /// pixel positions whose pixel data match. The dialog offers these as named choices rather
         /// than a slider, so these are the numbers behind the names. Nothing below the loosest is
         /// offered because permissive scans are slower. See "Find Similar Sprites cost and score
-        /// floor" in agents/features.md.</summary>
+        /// floor" in agents/reference.md.</summary>
         public int SimilarExactPercent { get; set; } = DefaultSimilarExact;
         /// <summary>The "Almost identical" level.</summary>
         public int SimilarNearPercent { get; set; } = DefaultSimilarNear;

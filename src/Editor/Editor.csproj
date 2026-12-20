@@ -84,7 +84,7 @@
        Settings.json is handled separately by SettingsContext, because
        SprMakerOptions/SprMaker2Options live in the Sff assembly and would not
        be covered by rooting this one. See "Trimming is only safe for XAML after
-       a JsonSerializerContext" in agents/features.md. -->
+       a JsonSerializerContext" in agents/reference.md. -->
   <ItemGroup>
     <TrimmerRootAssembly Include="ikemen-media-editor" />
   </ItemGroup>

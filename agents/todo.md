@@ -18,7 +18,7 @@ risky paths: leave out basic smoke checks (it opens, it shows, it runs without e
 - When a file opens with a popup saying something was corrected automatically, Save should be
   available right away, before any manual change. Only for corrections a popup states outright.
   Done for invalid palette alpha and links to later sprites and palettes. The audit of other cases is in
-  features.md ("Changes made on open"); decide which of them, AIR first, should warn on open.
+  reference.md ("Changes made on open"); decide which of them, AIR first, should warn on open.
 
 ### Deferred font-scale fixes (2026-12-12)
 
@@ -74,9 +74,10 @@ UI beyond the fault it fixed. What each was for, and how to redo it:
   every `NumericUpDown` to the widest value in its range, measured at its own font, through a class
   handler on the template's text presenter. Deferred for two reasons: Preferences and dialog values
   then ended at different x positions instead of lining up, and the ten Color/Adjustments boxes in
-  the Paint panel (`RBox` through `LightenBox`) declare no range, so they would have kept their
-  natural width and resized as the value's digits changed, dragging the slider column. Redo with
-  the ranges declared on those boxes first; the measuring math is a small pure function.
+  the Paint panel (`RBox` through `LightenBox`) declare no range in XAML; they get it from their
+  slider at startup (`PairSliderBox`). The patch would have left them at natural width, resizing as
+  the value's digits changed and dragging the slider column. Redo by measuring once the range is
+  set; the measuring math is a small pure function.
 - Text box text (PR 16): text in a single-line box stretched by a taller sibling in its row
   hugged the top. The dropped patch centered `TextBox` text app-wide; fix the rows that stretch
   the box rather than the control style.
@@ -114,9 +115,6 @@ Verified unless noted.
   against real sprites and the official tools.
 - Convert Color Depth: add other target depths later (24-bit, and indexed below 8-bit with a
   smaller generated palette). It offers 8-bit and 32-bit only for now.
-- Check Ikemen GO (`src/image.go`) and mugen-unleashed (`src/sff.c`) for whether SFF 2.0.1.0 forces
-  index 0 clear whatever its palette alpha. Convert Color Depth to 32-bit copies palette alpha as
-  stored, matching the editor's drawing; record the answer in features.md.
 - Add Split Selected Colors (Palettes tab), the counterpart of Merge and Update Sprites. The
   selected swatches split off into a new SFF palette; sprites using only selected colors (plus
   index 0) move to it, the rest stay. Refuse when a sprite mixes both parts, listing them.
@@ -161,7 +159,7 @@ Mouse and key conventions from other image editors (2026-11-28):
   Photoshop, Clip Studio; GIMP and Krita use Ctrl+click, but macOS sends Ctrl+click as a
   right-click, so Ctrl is out). No clash inside the app: Alt serves only Alt+Up/Down, the
   menu access keys and the refused Alt+F4. A bare Alt release no longer leaves the menu
-  open (features.md, Bare Alt tap), Alt+click included. Linux
+  open (reference.md, Bare Alt tap), Alt+click included. Linux
   window managers grab Alt+drag to move windows, so the pick must work without the drag.
   Scoped against the Subtract item above: Alt+click picks with Pencil/Eraser/Fill/Replace,
   Alt+drag stays Subtract for Select.
@@ -203,10 +201,10 @@ Mouse and key conventions from other image editors (2026-11-28):
 - Find out what Ikemen GO does with "decompress on load" (SFF node flag 1, tdata):
   whether it unpacks tdata sprites once at load or on draw, whether it honors the flag
   on every node or only compressed ones, any load-time or memory difference, and whether
-  our tdata layout matches what it reads. Notes in features.md are unverified.
+  our tdata layout matches what it reads. Notes in reference.md are unverified.
 - Save Like SprMaker 2.01 with `sprite.compress = none` writes raw sprites, which Ikemen GO refuses at
   1-7 bits (image.go `readV2`) and MUGEN 1.1 failed to load in a test (depth unknown, see
-  features.md). Not changed; decide whether to warn, and whether real sprmake2.exe output loads.
+  reference.md). Not changed; decide whether to warn, and whether real sprmake2.exe output loads.
 - Add ways to optimize SFF for size or load time. Only v2 has per-sprite format choice
   (raw, RLE8, RLE5, LZ5, PNG); v1 writes every sprite as PCX, so only palette sharing and
   cropping help there. Keep the version rules, and decide between smallest file and fastest load.
@@ -220,7 +218,7 @@ Mouse and key conventions from other image editors (2026-11-28):
 - Verify linked SFF v1 palette semantics against a compatible reader; the
   disassembly confirms the flag written, not whether the loader uses that
   palette or the link target's. Decided: a flagged link uses the previous palette like
-  any flagged sprite (see features.md, Official tools); Ikemen GO's v1 loader uses the
+  any flagged sprite (see reference.md, Official tools); Ikemen GO's v1 loader uses the
   target's, so such files look different there until converted to v2.
 - Compare our PCX encoder with SprMaker 0.97's PCX re-encoding.
 - Test the Save Like SprMaker report file and its -s/-q and -v/-q switches in
@@ -270,7 +268,7 @@ file, or that don't show at all ("DECODE FAILED"). Design only; nothing built.
 
 - Reporter's file (working/Akaza.sff, checked 2026-12-06): no data past the end of the file. Every
   sprite stored a decompressed size of w × h × 8, which our reader rejected; the engines don't.
-  Fixed as a reader change (features.md, "Decompressed size"). The rest of this design still waits
+  Fixed as a reader change (reference.md, "Decompressed size"). The rest of this design still waits
   for a sample whose sprite data really lies past the end of the file.
 - Trigger: on open, sprites with structural damage: data past the end of the file
   (`SffReader.cs`, "sprite data lies past the end of the file") and links to out-of-range
@@ -311,7 +309,7 @@ file, or that don't show at all ("DECODE FAILED"). Design only; nothing built.
   of 10, as Photoshop and Clip Studio Paint do. Suggested 2026-12-03, e.g. Off X in the frames
   table. Decide the modifier per platform, the step, and whether every NumberBox gets it or only
   the frame table and canvas panels.
-- Customizable shortcuts: see features.md "Keyboard shortcuts". It compiles, and column widths
+- Customizable shortcuts: see reference.md "Keyboard shortcuts". It compiles, and column widths
   measure at the largest of the dialog, window and tab font sizes. Left:
   - Check the "Animations tab" command fits at large font scales.
 - Audit every Copy/Paste path and give each a configurable shortcut in the Shortcuts table:
@@ -370,7 +368,7 @@ no camera move on Show, frame change or playback; cursors and box handles; statu
   rule for all of them.
 - Audit actions that open a popup or status message when they can't run (wrong selection,
   nothing open) and make them disabled, with the reason as tooltip, like the swatch menu.
-- SFF v1 character palette display (see Official tools in features.md): decide (A) draw
+- SFF v1 character palette display (see Official tools in reference.md): decide (A) draw
   sprites on 9000,0's or 0,0's palette with pal1 when the .def's .acts are loaded, as MUGEN's
   hack does, or (B) rely on the preview override; and whether an SFF opened alone looks for
   its .def. Until then old KFM and Donald show their file palettes, unlike the game.

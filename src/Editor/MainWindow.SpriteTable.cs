@@ -672,7 +672,7 @@ public partial class MainWindow
             var wanted = selectedRows.Where(row => row >= 0 && row < rows.Count)
                 .Select(row => rows[row]).ToHashSet();
             // Only touch rows that change, so a step raises few events. No BatchUpdate: Avalonia
-            // applies batched SelectedItems edits twice, leaving duplicates (features.md).
+            // applies batched SelectedItems edits twice, leaving duplicates (reference.md).
             foreach (var row in selectedItems.OfType<SpriteTableRow>().Where(r => !wanted.Contains(r)).ToList())
                 selectedItems.Remove(row);
             var current = selectedItems.OfType<SpriteTableRow>().ToHashSet();

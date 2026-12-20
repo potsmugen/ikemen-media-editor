@@ -4,7 +4,7 @@ using Xunit;
 namespace IkemenMediaEditor.Tests;
 
 /// <summary>
-/// SFF v1 link palettes on the sample files (features.md: the same-palette flag and links).
+/// SFF v1 link palettes on the sample files (reference.md: the same-palette flag and links).
 /// A flagged link uses the previous palette, an unflagged one its target's; the sprites_org
 /// dust shows it. Needs working/sprites_org.sff and the KFM samples; skips without them.
 /// </summary>

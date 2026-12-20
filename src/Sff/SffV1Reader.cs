@@ -87,7 +87,7 @@ internal static class SffV1Reader
 
     /// <summary>A sprite carries its own palette, or its subheader flag says it has none: then it uses
     /// the last palette stored before it, as MUGEN and Ikemen GO do. Header byte 32 doesn't change
-    /// that (see Official tools in features.md).</summary>
+    /// that (see Official tools in reference.md).</summary>
     private static Palette? ChoosePalette(SffFile f, Rgba[]? own, bool usePrevious)
     {
         if (usePrevious || own is null)
