@@ -56,14 +56,6 @@ UI beyond the fault it fixed. What each was for, and how to redo it:
   horizontal `ScrollViewer` with its bar in a strip underneath, kept in step by a new
   `WireStripScroll` and a `stripScrollBar` class. Deferred because it is a second copy of the
   timeline's own bar sync; extend that one instead of adding another.
-- Bottom buttons on short panels (PR 12): at a large font the Import/Export/Replace/Delete/New
-  rows at the bottom of the Sprite, Palette and Sound lists are pushed below the panel edge,
-  because the list row's minimum plus the fixed rows exceed the panel. The dropped patch wrapped
-  the filter, the column header and the list in a `ScrollViewer`, which also takes the filter and
-  header away on every long list and replaces the list's own scroll bar. Redo by letting the list
-  row shrink (`MinHeight` 0) and keeping the three-row layout. The patch's other parts (action
-  list 120 to 100, frame rows 160 to 80 and 220 to 100, the Palette scratch area as a `Grid`
-  instead of a `DockPanel`) are separate changes and can be judged on their own.
 - Paint Tools panel width (PR 13): the Paint Tools stack and the Pending Changes editor were capped
   at 210 and 320, so they ignored the width the user gives the panel. The dropped patch removed
   both caps, which let the panel shrink to its widest row and left the Eyedropper button wider
