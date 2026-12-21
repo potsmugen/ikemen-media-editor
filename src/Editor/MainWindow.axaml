@@ -2026,8 +2026,7 @@
                       <WrapPanel>
                         <Button Content="Trim Silence" Click="OnTrimSilence" Margin="{DynamicResource UiGapRightBottom}"
                                 ToolTip.Tip="Cuts silence from the start and end" />
-                        <Button x:Name="SoundTrimToSelectionButton" Content="Trim to Selection" Click="OnTrimToSelection" Margin="{DynamicResource UiGapRightBottom}"
-                                ToolTip.Tip="Keeps only the selected part" />
+                        <Button x:Name="SoundTrimToSelectionButton" Content="Trim to Selection" Click="OnTrimToSelection" Margin="{DynamicResource UiGapRightBottom}" />
                         <Button Content="Insert Silence…" Click="OnInsertSilence" Margin="{DynamicResource UiGapRightBottom}"
                                 ToolTip.Tip="Adds leading or trailing silence (or both)" />
                       </WrapPanel>

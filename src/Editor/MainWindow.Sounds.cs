@@ -155,7 +155,7 @@ public partial class MainWindow
         if (preloaded is null || !LoadSnd(path, preloaded))
         {
             StatusText.Text = $"Could not open {Path.GetFileName(path)}.";
-            await Dialogs.ShowMessage(this, "Could Not Read the Sound File", _sndError ?? "unknown problem");
+            await Dialogs.ShowError(this, "Open .snd", _sndError ?? "unknown problem");
             return;
         }
         StatusText.Text = $"Loaded {_snd!.Sounds.Count} sounds from {Path.GetFileName(path)}";
@@ -235,7 +235,7 @@ public partial class MainWindow
             else
             {
                 StatusText.Text = $"Could not save {Path.GetFileName(savePath)}.";
-                await Dialogs.ShowMessage(this, "Could Not Save the Sound File", _sndError ?? "unknown problem");
+                await Dialogs.ShowError(this, "Save", _sndError ?? "unknown problem");
             }
         }
         catch (Exception ex)
@@ -687,7 +687,7 @@ public partial class MainWindow
             // async void: an exception here has nowhere else to go — log it
             // explicitly rather than relying on it reaching AppDomain intact.
             CrashLog.Write("OnSoundSelected", ex);
-            await Dialogs.ShowMessage(this, "Something Went Wrong", ex.Message);
+            await Dialogs.ShowError(this, "Something Went Wrong", ex.Message);
         }
     }
 
@@ -755,7 +755,13 @@ public partial class MainWindow
         if (SoundStopButton is not null) SoundStopButton.IsEnabled = !multi;
 
         // Trim to Selection needs a specific waveform selection; Replace takes one .wav for one sound
-        if (SoundTrimToSelectionButton is not null) SoundTrimToSelectionButton.IsEnabled = !multi && !none && !unreadable;
+        if (SoundTrimToSelectionButton is not null)
+        {
+            bool noSelection = CurrentSound is not { } current || SelectionOn(current) is null;
+            SoundTrimToSelectionButton.IsEnabled = !multi && !none && !unreadable && !noSelection;
+            ToolTip.SetTip(SoundTrimToSelectionButton, !multi && !none && !unreadable && noSelection
+                ? "Select part of the waveform first" : "Keeps only the selected part");
+        }
         if (SoundReplaceButton is not null) SoundReplaceButton.IsEnabled = !multi && !none;
         if (SoundExportButton is not null) SoundExportButton.IsEnabled = !none;
         if (SoundDeleteButton is not null) SoundDeleteButton.IsEnabled = !none;
@@ -781,7 +787,7 @@ public partial class MainWindow
             if (CurrentSound is not { } s) return;
             if (s.Problem is not null)
             {
-                await Dialogs.ShowMessage(this, "Cannot Play", $"This sound is {s.Problem}.");
+                await Dialogs.ShowError(this, "Play", $"This sound is {s.Problem}.");
                 return;
             }
 
@@ -796,7 +802,7 @@ public partial class MainWindow
             catch (Exception ex)
             {
                 CrashLog.Write("PlayCurrent", ex);
-                await Dialogs.ShowMessage(this, "Could Not Play the Sound",
+                await Dialogs.ShowError(this, "Play",
                     $"{ex.Message}\n\nYou can still use Export and play it with any player.");
             }
         }
@@ -1075,7 +1081,7 @@ public partial class MainWindow
             {
                 var keys = string.Join(", ", duplicateKeys.Select(g => $"{g.Key.Group},{g.Key.Index}"));
                 CrashLog.Error("OnExportAllSounds", $"Cannot export duplicate sound keys: {keys}");
-                await Dialogs.ShowMessage(this, "Duplicate Sound Keys", keys);
+                await Dialogs.ShowError(this, "Export All With Manifest", keys);
                 return;
             }
 
@@ -1096,7 +1102,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             CrashLog.Write("OnExportAllSounds", ex);
-            await Dialogs.ShowMessage(this, "Export Failed", $"Export failed: {ex.Message} (see errors.log)");
+            await Dialogs.ShowError(this, "Export All With Manifest", $"Export failed: {ex.Message} (see errors.log)");
         }
     }
 
@@ -1124,14 +1130,14 @@ public partial class MainWindow
                 {
                     var message = string.Join(", ", duplicateKeys.Select(g => $"{g.Key.Group},{g.Key.Index}"));
                     CrashLog.Error("ImportAllSounds", $"{txtPath}: duplicate sound keys: {message}");
-                    await Dialogs.ShowMessage(this, "Duplicate Sound Entries", $"The manifest repeats these sound keys: {message}");
+                    await Dialogs.ShowError(this, "Import All From Manifest", $"The manifest repeats these sound keys: {message}");
                     return;
                 }
                 if (unexpectedTypes.Count > 0)
                 {
                     LogBulkProblems("ImportAllSounds", errors, []);
                     CrashLog.Error("ImportAllSounds", $"{txtPath}: unexpected entry types: {string.Join(", ", unexpectedTypes)}");
-                    await Dialogs.ShowMessage(this, "Not a Sound Export", "This manifest contains entries that are not sounds.");
+                    await Dialogs.ShowError(this, "Import All From Manifest", "This manifest contains entries that are not sounds.");
                     return;
                 }
 
@@ -1175,7 +1181,7 @@ public partial class MainWindow
                 if (changes.Count == 0 && added == 0)
                 {
                     StatusText.Text = "Nothing imported.";
-                    ShowSkipped("Some Entries Skipped", errors);
+                    ShowSkipped("Import All From Manifest", errors);
                     return;
                 }
 
@@ -1198,12 +1204,12 @@ public partial class MainWindow
                 string summary = $"Sounds: {changes.Count} replaced, {added} added";
                 if (errors.Count > 0) summary += $"; {errors.Count} error(s)";
                 StatusText.Text = summary;
-                ShowSkipped("Some Entries Skipped", errors);
+                ShowSkipped("Import All From Manifest", errors);
             }
             catch (Exception ex)
             {
                 CrashLog.Write("OnImportAllSounds", ex);
-                await Dialogs.ShowMessage(this, "Could Not Import", $"{ex.Message}\n\nDetails were written to {CrashLog.ErrorPath}");
+                await Dialogs.ShowError(this, "Import All From Manifest", $"{ex.Message}\n\nDetails were written to {CrashLog.ErrorPath}");
             }
         }
         catch (Exception ex)
@@ -1923,6 +1929,7 @@ public partial class MainWindow
         _soundSelectionOwner = null;
         if (Waveform is not null) Waveform.Selection = null;
         if (SoundSelectionText is not null) SoundSelectionText.Text = "";
+        UpdateSoundButtonStates();
     }
 
     /// <summary>Waveform drag (range so far) or plain click (null). Updates the selection text only; the waveform draws the band itself.</summary>
@@ -1932,6 +1939,7 @@ public partial class MainWindow
         _soundSelection = selection;
         _soundSelectionOwner = selection is null ? null : s;
         SoundSelectionText.Text = SelectionText(s);
+        UpdateSoundButtonStates();
     }
 
     /// <summary>Selection start, end and length in ms and samples, for the waveform panel's header; empty without one.</summary>
@@ -2400,7 +2408,7 @@ public partial class MainWindow
             // async void: an exception here has nowhere else to go — log it
             // explicitly rather than relying on it reaching AppDomain intact.
             CrashLog.Write("OnSoundCellDoubleTapped", ex);
-            await Dialogs.ShowMessage(this, "Something Went Wrong", ex.Message);
+            await Dialogs.ShowError(this, "Something Went Wrong", ex.Message);
         }
     }
 

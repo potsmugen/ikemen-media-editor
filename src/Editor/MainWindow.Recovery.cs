@@ -223,7 +223,7 @@ public partial class MainWindow
     {
         if (_recoverySnapshotFailureShown) return;
         _recoverySnapshotFailureShown = true;
-        ShowPopup("Recovery Snapshot Failed",
+        ShowPopup("Recovery",
             "Unsaved changes may not be recoverable after a crash:\n" + string.Join("\n", reasons));
     }
 
@@ -434,7 +434,7 @@ public partial class MainWindow
     {
         if (_file is null)
         {
-            ShowPopup("Palette Not Recovered", $"Recovered palette {item.Title} was not applied because its sprite file is not open.");
+            ShowPopup("Recover", $"Recovered palette {item.Title} was not applied because its sprite file is not open.");
             return;
         }
         byte[] data = File.ReadAllBytes(snapshot);

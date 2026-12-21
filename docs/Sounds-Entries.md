@@ -27,6 +27,7 @@ The edits, grouped by what they change:
 Dragging selects a range, shown in the panel header as start, end and length in milliseconds and in samples.
 Range-capable edits work on it (previews always play the whole sound), most crossfading at their edges except the fades.
 A format change, trim or insert, undo/redo, Reset, or switching sounds clears the range.
+**Trim to Selection** is available only while a range is selected.
 
 ## Edit several sounds at once
 

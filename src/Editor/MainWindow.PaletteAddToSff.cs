@@ -132,7 +132,7 @@ public partial class MainWindow
             if (indexes.Count < palettes.Count)
             {
                 CrashLog.Error("AddManyPalettesToSff", $"refused: group {group} has {indexes.Count} free numbers from {start}, {palettes.Count} needed");
-                await Dialogs.ShowMessage(this, "Cannot Add Palettes",
+                await Dialogs.ShowError(this, "Add to SFF",
                     $"Group {group} has only {indexes.Count} free numbers from {start} for {palettes.Count} palettes.");
                 return;
             }
@@ -203,7 +203,7 @@ public partial class MainWindow
         if (existing.Colors.Length != palette.Colors.Length)
         {
             CrashLog.Error("AddPaletteToSff", $"refused: {name} has {palette.Colors.Length} colors, {key} has {existing.Colors.Length}");
-            await Dialogs.ShowMessage(this, "Cannot Replace Palette",
+            await Dialogs.ShowError(this, "Add to SFF",
                 $"{name} has {palette.Colors.Length} colors and palette {key} has {existing.Colors.Length}. Pick another number.");
             return;
         }

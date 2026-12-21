@@ -47,7 +47,7 @@ public partial class MainWindow
     /// <summary>A refusal or failure the user must read. Posted, so sync code can call it
     /// without waiting for the dialog to close.</summary>
     private void ShowPopup(string title, string message) =>
-        Dispatcher.UIThread.Post(() => _ = Dialogs.ShowMessage(this, title, message), DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(() => _ = Dialogs.ShowError(this, title, message), DispatcherPriority.Background);
 
     /// <summary>Lists skipped items in a popup, like the palette batch: the first 10, then a
     /// pointer to the log. Posted, so sync code can call it without waiting.</summary>

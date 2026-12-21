@@ -249,7 +249,7 @@ public partial class MainWindow
             // async void: an exception here has nowhere else to go — log it
             // explicitly rather than relying on it reaching AppDomain intact.
             CrashLog.Write("OnSpriteCellDoubleTapped", ex);
-            await Dialogs.ShowMessage(this, "Something Went Wrong", ex.Message);
+            await Dialogs.ShowError(this, "Something Went Wrong", ex.Message);
         }
     }
 
@@ -472,7 +472,7 @@ public partial class MainWindow
             if (problem is not null)
             {
                 CrashLog.Error("Sprite palette fill", problem);
-                await Dialogs.ShowMessage(this, "Palette Fill Needs Manual Changes", problem);
+                await Dialogs.ShowError(this, "Fill Palette", problem);
                 return;
             }
             before.Clear();

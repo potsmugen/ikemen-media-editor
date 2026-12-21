@@ -429,7 +429,7 @@ public partial class MainWindow
         {
             var keys = string.Join(", ", duplicateKeys.Select(g => $"{g.Key.Group},{g.Key.Index}"));
             CrashLog.Error("ExportSoundsMany", $"Cannot export duplicate sound keys: {keys}");
-            await Dialogs.ShowMessage(this, "Duplicate Sound Keys", keys);
+            await Dialogs.ShowError(this, "Export Sounds", keys);
             return;
         }
         if (await PickFolder("Export Sounds") is not { } dir) return;

@@ -75,7 +75,7 @@ public partial class MainWindow
         if (eligible.Count == 0)
         {
             LogSkippedSprites("ExportSpritesMany", many, format);
-            await Dialogs.ShowMessage(this, "Nothing to Export", "None of the selected sprites can be exported in that format.");
+            await Dialogs.ShowError(this, "Export Sprites", "None of the selected sprites can be exported in that format.");
             return;
         }
         if (await PickFolder("Export Sprites") is not { } dir) return;
@@ -111,12 +111,12 @@ public partial class MainWindow
             }
             int skipped = many.Count - eligible.Count;
             StatusText.Text = $"Exported {eligible.Count} sprites to {dir}" + (skipped > 0 ? $", skipped {skipped} (see errors.log)" : "");
-            ShowSkipped("Sprites Skipped", skippedItems);
+            ShowSkipped("Export Sprites", skippedItems);
         }
         catch (Exception ex)
         {
             CrashLog.Write("ExportSpritesMany", ex);
-            await Dialogs.ShowMessage(this, "Export Failed", $"Export failed: {ex.Message} (see errors.log)");
+            await Dialogs.ShowError(this, "Export Sprites", $"Export failed: {ex.Message} (see errors.log)");
         }
         finally
         {
@@ -134,7 +134,7 @@ public partial class MainWindow
                 && (!options.IncludePalettes
                     || !sff.Palettes.Any(p => p.Source != PaletteSource.External)))
             {
-                await Dialogs.ShowMessage(this, "Nothing to Export",
+                await Dialogs.ShowError(this, "Export All With Manifest",
                     "There are no exportable sprites or palettes with the selected options.");
                 return;
             }
@@ -310,14 +310,14 @@ public partial class MainWindow
             {
                 var keys = string.Join(", ", duplicateKeys.Select(g => $"{g.Key.Type} {g.Key.Group},{g.Key.Index}"));
                 CrashLog.Error("ImportAllSpritesAndPalettes", $"{txtPath}: duplicate entries: {keys}");
-                await Dialogs.ShowMessage(this, "Duplicate Manifest Entries", keys);
+                await Dialogs.ShowError(this, "Import All From Manifest", keys);
                 return;
             }
             if (unexpectedTypes.Count > 0)
             {
                 LogBulkProblems("ImportAllSpritesAndPalettes", errors, []);
                 CrashLog.Error("ImportAllSpritesAndPalettes", $"{txtPath}: unexpected entry types: {string.Join(", ", unexpectedTypes)}");
-                await Dialogs.ShowMessage(this, "Not a Sprite Export", "This manifest contains entries that are not sprites or palettes.");
+                await Dialogs.ShowError(this, "Import All From Manifest", "This manifest contains entries that are not sprites or palettes.");
                 return;
             }
 
@@ -474,7 +474,7 @@ public partial class MainWindow
                 && spritesAfter.Count == spritesBefore.Count && palettesAfter.Count == palettesBefore.Count)
             {
                 StatusText.Text = "Nothing imported.";
-                ShowSkipped("Some Entries Skipped", errors);
+                ShowSkipped("Import All From Manifest", errors);
                 return;
             }
 
@@ -517,7 +517,7 @@ public partial class MainWindow
                              $"Palettes: {paletteChanges.Count} replaced, {addedPalettes} added";
             if (errors.Count > 0) summary += $"; {errors.Count} error(s)";
             StatusText.Text = summary;
-            ShowSkipped("Some Entries Skipped", errors);
+            ShowSkipped("Import All From Manifest", errors);
         }
         catch (Exception ex)
         {
@@ -537,7 +537,7 @@ public partial class MainWindow
                 }
             }
             CrashLog.Write("OnImportAllSpritesAndPalettes", ex);
-            await Dialogs.ShowMessage(this, "Could Not Import", $"{ex.Message}\n\nDetails were written to {CrashLog.ErrorPath}");
+            await Dialogs.ShowError(this, "Import All From Manifest", $"{ex.Message}\n\nDetails were written to {CrashLog.ErrorPath}");
         }
         finally
         {
@@ -574,7 +574,7 @@ public partial class MainWindow
                 .Concat(duplicatePaletteKeys.Select(g => $"palette {g.Key.Group},{g.Key.Index}"));
             var message = string.Join(", ", conflicts);
             CrashLog.Error("ExportAllSpritesAndPalettes", $"Cannot export duplicate keys: {message}");
-            await Dialogs.ShowMessage(this, "Cannot Export Duplicate Keys", message);
+            await Dialogs.ShowError(this, "Export All With Manifest", message);
             return;
         }
         var canvas = options.PadCanvas ? CommonCanvas(eligible) : default;
@@ -619,12 +619,12 @@ public partial class MainWindow
                     + (skipped > 0 ? $", skipped {skipped} (see errors.log)" : "")
                 : $"Exported {written} sprites to {dir}"
                     + (skipped > 0 ? $", skipped {skipped} (see errors.log)" : "");
-            ShowSkipped("Sprites Skipped", skippedItems);
+            ShowSkipped("Export All With Manifest", skippedItems);
         }
         catch (Exception ex)
         {
             CrashLog.Write("ExportAllSpritesAndPalettes", ex);
-            await Dialogs.ShowMessage(this, "Export Failed", $"Export failed: {ex.Message} (see errors.log)");
+            await Dialogs.ShowError(this, "Export All With Manifest", $"Export failed: {ex.Message} (see errors.log)");
         }
         finally
         {

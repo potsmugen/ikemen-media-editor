@@ -150,7 +150,7 @@ public partial class MainWindow
             var chosen = SelectedPalettesInOrder();
             if (chosen.Count < 2)
             {
-                await Dialogs.ShowMessage(this, "Combine Palettes", "Select two or more palettes in the list (Ctrl or Shift-click).");
+                await Dialogs.ShowError(this, "Combine Palettes", "Select two or more palettes in the list (Ctrl or Shift-click).");
                 return;
             }
             if (!await SettlePendingColorAdjust()) return;
@@ -170,7 +170,7 @@ public partial class MainWindow
             catch (InvalidOperationException ex)
             {
                 CrashLog.Error("OnCombinePalettes", ex.Message);
-                await Dialogs.ShowMessage(this, "Combine Palettes", "No colors are left.");
+                await Dialogs.ShowError(this, "Combine Palettes", "No colors are left.");
                 return;
             }
             AddTempPalette(new Palette { Colors = result.Colors }, "combine palettes");
@@ -197,14 +197,14 @@ public partial class MainWindow
             var chosen = SelectedPalettesInOrder();
             if (chosen.Count < 2)
             {
-                await Dialogs.ShowMessage(this, "Merge Palettes", "Select two or more palettes in the list (Ctrl or Shift-click).");
+                await Dialogs.ShowError(this, "Merge Palettes", "Select two or more palettes in the list (Ctrl or Shift-click).");
                 return;
             }
             var embedded = chosen.Where(p => p.Source == PaletteSource.Embedded).ToList();
             if (embedded.Count == 0)
             {
                 CrashLog.Error("OnMergePalettes", "refused: no SFF palette selected");
-                await Dialogs.ShowMessage(this, "Cannot Merge Palettes", "Select at least one SFF palette.");
+                await Dialogs.ShowError(this, "Merge Palettes", "Select at least one SFF palette.");
                 return;
             }
             bool v1 = SffVersions.IsV1(file.Version);
@@ -213,7 +213,7 @@ public partial class MainWindow
             if (candidates.Count == 0)
             {
                 CrashLog.Error("OnMergePalettes", "refused: every selected SFF palette is a link");
-                await Dialogs.ShowMessage(this, "Cannot Merge Palettes", "Every selected SFF palette is a link. Unlink one first.");
+                await Dialogs.ShowError(this, "Merge Palettes", "Every selected SFF palette is a link. Unlink one first.");
                 return;
             }
             // A float or stroke session must become pixels before the merge remaps them
@@ -226,7 +226,7 @@ public partial class MainWindow
                 foreach (string item in users.Blocked) CrashLog.Error("Merge palettes", "refused: " + item);
                 string shown = string.Join("\n", users.Blocked.Take(10));
                 if (users.Blocked.Count > 10) shown += $"\n…and {users.Blocked.Count - 10} more (see errors.log).";
-                await Dialogs.ShowMessage(this, "Cannot Merge Palettes", "These sprites cannot be remapped:\n" + shown);
+                await Dialogs.ShowError(this, "Merge Palettes", "These sprites cannot be remapped:\n" + shown);
                 return;
             }
             var padOf = DetectPadding(chosen);
@@ -236,7 +236,7 @@ public partial class MainWindow
             {
                 string msg = $"These palettes use {count} colors; a palette holds 256.";
                 CrashLog.Error("OnMergePalettes", "refused: " + msg);
-                await Dialogs.ShowMessage(this, "Cannot Merge Palettes", msg);
+                await Dialogs.ShowError(this, "Merge Palettes", msg);
                 return;
             }
             int initial = into is not null && candidates.Contains(into) ? candidates.IndexOf(into) : 0;
@@ -253,14 +253,14 @@ public partial class MainWindow
             catch (InvalidOperationException ex)
             {
                 CrashLog.Error("OnMergePalettes", ex.Message);
-                await Dialogs.ShowMessage(this, "Merge Palettes", "No colors are left.");
+                await Dialogs.ShowError(this, "Merge Palettes", "No colors are left.");
                 return;
             }
             if (MergeColorCount(result) > 256)
             {
                 string msg = $"These palettes use {MergeColorCount(result)} colors; a palette holds 256.";
                 CrashLog.Error("OnMergePalettes", "refused: " + msg);
-                await Dialogs.ShowMessage(this, "Cannot Merge Palettes", msg);
+                await Dialogs.ShowError(this, "Merge Palettes", msg);
                 return;
             }
 

@@ -103,12 +103,12 @@ public partial class MainWindow
         catch (Exception ex)
         {
             CrashLog.Write("LoadSessionFile", ex);
-            await Dialogs.ShowMessage(this, "Could Not Read the Session", ex.Message);
+            await Dialogs.ShowError(this, "Load Session", ex.Message);
             return;
         }
         if (session is null || session.Tabs.Count == 0)
         {
-            await Dialogs.ShowMessage(this, "Could Not Read the Session", $"{Path.GetFileName(path)} has no tabs.");
+            await Dialogs.ShowError(this, "Load Session", $"{Path.GetFileName(path)} has no tabs.");
             return;
         }
 
@@ -146,7 +146,7 @@ public partial class MainWindow
         StatusText.Text = $"Loaded session {Path.GetFileName(path)}"
             + (missing.Count > 0 ? $". {missing.Count} missing file{(missing.Count == 1 ? "" : "s")}" : "");
         if (missing.Count > 0)
-            await Dialogs.ShowMessage(this, "Some Session Files Are Missing",
+            await Dialogs.ShowError(this, "Load Session",
                 "These files were not found and were skipped:\n" + string.Join("\n", missing));
     }
 
@@ -168,9 +168,9 @@ public partial class MainWindow
         }
         if (Exists(tab.Sff)) OpenFile(tab.Sff!, recordRecent: false, loaded: await ReadSffInBackgroundAsync(tab.Sff!));
         if (Exists(tab.Air) && !LoadAnimationSource(tab.Air!))
-            ShowPopup("Could Not Read the Animation File", $"{Path.GetFileName(tab.Air)}: {_airError ?? "unknown problem"}");
+            ShowPopup("Load Session", $"{Path.GetFileName(tab.Air)}: {_airError ?? "unknown problem"}");
         if (Exists(tab.Snd) && !LoadSnd(tab.Snd!, await ReadSndInBackgroundAsync(tab.Snd!)))
-            ShowPopup("Could Not Open File", $"Could not open {Path.GetFileName(tab.Snd)}: {_sndError ?? "unknown problem"}");
+            ShowPopup("Load Session", $"Could not open {Path.GetFileName(tab.Snd)}: {_sndError ?? "unknown problem"}");
         var palettes = tab.Palettes.Where(Exists).ToList();
         if (palettes.Count > 0 && _file is null)
             await ImportPaletteFiles(palettes.Select(p => (Path.GetFileName(p), (string?)p)).ToList());

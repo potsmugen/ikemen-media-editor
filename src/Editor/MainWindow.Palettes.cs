@@ -675,7 +675,7 @@ public partial class MainWindow
             catch (Exception ex)
             {
                 CrashLog.Write("OnOpenScratchImage", ex);
-                await Dialogs.ShowMessage(this, "Could Not Open Image", ex.Message);
+                await Dialogs.ShowError(this, "Open Image", ex.Message);
             }
         }
         catch (Exception ex)
@@ -1276,7 +1276,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             var indices = ReorderSelection(view, pal);
             if (indices is null)
             {
-                await Dialogs.ShowMessage(this, "Sort Colors",
+                await Dialogs.ShowError(this, "Sort Colors",
                     "Select at least two colors besides index 0. Only a manual sort moves index 0.");
                 return;
             }
@@ -1392,7 +1392,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             if (all is null) return;
             if (all == true)
             {
-                await ApplyColorReorderMany(pal, indices, order, updateSprites, others, doneText);
+                await ApplyColorReorderMany(pal, indices, order, updateSprites, others, title, doneText);
                 return;
             }
         }
@@ -1427,7 +1427,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         StatusText.Text = $"{doneText}; updated {sprites} sprite{(sprites == 1 ? "" : "s")}"
             + (skipped.Count > 0 ? $"; skipped {skipped.Count}." : ".");
         if (skipped.Count > 0)
-            await Dialogs.ShowMessage(this, "Sprites Not Updated", string.Join("\n", skipped));
+            await Dialogs.ShowError(this, title, string.Join("\n", skipped));
     }
 
     /// <summary>
@@ -1480,7 +1480,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
     /// undo step. Each palette's own sprites follow. Palettes too short for the slots are skipped and listed.
     /// </summary>
     private async Task ApplyColorReorderMany(Palette pal, List<int> indices, int[] order, bool updateSprites,
-        IReadOnlyList<Palette> others, string doneText)
+        IReadOnlyList<Palette> others, string title, string doneText)
     {
         // Other palettes can't join the pending slider session, so it commits first and the reorder is its own step
         CommitPendingColorAdjust();
@@ -1527,9 +1527,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             + (skipped > 0 ? $"; skipped {skipped}." : ".");
         if (skipped > 0)
         {
-            string title = skippedPalettes.Count == 0 ? "Sprites Not Updated"
-                : skippedSprites.Count == 0 ? "Palettes Skipped" : "Palettes and Sprites Skipped";
-            await Dialogs.ShowMessage(this, title, string.Join("\n", skippedPalettes.Concat(skippedSprites)));
+            await Dialogs.ShowError(this, title, string.Join("\n", skippedPalettes.Concat(skippedSprites)));
         }
     }
 
@@ -2536,7 +2534,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             // async void: an exception here has nowhere else to go — log it
             // explicitly rather than relying on it reaching AppDomain intact.
             CrashLog.Write("OnPaletteCellDoubleTapped", ex);
-            await Dialogs.ShowMessage(this, "Something Went Wrong", ex.Message);
+            await Dialogs.ShowError(this, "Something Went Wrong", ex.Message);
         }
     }
 
@@ -2551,13 +2549,13 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             if (palette.Source != PaletteSource.Embedded)
             {
                 CrashLog.Error("OnPaletteLinkCellDoubleTapped", $"refused external palette {palette.Describe()}");
-                await Dialogs.ShowMessage(this, "Cannot Link or Merge Palette", "Only embedded SFF v2 palettes can be linked or merged.");
+                await Dialogs.ShowError(this, "Link or Merge Palette", "Only embedded SFF v2 palettes can be linked or merged.");
                 return;
             }
             if (SffVersions.IsV1(file.Version))
             {
                 CrashLog.Error("OnPaletteLinkCellDoubleTapped", "refused SFF v1 palette link or merge: SFF v1 has no palette link table");
-                await Dialogs.ShowMessage(this, "Cannot Link or Merge Palette", "Palette links and merges are available only in SFF v2.");
+                await Dialogs.ShowError(this, "Link or Merge Palette", "Palette links and merges are available only in SFF v2.");
                 return;
             }
 
@@ -2693,13 +2691,13 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         if (!file.Palettes.Contains(target))
         {
             CrashLog.Error("Palette merging", "refused target that is no longer in the palette table");
-            await Dialogs.ShowMessage(this, "Cannot Merge Palettes", "The target palette is no longer in the palette table.");
+            await Dialogs.ShowError(this, "Merge Palettes", "The target palette is no longer in the palette table.");
             return;
         }
         if (PaletteShareTargetError(file, source, target) is { } error)
         {
             CrashLog.Error("Palette merging", $"refused {PaletteDisplayName(file, source)} into {PaletteDisplayName(file, target)}: {error}");
-            await Dialogs.ShowMessage(this, "Cannot Merge Palettes", error);
+            await Dialogs.ShowError(this, "Merge Palettes", error);
             return;
         }
 
@@ -2771,26 +2769,26 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             if (target.Source != PaletteSource.Embedded)
             {
                 CrashLog.Error("Palette linking", $"refused external target {target.Describe()}");
-                await Dialogs.ShowMessage(this, "Cannot Link Palette", "Only embedded SFF v2 palettes can be linked.");
+                await Dialogs.ShowError(this, "Link Palette", "Only embedded SFF v2 palettes can be linked.");
                 return;
             }
             if (file.Palettes.IndexOf(target) > file.Palettes.IndexOf(source))
             {
                 CrashLog.Error("Palette linking", $"refused {PaletteDisplayName(file, source)} to later palette {PaletteDisplayName(file, target)}");
-                await Dialogs.ShowMessage(this, "Cannot Link to Later Palette",
+                await Dialogs.ShowError(this, "Link Palette",
                     $"Palette {PaletteDisplayName(file, target)} appears after {PaletteDisplayName(file, source)} in the palette list. Choose an earlier palette.");
                 return;
             }
             if (target.LinksTo is not null)
             {
                 CrashLog.Error("Palette linking", $"refused linked target {PaletteDisplayName(file, target)}");
-                await Dialogs.ShowMessage(this, "Cannot Link to a Linked Palette", "Choose an embedded palette that is not already linked.");
+                await Dialogs.ShowError(this, "Link Palette", "Choose an embedded palette that is not already linked.");
                 return;
             }
             if (PaletteShareTargetError(file, source, target) is { } error)
             {
                 CrashLog.Error("Palette linking", $"refused {PaletteDisplayName(file, source)} to {PaletteDisplayName(file, target)}: {error}");
-                await Dialogs.ShowMessage(this, "Cannot Link Palette", error);
+                await Dialogs.ShowError(this, "Link Palette", error);
                 return;
             }
             if (ReferenceEquals(source.LinksTo, target))
@@ -3295,7 +3293,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             ShowStandalonePalette(_standalonePalettes[selectedExisting]);
         }
         if (errors.Count > 0)
-            await Dialogs.ShowMessage(this, "Some Palettes Could Not Be Read", string.Join("\n", errors));
+            await Dialogs.ShowError(this, "Import Palettes", string.Join("\n", errors));
     }
 
     /// <summary>
@@ -3444,7 +3442,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         catch (Exception ex)
         {
             CrashLog.Write("SaveStandalonePaletteAs", ex);
-            await Dialogs.ShowMessage(this, "Could Not Save the Palette", ex.Message);
+            await Dialogs.ShowError(this, "Save Palette", ex.Message);
         }
     }
 
@@ -3495,7 +3493,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         catch (Exception ex)
         {
             CrashLog.Write("SavePaletteDocument", ex);
-            await Dialogs.ShowMessage(this, "Could Not Save the Palette", ex.Message);
+            await Dialogs.ShowError(this, "Save Palette", ex.Message);
             return false;
         }
     }
@@ -3563,7 +3561,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         catch (Exception ex)
         {
             CrashLog.Write("OnExportPalette", ex);
-            await Dialogs.ShowMessage(this, "Could Not Export the Palette", ex.Message);
+            await Dialogs.ShowError(this, "Export Palette", ex.Message);
         }
     }
 

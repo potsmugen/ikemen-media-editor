@@ -157,7 +157,7 @@ public partial class MainWindow
             if (importedNow.Count == 0)
             {
                 StatusText.Text = "No actions imported" + (skipped.Count > 0 ? $", skipped {skipped.Count} (see errors.log)" : "") + ".";
-                ShowSkipped("Actions Skipped", skipped.Select(n => $"Action {n} (number already used)").ToList());
+                ShowSkipped("Import Actions", skipped.Select(n => $"Action {n} (number already used)").ToList());
                 return;
             }
 
@@ -184,7 +184,7 @@ public partial class MainWindow
             if (skipped.Count > 0) summary += $", skipped {skipped.Count} (see errors.log)";
             StatusText.Text = summary + ".";
             CrashLog.Trace($"[actions] imported {importedNow.Count} from {name}; replaced: {string.Join(", ", replaced)}");
-            ShowSkipped("Actions Skipped", skipped.Select(n => $"Action {n} (number already used)").ToList());
+            ShowSkipped("Import Actions", skipped.Select(n => $"Action {n} (number already used)").ToList());
         }
         catch (Exception ex)
         {

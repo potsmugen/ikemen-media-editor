@@ -77,15 +77,26 @@ Punctuation (https://plugins.jetbrains.com/docs/intellij/punctuation.html)
   open"), say why, e.g. by switching the tip while disabled ("Available for
   true-color sprites only.").
 - Actions that can't run: disable them when the reason is easy to see from the selection or the
-  open file (nothing open, too few items selected, wrong kind of palette, SFF version), with the reason
-  as the tooltip. When the reason is state the user can't see (a sprite's pixels, link or inherited
-  palette, a broken sound) or only shows after a choice, keep the action enabled and explain when it's
-  used, in the status bar rather than a popup. A popup that lists items stays a popup until there is a
-  non-modal place for lists. Sources: JetBrains avoids modal message boxes for errors
-  (https://plugins.jetbrains.com/docs/intellij/notifications.html); Microsoft: disable only when users
-  can easily deduce why (https://learn.microsoft.com/en-au/windows/win32/uxguide/top-violations,
-  "Reconsider disabled controls"); Nielsen Norman Group: use disabled controls sparingly and explain
-  why (https://www.nngroup.com/videos/why-disabled-buttons-hurt-ux-and-how-to-fix-them/).
+  open file (nothing open, too few items selected, wrong kind of palette, SFF version, a sound the list
+  marks `unreadable`), with the reason as the tooltip. When the reason is state the user can't see (a
+  sprite's pixels, link or inherited palette) or only shows after a choice, keep the action enabled and
+  explain in a popup when it's used. The status bar reports what happened, not what didn't: results,
+  counts and partial successes ("Sorted 10, skipped 2"); list skipped items in a popup when the user
+  needs them. Repeated or continuous input (nudge keys, drags, held shortcuts) never pops up: at a limit
+  it clamps quietly. A non-modal toast inside the window (GNOME HIG, Dialogs; KDE HIG, Communicating
+  status changes) could later replace popups for minor refusals; the editor has none yet. Sources:
+  Microsoft: status bars are easy to overlook and must not carry crucial information
+  (https://learn.microsoft.com/en-us/windows/win32/uxguide/ctrl-status-bars); Visual Studio: the status
+  bar is not used alone
+  (https://learn.microsoft.com/en-us/visualstudio/extensibility/ux-guidelines/notifications-and-progress-for-visual-studio);
+  Microsoft: disable only when users can easily deduce why
+  (https://learn.microsoft.com/en-au/windows/win32/uxguide/top-violations, "Reconsider disabled
+  controls"); Nielsen Norman Group: use disabled controls sparingly and explain why
+  (https://www.nngroup.com/videos/why-disabled-buttons-hurt-ux-and-how-to-fix-them/).
+- Popup wording (Windows UX Guide, Error Messages, https://learn.microsoft.com/windows/win32/uxguide/mess-error):
+  the title names the command or feature the popup came from ("Link Sprite", "Export All With Manifest"),
+  never the problem; the message states the problem in plain words, then the cause or fix. Problems use
+  `Dialogs.ShowError` (Close button); OK (`ShowMessage`) is for information only.
 - Content that doesn't fit: every control must be visible at the default window size, Font and Button
   scale and panel widths. Below that, content scrolls in a `ScrollStrip` (`ScrollStrip.cs`), whose
   scroll bar sits in its own strip beside the content, so it never covers controls. The bar exists only

@@ -105,7 +105,7 @@ public partial class App : Application
                 window.Activate();
 
                 if (Settings.UnreadableBackupPath is { } badSettings)
-                    await Dialogs.ShowMessage(window, "Settings Could Not Be Read",
+                    await Dialogs.ShowError(window, "Settings",
                         $"settings.json has an error, so the editor started with default settings. "
                         + $"Your file was kept as {Path.GetFileName(badSettings)} in the data folder; fix it and rename it back "
                         + $"to settings.json while the editor is closed.\n\n{Settings.UnreadableReason}");

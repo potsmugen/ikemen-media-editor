@@ -101,7 +101,7 @@ public partial class MainWindow
             if (imported.Count == 0)
             {
                 StatusText.Text = $"No actions imported, skipped {skipped.Count} (see errors.log).";
-                ShowSkipped("Actions Skipped", skipped);
+                ShowSkipped("Import Actions from Project", skipped);
                 return;
             }
 
@@ -129,7 +129,7 @@ public partial class MainWindow
             if (skipped.Count > 0) summary += $", skipped {skipped.Count} (see errors.log)";
             StatusText.Text = summary + ".";
             CrashLog.Trace($"[actions] imported {imported.Count} from {sourceName} ({choice}): {string.Join(", ", imported.Select(a => a.Number))}");
-            ShowSkipped("Actions Skipped", skipped);
+            ShowSkipped("Import Actions from Project", skipped);
         }
         catch (Exception ex)
         {

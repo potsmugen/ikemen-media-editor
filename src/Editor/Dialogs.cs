@@ -206,6 +206,10 @@ public static partial class Dialogs
     public static Task ShowMessage(Window owner, string title, string message) =>
         Show<object?>(owner, title, message, [("OK", null)]);
 
+    /// <summary>A problem the user must read: Close, not OK, since the problem is not OK (Windows UX Guide, Error Messages)</summary>
+    public static Task ShowError(Window owner, string title, string message) =>
+        Show<object?>(owner, title, message, [("Close", null)]);
+
     /// <summary>A message with OK (the default) and one extra button; true when the extra one was clicked.</summary>
     public static Task<bool> ShowMessageWithAction(Window owner, string title, string message, string action) =>
         Show(owner, title, message, [("OK", false), (action, true)]);
@@ -4842,7 +4846,7 @@ public static partial class Dialogs
             catch (Exception ex)
             {
                 CrashLog.Write("Preferences.BackgroundBrowse", ex);
-                await ShowMessage(dialog, "Could Not Open Image", ex.Message);
+                await ShowError(dialog, "Open Image", ex.Message);
             }
         };
 
@@ -4916,7 +4920,7 @@ public static partial class Dialogs
             catch (Exception ex)
             {
                 CrashLog.Write("Preferences.CrosshairBrowse", ex);
-                await ShowMessage(dialog, "Could Not Open Image", ex.Message);
+                await ShowError(dialog, "Open Image", ex.Message);
             }
         };
 

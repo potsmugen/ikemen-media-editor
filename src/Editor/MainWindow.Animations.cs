@@ -128,7 +128,7 @@ public partial class MainWindow
             // async void: an exception here has nowhere else to go — log it
             // explicitly rather than relying on it reaching AppDomain intact.
             CrashLog.Write("OnOpenAir", ex);
-            await Dialogs.ShowMessage(this, "Could Not Open the Animation File", ex.Message);
+            await Dialogs.ShowError(this, "Open .air or .def", ex.Message);
         }
     }
 
@@ -139,7 +139,7 @@ public partial class MainWindow
         if (!LoadAnimationSource(path))
         {
             CrashLog.Trace("OnOpenAir: LoadAir failed");
-            await Dialogs.ShowMessage(this, "Could Not Read the Animation File", _airError ?? "unknown problem");
+            await Dialogs.ShowError(this, "Open .air or .def", _airError ?? "unknown problem");
             return;
         }
         CrashLog.Trace("OnOpenAir: LoadAir finished ok");
@@ -394,7 +394,7 @@ public partial class MainWindow
                 ReportClsnRewrite(linted, encoding);
             }
             else if (_airError is not null)
-                await Dialogs.ShowMessage(this, _airEmbeddedInDef ? "Could Not Save the Definition" : "Could Not Save the Animation File", _airError);
+                await Dialogs.ShowError(this, "Save", _airError);
         }
         catch (Exception ex)
         {
@@ -1710,7 +1710,7 @@ public partial class MainWindow
             // async void: an exception here has nowhere else to go — log it
             // explicitly rather than relying on it reaching AppDomain intact.
             CrashLog.Write("OnAutoHurtBoxes", ex);
-            await Dialogs.ShowMessage(this, "Could Not Generate Clsn Boxes", ex.Message);
+            await Dialogs.ShowError(this, "Auto Clsn", ex.Message);
         }
     }
 

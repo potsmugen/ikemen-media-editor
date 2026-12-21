@@ -230,7 +230,7 @@ public partial class MainWindow
             var available = DepthsForAll(file, palettes);
             if (available.Length == 0)
             {
-                await Dialogs.ShowMessage(this, "Convert Depth", one
+                await Dialogs.ShowError(this, "Convert Palette Depth", one
                     ? "No different supported depth fits this palette's sprites."
                     : "No supported depth fits the sprites of every selected palette.");
                 return;
@@ -251,7 +251,7 @@ public partial class MainWindow
             var changing = palettes.Where(p => p.Colors.Length != colors.Value).ToList();
             if (changing.Count == 0 || !changing.All(p => PaletteDepth.CanConvert(file, p, colors.Value)))
             {
-                await Dialogs.ShowMessage(this, "Convert Depth", one
+                await Dialogs.ShowError(this, "Convert Palette Depth", one
                     ? "This palette no longer fits the selected depth."
                     : "A selected palette no longer fits the selected depth.");
                 return;
@@ -386,7 +386,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             CrashLog.Write("ExportPalettesMany", ex);
-            await Dialogs.ShowMessage(this, "Could Not Export the Palettes", ex.Message);
+            await Dialogs.ShowError(this, "Export Palettes", ex.Message);
         }
     }
 

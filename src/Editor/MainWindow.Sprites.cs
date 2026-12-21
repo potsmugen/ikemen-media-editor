@@ -381,7 +381,7 @@ public partial class MainWindow
         if (file.PositionOf(target) > file.PositionOf(sprite))
         {
             CrashLog.Error("Sprite linking", $"refused {sprite.Group},{sprite.Index} to later sprite {target.Group},{target.Index}");
-            await Dialogs.ShowMessage(this, "Cannot Link to Later Sprite",
+            await Dialogs.ShowError(this, "Link Sprite",
                 $"Sprite {target.Group},{target.Index} appears after {sprite.Group},{sprite.Index} in the sprite list. Choose an earlier sprite.");
             return;
         }
@@ -581,7 +581,7 @@ public partial class MainWindow
             long maxY = Math.Min((long)int.MaxValue, selected.Min(sprite => (long)SpriteAxisMax - sprite.AxisY));
             if (minX > maxX || minY > maxY)
             {
-                await Dialogs.ShowMessage(this, "Cannot Shift Axes", "The selected sprites cannot all be shifted into the permitted axis range.");
+                await Dialogs.ShowError(this, "Shift Axes", "The selected sprites cannot all be shifted into the permitted axis range.");
                 return;
             }
 
@@ -642,17 +642,17 @@ public partial class MainWindow
             var selected = SelectedSpriteTargets();
             if (selected.Count == 0) return;
             int step = _nudgePixels;
-            var (dx, dy, direction) = arrow switch
+            var (dx, dy) = arrow switch
             {
-                Key.Left => (step, 0, "left"),
-                Key.Right => (-step, 0, "right"),
-                Key.Up => (0, step, "up"),
-                _ => (0, -step, "down"),
+                Key.Left => (step, 0),
+                Key.Right => (-step, 0),
+                Key.Up => (0, step),
+                _ => (0, -step),
             };
             if (selected.Any(s => (long)s.AxisX + dx < SpriteAxisMin || (long)s.AxisX + dx > SpriteAxisMax
                 || (long)s.AxisY + dy < SpriteAxisMin || (long)s.AxisY + dy > SpriteAxisMax))
             {
-                StatusText.Text = $"The selected sprites cannot move further {direction}.";
+                // At the axis limit the nudge just stops, like a slider at its end
                 return;
             }
 
@@ -719,7 +719,7 @@ public partial class MainWindow
             {
                 CrashLog.Error("Set Sprite Axis", $"refused position {positionLabel} for sprites outside the permitted axis range: "
                     + string.Join(", ", outOfRange.Select(item => $"{item.Sprite.Group},{item.Sprite.Index} ({item.X},{item.Y})")));
-                await Dialogs.ShowMessage(this, "Cannot Set Axis", $"Cannot set axis position: {outOfRange.Count} selected sprite(s) exceed the permitted axis range.");
+                await Dialogs.ShowError(this, "Set Axis", $"Cannot set axis position: {outOfRange.Count} selected sprite(s) exceed the permitted axis range.");
                 return;
             }
             if (before.SequenceEqual(after)) return;
@@ -847,7 +847,7 @@ public partial class MainWindow
             if (SpriteAlign.Prepare(onion) is not { } reference)
             {
                 CrashLog.Error("Align With Onion Skin", $"refused: onion sprite {onionKey} has no visible pixels");
-                await Dialogs.ShowMessage(this, "Cannot Align", $"Sprite {onionKey} (the onion skin) has no visible pixels.");
+                await Dialogs.ShowError(this, "Align With Onion Skin", $"Sprite {onionKey} (the onion skin) has no visible pixels.");
                 return;
             }
             if (!TryBeginBusy()) return;
@@ -895,7 +895,7 @@ public partial class MainWindow
         }
 
         foreach (var item in skipped) CrashLog.Error("Align With Onion Skin", item);
-        ShowSkipped("Not Aligned", skipped);
+        ShowSkipped("Align With Onion Skin", skipped);
 
         string match = lastMove.Percent is { } p ? $" ({p}% match)" : "";
         if (after.Count > 0)
@@ -1046,24 +1046,24 @@ public partial class MainWindow
             var sprite = selected[0];
             if (sprite.Indexed is null && sprite.Direct is null)
             {
-                await Dialogs.ShowMessage(this, "Cannot Import Palette", "This sprite has no pixels for a palette to map.");
+                await Dialogs.ShowError(this, "Import Palette", "This sprite has no pixels for a palette to map.");
                 return;
             }
             var current = sprite.Palette;
             if (sprite.Indexed is not null && current is null)
             {
-                await Dialogs.ShowMessage(this, "Cannot Import Palette", "This sprite has no palette. Give it a palette first.");
+                await Dialogs.ShowError(this, "Import Palette", "This sprite has no palette. Give it a palette first.");
                 return;
             }
             bool v1 = SffVersions.IsV1(file.Version);
             if (v1 && sprite.SharesWith is not null)
             {
-                await Dialogs.ShowMessage(this, "Cannot Import Palette", "This sprite links to another sprite and cannot carry its own palette. Unlink it first.");
+                await Dialogs.ShowError(this, "Import Palette", "This sprite links to another sprite and cannot carry its own palette. Unlink it first.");
                 return;
             }
             if (v1 && (current!.Source != PaletteSource.Embedded || file.PaletteCanBeMadeUnique(sprite)))
             {
-                await Dialogs.ShowMessage(this, "Cannot Import Palette", "This sprite still uses a palette inherited from another sprite. Set its Palette field to Own first, then import the file.");
+                await Dialogs.ShowError(this, "Import Palette", "This sprite still uses a palette inherited from another sprite. Set its Palette field to Own first, then import the file.");
                 return;
             }
 
@@ -1077,7 +1077,7 @@ public partial class MainWindow
             if (files[0].TryGetLocalPath() is not { } path)
             {
                 CrashLog.Error("OnImportPaletteIntoSprite", $"{files[0].Name}: selected file has no local path");
-                await Dialogs.ShowMessage(this, "Could Not Import Palette", "The selected file has no local path.");
+                await Dialogs.ShowError(this, "Import Palette", "The selected file has no local path.");
                 return;
             }
 
@@ -1086,7 +1086,7 @@ public partial class MainWindow
             catch (Exception ex)
             {
                 CrashLog.Write($"OnImportPaletteIntoSprite {path}", ex);
-                await Dialogs.ShowMessage(this, "Could Not Import Palette", $"{Path.GetFileName(path)}: {ex.Message}");
+                await Dialogs.ShowError(this, "Import Palette", $"{Path.GetFileName(path)}: {ex.Message}");
                 return;
             }
 
@@ -1177,7 +1177,7 @@ public partial class MainWindow
         {
             if (current is null || current.Source != PaletteSource.Embedded || file.PaletteCanBeMadeUnique(sprite))
             {
-                await Dialogs.ShowMessage(this, "Palette", "Set this sprite's Palette field to Own before using an external palette in SFF v1.");
+                await Dialogs.ShowError(this, "Palette", "Set this sprite's Palette field to Own before using an external palette in SFF v1.");
                 return false;
             }
             var prepared = await PreparePaletteForSprite(sprite, chosen.Colors, file.Version);
@@ -1340,7 +1340,7 @@ public partial class MainWindow
     {
         if (SffVersions.IsV1(file.Version) && sprite.SharesWith is not null)
         {
-            ShowPopup("Linked Sprite", "A linked sprite's palette cannot be changed; unlink it first.");
+            ShowPopup("Palette", "A linked sprite's palette cannot be changed; unlink it first.");
             return;
         }
         var previous = file.PreviousPalette(sprite);
@@ -1365,7 +1365,7 @@ public partial class MainWindow
         if (!file.PaletteCanBeMadeUnique(sprite))
         {
             if (sprite.Palette is not null && SffVersions.IsV1(file.Version) && sprite.SharesWith is not null)
-                ShowPopup("Linked Sprite", "A linked sprite cannot carry its own palette; unlink it first.");
+                ShowPopup("Palette", "A linked sprite cannot carry its own palette; unlink it first.");
             else
                 StatusText.Text = sprite.Palette is null ? "This sprite has no palette."
                     : $"{sprite.Group},{sprite.Index}'s palette is already its own.";
@@ -1539,7 +1539,7 @@ public partial class MainWindow
                 skipped.Add(n);
                 if (++n > 65535)
                 {
-                    await Dialogs.ShowMessage(this, "No Free Numbers",
+                    await Dialogs.ShowError(this, "Import Sprites",
                         $"Group {choices.Group} has no free number left for all {built.Count} {what}.");
                     return false;
                 }
@@ -1617,13 +1617,13 @@ public partial class MainWindow
             catch (Exception ex)
             {
                 CrashLog.Write("OnAddSpriteSheet", ex);
-                await Dialogs.ShowMessage(this, "Could Not Read the Sheet", ex.Message);
+                await Dialogs.ShowError(this, "Import from Sheet", ex.Message);
                 return;
             }
 
             if (layout.Count == 0)
             {
-                await Dialogs.ShowMessage(this, "No Sprites Found",
+                await Dialogs.ShowError(this, "Import from Sheet",
                     $"{name} has nothing that stands out from its background. Try a different background, or a lower size floor.");
                 return;
             }
@@ -1642,7 +1642,7 @@ public partial class MainWindow
                 catch (Exception ex)
                 {
                     CrashLog.Write("OnAddSpriteSheet", ex);
-                    await Dialogs.ShowMessage(this, "Could Not Read the Sheet", ex.Message);
+                    await Dialogs.ShowError(this, "Import from Sheet", ex.Message);
                     return;
                 }
             }
@@ -1652,7 +1652,7 @@ public partial class MainWindow
 
             if (layout.Count == 0)
             {
-                await Dialogs.ShowMessage(this, "No Sprites Found",
+                await Dialogs.ShowError(this, "Import from Sheet",
                     $"{name} has nothing that stands out from that background at a floor of {detected.MinimumSize} pixels.");
                 return;
             }
@@ -1710,7 +1710,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             CrashLog.Write("OnAddSpriteSheet", ex);
-            await Dialogs.ShowMessage(this, "Could Not Import", ex.Message);
+            await Dialogs.ShowError(this, "Import from Sheet", ex.Message);
         }
     }
 
@@ -1735,7 +1735,7 @@ public partial class MainWindow
             int index = NextFreeIndex(group, source.Index);
             if (index > 65535)
             {
-                await Dialogs.ShowMessage(this, "Duplicate Sprite", $"Group {group} has no free number left.");
+                await Dialogs.ShowError(this, "Duplicate Sprite", $"Group {group} has no free number left.");
                 return;
             }
 
@@ -1791,7 +1791,7 @@ public partial class MainWindow
                 int next = NextFreeNumber(used, source.Index);
                 if (next > 65535)
                 {
-                    await Dialogs.ShowMessage(this, "Duplicate Sprites", $"Group {group.Key} has no free number left for every copy.");
+                    await Dialogs.ShowError(this, "Duplicate Sprites", $"Group {group.Key} has no free number left for every copy.");
                     return;
                 }
                 used.Add(next);
@@ -1840,7 +1840,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             CrashLog.Write("OnAddSprite", ex);
-            await Dialogs.ShowMessage(this, "Could Not Import", ex.Message);
+            await Dialogs.ShowError(this, "Import Sprites", ex.Message);
         }
     }
 
@@ -1924,7 +1924,7 @@ public partial class MainWindow
             if (total > 1)
             {
                 CrashLog.Error("OnReplaceSprite", $"{picked[0].Name}: {total} frames, refused");
-                await Dialogs.ShowMessage(this, "Cannot Replace Sprite",
+                await Dialogs.ShowError(this, "Replace Sprite",
                     $"{picked[0].Name} has {total} frames, which would make {total} sprites.\nOne sprite cannot be replaced by multiple sprites.\nUse Add to import the frames as new sprites.");
                 return;
             }
@@ -2066,7 +2066,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             CrashLog.Write("OnReplaceSprite", ex);
-            await Dialogs.ShowMessage(this, "Could Not Import", ex.Message);
+            await Dialogs.ShowError(this, "Replace Sprite", ex.Message);
         }
     }
 
@@ -2186,7 +2186,7 @@ public partial class MainWindow
                 string borrowers = string.Join(", ", dependents.Take(5).Select(d => $"{d.Group},{d.Index}"))
                     + (dependents.Count > 5 ? ", …" : "");
                 bool one = dependents.Count == 1;
-                await Dialogs.ShowMessage(this, "Cannot Delete Sprite",
+                await Dialogs.ShowError(this, "Delete Sprite",
                     $"{borrowers} {(one ? "uses" : "use")} pixels from the selected "
                     + (spritesToDelete.Count == 1 ? "sprite" : "sprites")
                     + $". Unlink {(one ? "it" : "them")} first, or select {(one ? "it" : "them")} too.");

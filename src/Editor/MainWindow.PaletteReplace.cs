@@ -30,7 +30,7 @@ public partial class MainWindow
             if (files[0].TryGetLocalPath() is not { } path)
             {
                 CrashLog.Error("OnReplacePalette", $"{files[0].Name}: selected file has no local path");
-                await Dialogs.ShowMessage(this, "Cannot Replace Palette", $"{files[0].Name}: selected file has no local path");
+                await Dialogs.ShowError(this, "Replace Palette", $"{files[0].Name}: selected file has no local path");
                 return;
             }
             Palette loaded;
@@ -38,7 +38,7 @@ public partial class MainWindow
             catch (Exception ex)
             {
                 CrashLog.Write($"OnReplacePalette {path}", ex);
-                await Dialogs.ShowMessage(this, "Cannot Replace Palette", $"{Path.GetFileName(path)}: {ex.Message}");
+                await Dialogs.ShowError(this, "Replace Palette", $"{Path.GetFileName(path)}: {ex.Message}");
                 return;
             }
             if (!ReferenceEquals(PreviewOverridePalette(), target)) return; // the selection moved while picking
@@ -60,7 +60,7 @@ public partial class MainWindow
         if (at < 0) return;
         if (_standalonePalettes.FirstOrDefault(p => !ReferenceEquals(p, old) && p.SourcePath is not null && PathsEqual(p.SourcePath, path)) is { } open)
         {
-            await Dialogs.ShowMessage(this, "Cannot Replace Palette", $"{Path.GetFileName(path)} is already open as {PaletteLabel(open)}.");
+            await Dialogs.ShowError(this, "Replace Palette", $"{Path.GetFileName(path)} is already open as {PaletteLabel(open)}.");
             return;
         }
         if (old.Dirty && !await Dialogs.Confirm(this, "Close Palette File",
@@ -133,7 +133,7 @@ public partial class MainWindow
         {
             string names = string.Join(", ", tooHigh.Take(8).Select(s => $"{s.Group},{s.Index}")) + (tooHigh.Count > 8 ? ", …" : "");
             CrashLog.Error("OnReplacePalette", $"refused: {fileName} has {colors.Length} colors; sprites over it or undecoded: {names}");
-            await Dialogs.ShowMessage(this, "Cannot Replace Palette",
+            await Dialogs.ShowError(this, "Replace Palette",
                 $"{fileName} has {colors.Length} colors, but sprites using palette {key} need more or could not be checked: {names}.");
             return;
         }

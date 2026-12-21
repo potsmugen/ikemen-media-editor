@@ -35,7 +35,7 @@ public partial class MainWindow
             {
                 CrashLog.Error("OnCheckForUpdates", ex.ToString());
                 bool limited = ex is HttpRequestException { StatusCode: HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests };
-                await Dialogs.ShowMessage(this, title, limited
+                await Dialogs.ShowError(this, title, limited
                     ? "GitHub is limiting requests right now. Try again later."
                     : "Could not check for updates. Check your internet connection and try again.");
                 return;

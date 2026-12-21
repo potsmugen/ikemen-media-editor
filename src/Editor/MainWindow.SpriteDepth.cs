@@ -181,7 +181,7 @@ public partial class MainWindow
     private void ReportSpriteDepth(List<string> skipped, string summary, int unchanged)
     {
         foreach (string item in skipped) CrashLog.Error("Convert color depth", item);
-        ShowSkipped("Sprites Skipped", skipped);
+        ShowSkipped("Convert Color Depth", skipped);
         StatusText.Text = summary
             + (unchanged > 0 ? $" {unchanged} already were." : "")
             + (skipped.Count > 0 ? $" Skipped {skipped.Count} (see errors.log)." : "");

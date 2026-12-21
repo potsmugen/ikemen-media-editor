@@ -33,7 +33,7 @@ public partial class MainWindow
         {
             CrashLog.Write("OpenFile", e);
             StatusText.Text = $"Could not open {Path.GetFileName(path)}.";
-            ShowPopup("Could Not Open File", $"Could not open {Path.GetFileName(path)}: {e.Message}");
+            ShowPopup("Open File", $"Could not open {Path.GetFileName(path)}: {e.Message}");
             return;
         }
 
@@ -268,7 +268,7 @@ public partial class MainWindow
         {
             CrashLog.Write("OpenFile", e);
             StatusText.Text = $"Could not open {Path.GetFileName(path)}.";
-            ShowPopup("Could Not Open File", $"Could not open {Path.GetFileName(path)}: {e.Message}");
+            ShowPopup("Open File", $"Could not open {Path.GetFileName(path)}: {e.Message}");
             return;
         }
         OpenFile(path, loaded: loaded);
@@ -673,7 +673,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             CrashLog.Write("OpenCharacterFile", ex);
-            await Dialogs.ShowMessage(this, "Could Not Read the Definition", ex.Message);
+            await Dialogs.ShowError(this, "Open .def", ex.Message);
             return;
         }
 
@@ -756,7 +756,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             CrashLog.Write("DetectDefKind", ex);
-            await Dialogs.ShowMessage(this, "Could Not Read the Definition", ex.Message);
+            await Dialogs.ShowError(this, "Open .def", ex.Message);
             return null;
         }
         if (def.SpritePath is not null) return DefKind.Character;
@@ -766,7 +766,7 @@ public partial class MainWindow
             return DefKind.Other;
 
         CrashLog.Error("DetectDefKind", $"no character, stage, common FX, screenpack, lifebar or storyboard sprite line: {path}");
-        await Dialogs.ShowMessage(this, "Could Not Open the Definition",
+        await Dialogs.ShowError(this, "Open .def",
             $"{Path.GetFileName(path)} is not a character, stage, common FX, screenpack, lifebar or storyboard .def: "
             + "it has none of their file lines ([Files] sprite=/air=/spr=/sff=, [BGdef] spr=, [SceneDef] spr=).");
         return null;
@@ -834,13 +834,13 @@ public partial class MainWindow
         catch (Exception ex)
         {
             CrashLog.Write("OpenStageFile", ex);
-            await Dialogs.ShowMessage(this, "Could Not Read the Stage Definition", ex.Message);
+            await Dialogs.ShowError(this, "Open .def", ex.Message);
             return;
         }
 
         if (def.StageSpritePath is null)
         {
-            await Dialogs.ShowMessage(this, "Could Not Read the Stage Definition",
+            await Dialogs.ShowError(this, "Open .def",
                 "No [BGdef] spr= line found — this does not look like a stage .def.");
             return;
         }
@@ -918,7 +918,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             CrashLog.Write("OpenOtherDefFile", ex);
-            await Dialogs.ShowMessage(this, "Could Not Read the Definition", ex.Message);
+            await Dialogs.ShowError(this, "Open .def", ex.Message);
             return;
         }
 
@@ -952,7 +952,7 @@ public partial class MainWindow
         }
         else
         {
-            await Dialogs.ShowMessage(this, "Could Not Read the Definition",
+            await Dialogs.ShowError(this, "Open .def",
                 "Does not look like a common FX, screenpack, lifebar, or storyboard .def — "
                 + "no [Files] air=/spr=/sff= or [SceneDef] spr= line found.");
             return;
@@ -1173,7 +1173,7 @@ public partial class MainWindow
         {
             if (NeedsSaveAs(palette.SourcePath))
             {
-                await Dialogs.ShowMessage(this, "Palette Not Saved", $"Palette {PaletteLabel(palette)} has no available source file. Use Save As from the Palettes tab.");
+                await Dialogs.ShowError(this, "Save All", $"Palette {PaletteLabel(palette)} has no available source file. Use Save As from the Palettes tab.");
                 continue;
             }
             if (!await SavePaletteDocument(palette)) continue;
@@ -1385,7 +1385,7 @@ public partial class MainWindow
         {
             CrashLog.Write("SaveSprites", ex);
             StatusText.Text = $"Could not save {Path.GetFileName(_path)}.";
-            await Dialogs.ShowMessage(this, "Save Failed", ex.Message);
+            await Dialogs.ShowError(this, "Save", ex.Message);
             return false;
         }
     }
@@ -1561,7 +1561,7 @@ public partial class MainWindow
         {
             for (int i = rollback.Count - 1; i >= 0; i--) rollback[i]();
             CrashLog.Write("SaveAs", ex);
-            await Dialogs.ShowMessage(this, $"Could Not Save as SFF {version}", ex.Message);
+            await Dialogs.ShowError(this, $"Save as SFF {version}", ex.Message);
         }
     }
 
@@ -1607,7 +1607,7 @@ public partial class MainWindow
             .Select(s => $"{s.Group},{s.Index}").ToList();
         if (bad.Count == 0) return true;
         CrashLog.Error("CanWriteV1", $"SFF v1 save refused: {bad.Count} true-color or undecoded sprite(s)");
-        await Dialogs.ShowMessage(this, "Cannot Save as SFF v1",
+        await Dialogs.ShowError(this, "Save as SFF v1",
             $"SFF v1 holds 8-bit sprites only; {bad.Count} sprite{(bad.Count == 1 ? " is" : "s are")} true color or undecoded: "
             + string.Join(", ", bad.Take(5)) + (bad.Count > 5 ? ", …" : "") + ".");
         return false;
@@ -1707,7 +1707,7 @@ public partial class MainWindow
             {
                 CrashLog.Write("SaveLikeSprMaker", ex);
                 StatusText.Text = $"Could not save {Path.GetFileName(path)}.";
-                await Dialogs.ShowMessage(this, $"Could Not Save like {(v2 ? "SprMaker 2.01" : "SprMaker 0.97")}", ex.Message);
+                await Dialogs.ShowError(this, $"Save like {(v2 ? "SprMaker 2.01" : "SprMaker 0.97")}", ex.Message);
                 return;
             }
 
@@ -1749,7 +1749,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             CrashLog.Write("ReloadSavedSff", ex);
-            ShowPopup("Could Not Reload File", $"Could not reload {Path.GetFileName(path)}: {ex.Message}");
+            ShowPopup("Reload File", $"Could not reload {Path.GetFileName(path)}: {ex.Message}");
             return;
         }
         reloaded.Palettes.AddRange(externals);
@@ -1999,7 +1999,7 @@ public partial class MainWindow
                     MainMenu.Close();
                     CrashLog.Error("OpenRecent", $"file not found: {path}");
                     StatusText.Text = $"{path} is no longer there";
-                    ShowPopup("File Not Found", $"{path} is no longer there, so it was removed from Open Recent.");
+                    ShowPopup("Open Recent", $"{path} is no longer there, so it was removed from Open Recent.");
                     return;
                 }
 
@@ -2200,7 +2200,7 @@ public partial class MainWindow
             {
                 e.Cancel = true;
                 base.OnClosing(e);
-                ShowPopup("Still Working", "Wait for the current action to finish, then close the window.");
+                ShowPopup("Exit", "Wait for the current action to finish, then close the window.");
                 return;
             }
 

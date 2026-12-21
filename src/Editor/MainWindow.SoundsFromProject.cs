@@ -87,7 +87,7 @@ public partial class MainWindow
             if (imported.Count == 0)
             {
                 StatusText.Text = $"No sounds imported, skipped {skipped.Count} (see errors.log).";
-                ShowSkipped("Sounds Skipped", skipped);
+                ShowSkipped("Import Sounds from Project", skipped);
                 return;
             }
 
@@ -107,7 +107,7 @@ public partial class MainWindow
             if (skipped.Count > 0) summary += $", skipped {skipped.Count} (see errors.log)";
             StatusText.Text = summary + ".";
             CrashLog.Trace($"[sound] imported {imported.Count} from {sourceName} ({choice}): {string.Join(", ", imported.Select(s => $"{s.Group},{s.Index}"))}");
-            ShowSkipped("Sounds Skipped", skipped);
+            ShowSkipped("Import Sounds from Project", skipped);
         }
         catch (Exception ex)
         {

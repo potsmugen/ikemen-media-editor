@@ -1398,7 +1398,7 @@ public partial class MainWindow : Window
     private async Task Failed(string source, Exception ex)
     {
         CrashLog.Write(source, ex);
-        try { await Dialogs.ShowMessage(this, "Something Went Wrong", $"{ex.Message}\n\nDetails were written to {CrashLog.ErrorPath}"); }
+        try { await Dialogs.ShowError(this, "Something Went Wrong", $"{ex.Message}\n\nDetails were written to {CrashLog.ErrorPath}"); }
         catch (Exception e2) { CrashLog.Write(source + " (error dialog)", e2); }
     }
 

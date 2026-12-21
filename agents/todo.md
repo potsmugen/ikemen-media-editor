@@ -198,8 +198,9 @@ Mouse and key conventions from other image editors (2026-11-28):
   matches them. If done, Export Actions goes in the action-list right-click menu and Import
   Actions in the `_Animations` top menu after Save As. Keep conflicts (skip/overwrite)
   asked before placement.
-- Maybe: remove the Sort Ascending items from the Sprites, Animations and Sounds menus
-  (Sort Boxes For All stays). Probably no longer needed; check where else sorting is offered first.
+- Maybe (maintainer's preference, 2026-12-21): remove the Sort Ascending items from the Sprites,
+  Animations and Sounds top menus and keep sorting in the right-click menus only, as Palettes already
+  does (Sort Boxes For All stays).
   Checked 2026-12-20. Where sorting is offered: Sprites menu Sort Ascending (whole file, group 9000
   first per `SortPortraitsFirst`) and right-click Sort Selected Ascending (selection, no portraits-first);
   Palettes right-click Sort Ascending only (no top-menu item), plus an automatic sort when a save
@@ -338,12 +339,25 @@ no camera move on Show, frame change or playback; cursors and box handles; statu
   (swatch click, selecting another palette or sprite, switching tabs) should prompt to keep or
   discard, which should keep the change pending, and which should discard silently. Settle one
   rule for all of them.
-- Actions that can't run, per ui.md ("Actions that can't run"): status-bar refusals with an easy-to-see
-  reason to disable ("Open an .air first", "Select a box first", "Select part of the waveform first",
-  "this sound's header could not be read" in Sounds); popups for hidden or after-choice reasons to move to
-  the status bar (Import Palette on a sprite `Sprites.cs:1049-1066`, Align With Onion Skin, Play, Convert
-  Depth, link to a later or linked palette or sprite, Replace Palette, no free numbers, axis range,
-  Nothing to Export).
+- Actions that can't run, per ui.md ("Actions that can't run" and "Popup wording", 2026-12-21). Left:
+  - Status-bar refusals to turn into `ShowError` popups (title = command): Animations "Nothing to export: none
+    of this action's sprites" and the GIF size limit (`AnimGif.cs`), "Auto Clsn found no visible pixels",
+    "No frame has Clsn2 of its own" (Auto Clsn2 For All); Sprites link to itself and link loop
+    (`ShareSpriteWith`), "No earlier sprite has a palette to use", Nothing to duplicate (no pixels), Resize
+    Canvas size out of range; painting on a hidden layer (`ActiveLayerCanPaint`); Palettes "draws with no
+    colors besides index 0", "No sprite uses palette", "That palette is embedded in the SFF" (Save Original
+    File); a Media Health Report jump to an item that is gone (`Files.cs` Jump*); a drop on the Sprites or
+    Sounds list with no file open; Save Session with nothing to save.
+  - Disable instead: Shuffle, Color Picker, the Color Operations buttons and the Eyedropper while no swatch
+    is selected (today they refuse with "Click a color first"); Auto Clsn2 For All with no .sff loaded; Sort
+    Selected Ascending with fewer than two sprites (where its enabled state is set is unverified).
+  - Delete with every frame selected still reports "An action needs at least one frame" (`OnRemoveFrame`
+    via the key handler); make the shortcut do nothing, like the disabled Remove button.
+  - Popup titles still built from code: pass the command name to `RefuseBorrowerEdit` ("Linked Sprite"),
+    use `ReportPaletteBatch`'s action as its title, renamed to the menu label ("Apply Preview Palette",
+    "Import Palette"), and pass one to `EditSounds` ("Sounds Skipped"). The on-open popups ("Links to Later
+    Sprites" and others) wait for the On-load popups decision; "Something Went Wrong" stays (no command known).
+  - No-op results ("already in that order") stay in the status bar; repeated input clamps quietly.
 - SFF v1 character palette display (see Official tools in reference.md): decide (A) draw
   sprites on 9000,0's or 0,0's palette with pal1 when the .def's .acts are loaded, as MUGEN's
   hack does, or (B) rely on the preview override; and whether an SFF opened alone looks for

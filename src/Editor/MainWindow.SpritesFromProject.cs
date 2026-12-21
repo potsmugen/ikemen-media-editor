@@ -69,7 +69,7 @@ public partial class MainWindow
             if (candidates.Count == 0)
             {
                 StatusText.Text = $"No sprites imported, skipped {skipped.Count} (see errors.log).";
-                ShowSkipped("Sprites Skipped", skipped);
+                ShowSkipped("Import Sprites from Project", skipped);
                 return;
             }
 
@@ -261,7 +261,7 @@ public partial class MainWindow
             if (made.Count == 0)
             {
                 StatusText.Text = $"No sprites imported, skipped {skipped.Count} (see errors.log).";
-                ShowSkipped("Sprites Skipped", skipped);
+                ShowSkipped("Import Sprites from Project", skipped);
                 return;
             }
 
@@ -311,7 +311,7 @@ public partial class MainWindow
             if (skipped.Count > 0) summary += $", skipped {skipped.Count} (see errors.log)";
             StatusText.Text = summary + ".";
             CrashLog.Trace($"[sprites] imported {imported.Count} from {sourceName} ({choice}, palettes {(include ? "included" : "not included")}, reuse {reuse})");
-            ShowSkipped("Sprites Skipped", skipped);
+            ShowSkipped("Import Sprites from Project", skipped);
         }
         catch (Exception ex)
         {
