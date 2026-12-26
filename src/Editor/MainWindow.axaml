@@ -591,9 +591,12 @@
                       <Border x:Name="PaintColorPanel" IsVisible="False">
                         <StackPanel Orientation="Horizontal" Spacing="{DynamicResource UiButtonGap}" HorizontalAlignment="Center">
                           <TextBlock Text="Color" Foreground="{DynamicResource ThemeMutedText}" VerticalAlignment="Center" />
-                          <!-- Display only, as wide and tall as the Brush box under it -->
-                          <Border x:Name="PaintColorSquare" Width="70" MinHeight="{DynamicResource TextControlThemeMinHeight}" CornerRadius="{DynamicResource UiButtonCornerRadius}">
-                            <TextBlock x:Name="PaintColorIndexText" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          <!-- As wide and tall as the Brush box under it. Display only on indexed sprites; on true color a click opens the picker -->
+                          <Border x:Name="PaintColorSquare" Tapped="OnPaintColorSquareTapped" ClipToBounds="True" Width="70" MinHeight="{DynamicResource TextControlThemeMinHeight}" CornerRadius="{DynamicResource UiButtonCornerRadius}">
+                            <Panel>
+                              <TextBlock x:Name="PaintColorIndexText" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                              <Border x:Name="PaintColorAlpha" Height="3" VerticalAlignment="Bottom" IsVisible="False" />
+                            </Panel>
                           </Border>
                         </StackPanel>
                       </Border>

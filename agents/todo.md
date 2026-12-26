@@ -92,13 +92,12 @@ Verified unless noted.
 
 ### Paint Mode
 
-- Reconsider making the Pencil/Fill color square pick a color when clicked, like a Replace square.
+- Reconsider making the Pencil/Fill color square pick a color when clicked on indexed sprites, like a Replace square.
   Left out for now: it duplicates right-click Eyedropper, which is quicker.
-- Paint layers on true-color sprites (Eraser and Select already work there): BGRA, "alpha > 0 top pixel wins".
-- True color brush tools need a color selection of their own: a free RGBA color picker for
-  Pencil/Fill/Replace (the palette-based color path doesn't exist for true color), and the
-  eyedropper wired up — SpriteCanvas.ColorPickedValue already reports a picked pixel but has
-  no listener. Design the picker (where it lives, recent colors, access from Pencil/Fill/Replace).
+- Paint layers on true-color sprites: BGRA, "alpha > 0 top pixel wins".
+- Replace on true-color sprites: its Old/New pairs, Shift inverse and double-click replace-all all work on palette
+  indexes (`ReplaceMap`), so they need real colors.
+- Maybe: soft or see-through brushes and a color tolerance for Fill and the Magic Wand on true color. Needs a blending design.
 - Flip and rotate the selection. Quarter turns and flips are cheap on a floating paste (remap
   its pixels and mask, re-stamp from Before); a plain selection first needs a lift (cut to
   floating). Any-angle turns could reuse SpriteRotate.RotateFree, nearest only. Undecided: own

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Sff;
 
 namespace Editor;
@@ -11,9 +12,9 @@ namespace Editor;
 /// Paint Mode on the Sprites tab: pencil/eraser/fill/eyedropper on the sprite's
 /// own pixel data. Deliberately basic — anything beyond single-pixel tools is
 /// out of scope (PNG import already covers more involved editing).
-/// Eraser and Select also reach true-color sprites (all four bytes cleared per
-/// erased pixel, a zeroed pixel standing in for index 0); Pencil, Fill, Replace
-/// and Eyedropper stay indexed-only until a true-color color picker exists.
+/// Every tool but Replace also reaches true-color sprites: Pencil and Fill write
+/// SpriteView.PaintColor as is, and the Eraser clears all four bytes of a pixel
+/// (a zeroed pixel stands in for index 0).
 ///
 /// Strokes apply live (so painting itself is instant) but stay pending — no main
 /// undo entry, only a step in the paint history (MainWindow.PaintHistory.cs) — until Commit, or until switching away asks what to do with
@@ -66,6 +67,7 @@ public partial class MainWindow
         SpriteCanvas.SelectionMoved += OnSelectionMoved;
         SpriteCanvas.SelectionMoveFinished += OnSelectionMoveFinished;
         SpriteCanvas.ColorPicked += OnPaintColorPicked;
+        SpriteCanvas.ColorPickedValue += c => StatusText.Text = $"Eyedropper picked RGBA {c.R}, {c.G}, {c.B}, {c.A}.";
         SpriteCanvas.PaintColorChanged += RefreshPaintColorSquare;
 
         // A mouse pick in the paint panel gives focus back to the canvas, so Space pans after it.
@@ -134,8 +136,7 @@ public partial class MainWindow
 
     /// <summary>
     /// Enables the paint tool buttons for the current sprite, and the brush boxes with them:
-    /// Eraser and Select work on indexed and true color; Pencil, Fill, Eyedropper, Replace and
-    /// the layers stay behind a palette color. Undecoded sprites have no pixels, so nothing
+    /// Replace and the layers work on indexed sprites only, the rest on true color too. Undecoded sprites have no pixels, so nothing
     /// enables. A kind change can mute the active tool, and the first working tool takes over.
     /// </summary>
     private void SyncPaintToolButtons()
@@ -143,17 +144,18 @@ public partial class MainWindow
         bool on = SpriteCanvas.PaintMode;
         bool indexed = _current?.Indexed is not null;
         bool hasPixels = _current is not null && PaintPixels.From(_current) is not null;
-        PencilToolButton.IsEnabled = on && indexed;
+        PencilToolButton.IsEnabled = on && hasPixels;
         EraserToolButton.IsEnabled = on && hasPixels;
-        FillToolButton.IsEnabled = on && indexed;
-        EyedropperToolButton.IsEnabled = on && indexed;
+        FillToolButton.IsEnabled = on && hasPixels;
+        EyedropperToolButton.IsEnabled = on && hasPixels;
         ReplaceToolButton.IsEnabled = on && indexed;
         SelectionToolButton.IsEnabled = on && hasPixels;
         BrushSizeBox.IsEnabled = on && hasPixels;
         ReplaceBrushSizeBox.IsEnabled = on && indexed;
         if (on && !ToolIsEnabled(SpriteCanvas.ActiveTool)) SelectFirstPaintTool();
-        // The materials around the tools refresh with them: layer state follows the sprite.
+        // The materials around the tools refresh with them: layer state and the paint color follow the sprite.
         SyncPaintLayerControls();
+        RefreshPaintColorSquare();
     }
 
     /// <summary>Whether the given tool's button is enabled, i.e. works for the current sprite.</summary>
@@ -190,10 +192,22 @@ public partial class MainWindow
         RefreshPaintColorSquare();
     }
 
-    /// <summary>Paints the square with the Pencil/Fill color and shows its index</summary>
+    /// <summary>Paints the square with the Pencil/Fill color. Indexed sprites show its index, true color its alpha as a strip</summary>
     private void RefreshPaintColorSquare()
     {
         if (PaintColorSquare is not { } btn || PaintColorIndexText is not { } text) return;
+        bool trueColor = _current?.Direct is not null;
+        PaintColorAlpha.IsVisible = trueColor;
+        btn.Cursor = trueColor ? new Cursor(StandardCursorType.Hand) : null;
+        if (trueColor)
+        {
+            var c = SpriteCanvas.PaintColor;
+            FillCompareSquare(btn, PaintColorAlpha, c);
+            text.Text = "";
+            ToolTip.SetTip(btn, $"RGBA {c.R}, {c.G}, {c.B}, {c.A}. Click to change it.");
+            btn.BorderThickness = new Thickness(0);
+            return;
+        }
         int ix = SpriteCanvas.PaintColorIndex;
         if (ActivePalette() is { } pal && ix >= 0 && ix < pal.Colors.Length)
         {
@@ -709,6 +723,26 @@ public partial class MainWindow
             case PendingPaintChoice.Commit: CommitPendingPaint(); return true;
             case PendingPaintChoice.Discard: DropPendingPaint(); return true;
             default: return false;
+        }
+    }
+
+    /// <summary>On a true-color sprite the paint color square opens the color picker; Cancel puts the old color back.</summary>
+    private void OnPaintColorSquareTapped(object? sender, TappedEventArgs e)
+    {
+        try
+        {
+            if (_current?.Direct is null) return;
+            // Clicks inside the open picker can bubble up to the square it hangs from
+            if (e.Source is not Visual clicked || !(ReferenceEquals(clicked, PaintColorSquare) || PaintColorSquare.IsVisualAncestorOf(clicked))) return;
+            var before = SpriteCanvas.PaintColor;
+            ColorPickerFlyout.Open(PaintColorSquare, Avalonia.Media.Color.FromArgb(before.A, before.R, before.G, before.B), alpha: true,
+                c => SpriteCanvas.PaintColor = new Rgba(c.R, c.G, c.B, c.A),
+                () => { },
+                () => SpriteCanvas.PaintColor = before);
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write("OnPaintColorSquareTapped", ex);
         }
     }
 

@@ -129,14 +129,16 @@ and constraints that are easy to miss when reading one code path in isolation.
   Merge flattens the visible layers into the bottom and stays pending, as does closing the panel; Delete
   Layer drops the top and Reset drops everything. Commit makes the merge one undo step.
   Leaving Paint Mode with changes asks Commit/Discard/Cancel. Layers are never saved.
-- **Paint on true color**: Eraser and Select reach true-color (24/32-bit) sprites
+- **Paint on true color**: every tool but Replace reaches true-color (24/32-bit) sprites
   (`Sprite.Direct`, always 4-byte BGRA — 24-bit sources arrive with alpha 255). The eraser
   writes all four bytes of the pixel to zero, which is what the decoder normalizes loaded
   transparent true-color pixels to; a pixel the sprite draws transparent stands in for
   index 0 (paste leaves the spot of any alpha-0 pixel unchanged, the wand compares 4 bytes
-  exact). Pencil, Fill, Replace and
-  Eyedropper stay disabled on true color until a color picker exists, and a session there
-  has no layers (Add Layer is disabled with them). Copy keeps the sprite's kind, so an
+  exact). Pencil and Fill write `SpriteView.PaintColor` as is, alpha included and never blended, and Fill
+  matches 4 bytes exact. The Eyedropper copies a pixel with its alpha, and a click on the paint color square opens
+  the color picker (display only on indexed sprites). The color starts black and is kept between sprites. See-through
+  pixels in a 24-bit sprite make the save write it as 32-bit (`SffWriter.Encoding.cs`). Replace stays disabled, and a
+  session there has no layers (Add Layer is disabled too). Copy keeps the sprite's kind, so an
   indexed paste can't land on true color or the reverse (Paste stays dimmed instead).
   If a palette mapping, import or Sprite Replace changes a sprite's pixels under a pending
   session, the session settles first where the change is chosen (Assign/Import palette,

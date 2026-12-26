@@ -292,7 +292,20 @@ public class SpriteView : Control
     }
     private int _paintColorIndex;
 
-    /// <summary>Raised when PaintColorIndex changes, so the paint color square can follow it</summary>
+    /// <summary>The color Pencil and Fill paint with on a true-color sprite. Its alpha is painted as is, not blended</summary>
+    public Rgba PaintColor
+    {
+        get => _paintColor;
+        set
+        {
+            if (_paintColor == value) return;
+            _paintColor = value;
+            PaintColorChanged?.Invoke();
+        }
+    }
+    private Rgba _paintColor = new(0, 0, 0, 255);
+
+    /// <summary>Raised when PaintColorIndex or PaintColor changes, so the paint color square can follow it</summary>
     public event Action? PaintColorChanged;
 
     /// <summary>
@@ -1862,7 +1875,7 @@ public class SpriteView : Control
                 {
                     if (floating.Data[o + 3] != 0)
                     {
-                        ColorPickedValue?.Invoke(new Rgba(floating.Data[o + 2], floating.Data[o + 1], floating.Data[o], floating.Data[o + 3]));
+                        PickTrueColor(floating.Data, o);
                         return;
                     }
                 }
@@ -1884,11 +1897,15 @@ public class SpriteView : Control
         }
         // True color has no index to report, so hand back the pixel. Direct is BGRA, the same
         // order ScratchImageView reads; it also follows SharesWith, so a linked sprite is fine.
-        if (sp.Direct is { } bgra && i * 4 + 3 < bgra.Length)
-        {
-            int off = i * 4;
-            ColorPickedValue?.Invoke(new Rgba(bgra[off + 2], bgra[off + 1], bgra[off], bgra[off + 3]));
-        }
+        if (sp.Direct is { } bgra) PickTrueColor(bgra, i * 4);
+    }
+
+    /// <summary>Takes the BGRA pixel at this byte offset as the paint color, alpha included.</summary>
+    private void PickTrueColor(byte[] bgra, int offset)
+    {
+        if (offset + 3 >= bgra.Length) return;
+        PaintColor = new Rgba(bgra[offset + 2], bgra[offset + 1], bgra[offset], bgra[offset + 3]);
+        ColorPickedValue?.Invoke(PaintColor);
     }
 
     /// <summary>Runs the active paint tool at a screen point.</summary>
@@ -1909,7 +1926,8 @@ public class SpriteView : Control
 
         if (ActiveTool == PaintTool.Eyedropper)
         {
-            // Indexed reports its index; true color picks later, with the color picker.
+            // True color reports the pixel itself, indexed its index
+            if (sprite.Direct is { } bgra) { PickTrueColor(bgra, i * 4); return; }
             if (sprite.Indexed is not { } flat) return;
             PaintColorIndex = flat[i];
             ColorPicked?.Invoke(PaintColorIndex);
@@ -1919,8 +1937,13 @@ public class SpriteView : Control
         bool changed;
         if (sprite.Direct is { } direct)
         {
-            if (ActiveTool != PaintTool.Eraser) return; // true color: Eraser and Select only until the color picker
-            changed = EraseBrush(new PaintPixels(direct, true), w, h, x, y);
+            changed = ActiveTool switch
+            {
+                PaintTool.Pencil => PaintBrush(direct, x, y, PaintColorBytes()),
+                PaintTool.Eraser => EraseBrush(new PaintPixels(direct, true), w, h, x, y),
+                PaintTool.Fill => FloodFill(direct, 4, x, y, PaintColorBytes()),
+                _ => false, // Replace works on palette indexes
+            };
         }
         else if (sprite.Indexed is { } flattened)
         {
@@ -2107,6 +2130,29 @@ public class SpriteView : Control
         }
         return changed;
     }
+
+    /// <summary>The same brush square on true color: every covered pixel becomes these four BGRA bytes.</summary>
+    private bool PaintBrush(byte[] bgra, int cx, int cy, byte[] pixel)
+    {
+        int w = _sprite!.Width, h = _sprite.Height;
+        int half = BrushSize / 2;
+        bool changed = false;
+        for (int y = Math.Max(cy - half, 0); y < Math.Min(cy - half + BrushSize, h); y++)
+            for (int x = Math.Max(cx - half, 0); x < Math.Min(cx - half + BrushSize, w); x++)
+            {
+                int o = (y * w + x) * 4;
+                if (o + 3 >= bgra.Length) continue;
+                var covered = bgra.AsSpan(o, 4);
+                if (covered.SequenceEqual(pixel)) continue;
+                pixel.CopyTo(covered);
+                changed = true;
+            }
+        return changed;
+    }
+
+    /// <summary>PaintColor as BGRA. Fully see-through is all zeros, as the Eraser writes it</summary>
+    private byte[] PaintColorBytes() =>
+        PaintColor is { A: > 0 } c ? [c.B, c.G, c.R, c.A] : [0, 0, 0, 0];
 
     /// <summary>4-connected flood fill of the region matching the start pixel's bytes. BrushSize does not apply here.</summary>
     /// <param name="replacement">The bytes to write per pixel; null when <paramref name="mask"/> only marks the region — the Magic Wand's selection mask.</param>
