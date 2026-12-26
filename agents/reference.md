@@ -185,6 +185,12 @@ and constraints that are easy to miss when reading one code path in isolation.
   as clicking the swatch, so the color Pencil and Fill will use is always highlighted.
 - **Brush at sprite edges**: Pencil, Eraser and Replace keep working while the pointer is just off the sprite, as long as the brush square still covers a sprite pixel. The outline and crosshair stay, and covered edge pixels are painted (`BrushTouchesSprite`).
 - **Fast strokes**: a Pencil, Eraser or Replace move paints its whole path in one-pixel steps, not only the sampled points, so a quick stylus flick leaves a line instead of dots. Coalesced pointer samples are used when the platform supplies them, and the canvas redraws once per move.
+- **Straight lines** follow GIMP (maintainer, 2026-12-26; `app/tools/gimppainttool.c`, `app/paint/gimppaintcoreundo.c`):
+  Shift+click with Pencil or Eraser paints from where that tool's last stroke ended to the click, as one paint undo step
+  (`ApplyLine`), and a thin line with a circle at each end shows it while Shift is held. Switching tools forgets the
+  point (`BrushPoint`). So do another sprite, leaving Paint Mode and a size change, which GIMP doesn't do: a stale start
+  would feel like a bug. Without a point, Shift+click paints as usual. Undo, Redo and Reset
+  put the point back too, so an undone line can be retried from the same start.
 - **Paint color square**: Pencil and Fill show their color and index in a display-only box the
   size of the Brush box. Picking stays with the Eyedropper tool and right-click Eyedropper.
 - **Replace inverse**: Shift-drag paints New → Old, fixed at the press (the brush outline

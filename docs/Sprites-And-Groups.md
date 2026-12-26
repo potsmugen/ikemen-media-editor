@@ -62,6 +62,7 @@ Links between imported sprites stay links; a sprite linked to one you did not im
 ## Paint a sprite
 
 Turn on **Paint Mode** in the **Paint Tools** panel, then paint with **Pencil**, **Eraser**, **Fill**, **Eyedropper**, **Replace** or **Select** (Rectangle, Lasso, Polygon or Magic Wand shapes, with **Copy** and **Paste**).
+With **Pencil** or **Eraser**, Shift+click draws a straight line from where your last stroke ended; a guide line shows it while Shift is held.
 Strokes are pending: **Commit** keeps them as one undo step, **Reset** drops them, and leaving Paint Mode with changes asks **Commit**, **Discard** or **Cancel**.
 
 **Layers** adds overlay layers above the sprite's own pixels: **Bottom** and **Top** choose the active layer, each **Show** toggle hides a layer (hidden layers are left out of the sprite), **Add Layer** and **Delete Layer** manage the top layer, and **Merge** flattens the visible layers into the bottom one — still pending until **Commit**.

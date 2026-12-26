@@ -47,6 +47,9 @@ internal enum BoxGrip
 /// <summary>The basic pixel tools available in Paint Mode.</summary>
 public enum PaintTool { Pencil, Eraser, Fill, Eyedropper, Replace, Selection }
 
+/// <summary>Where a Pencil or Eraser stroke last painted. A Shift+click line starts there, for the same sprite, size and tool</summary>
+public readonly record struct BrushPoint(Sprite Sprite, int Width, int Height, int X, int Y, PaintTool Tool);
+
 /// <summary>A pixel region in sprite-local coordinates; Mask (Width×Height, row-major) limits it to a lasso shape.</summary>
 public readonly record struct PixelSelection(int X, int Y, int Width, int Height, bool[]? Mask = null)
 {
@@ -209,6 +212,7 @@ public class SpriteView : Control
     /// <summary>Black base + white dashes on top, so the brush outline reads against any sprite color or theme.</summary>
     private static readonly IPen BrushOutlineBase = new Pen(Brushes.Black, 1);
     private static readonly IPen BrushOutlineDash = new Pen(Brushes.White, 1, new DashStyle([2, 2], 0));
+    private const double LineEndRadius = 6.5; // GIMP's 13 px circles
 
     private Sprite? _sprite;
     private WriteableBitmap? _bitmap;
@@ -253,9 +257,27 @@ public class SpriteView : Control
     /// unaffected either way.
     /// </summary>
     private bool _paintMode;
-    public bool PaintMode { get => _paintMode; set { _paintMode = value; UpdateSelectionTimer(); } }
+    public bool PaintMode
+    {
+        get => _paintMode;
+        set
+        {
+            _paintMode = value;
+            if (!value) LastBrushPoint = null;
+            UpdateSelectionTimer();
+        }
+    }
     private PaintTool _activeTool = PaintTool.Pencil;
-    public PaintTool ActiveTool { get => _activeTool; set { _activeTool = value; UpdateSelectionTimer(); } }
+    public PaintTool ActiveTool
+    {
+        get => _activeTool;
+        set
+        {
+            if (_activeTool != value) LastBrushPoint = null; // each tool starts fresh, as in GIMP
+            _activeTool = value;
+            UpdateSelectionTimer();
+        }
+    }
 
     /// <summary>Palette index the Pencil/Fill tools paint with.</summary>
     public int PaintColorIndex
@@ -297,7 +319,7 @@ public class SpriteView : Control
     /// <summary>New → Old, for Shift-strokes with Replace. Leaves out a New that several pairs share.</summary>
     public IReadOnlyDictionary<byte, byte>? InverseReplaceMap { get; set; }
 
-    /// <summary>Shift is held over the canvas: the next Replace stroke runs New → Old.</summary>
+    /// <summary>Shift is held over the canvas: Replace runs New → Old, and Pencil and Eraser draw a line from the last point.</summary>
     private bool _inverseHeld;
     /// <summary>The current Replace stroke runs New → Old (fixed at the press).</summary>
     private bool _inverseStroke;
@@ -384,6 +406,17 @@ public class SpriteView : Control
     private bool _painting;
     /// <summary>Last point the stroke covered, so the next pointer sample can fill the gap between them</summary>
     private Point? _lastStrokePoint;
+    /// <summary>Where the last Pencil or Eraser stroke ended, or null when there is none to continue from.</summary>
+    public BrushPoint? LastBrushPoint { get; private set; }
+
+    /// <summary>Undo, Redo and Reset put the point back too. A point on another sprite is left alone; unlessForgotten also leaves a forgotten one forgotten.</summary>
+    public void RestoreBrushPoint(Sprite sprite, BrushPoint? point, bool unlessForgotten = false)
+    {
+        if (LastBrushPoint is { } now ? !ReferenceEquals(now.Sprite, sprite) : unlessForgotten) return;
+        LastBrushPoint = point;
+        InvalidateVisual();
+    }
+
     /// <summary>While a stroke stamps its path, pixels changed wait for one refresh at the end of the move</summary>
     private bool _deferPaintRefresh;
     private bool _strokeChanged;
@@ -666,6 +699,7 @@ public class SpriteView : Control
         }
         if (changedSprite)
         {
+            LastBrushPoint = null; // coming back later, the old point would be a surprise
             _selection = null;
             _polygonPoints = null;
             _selectAddBase = null;
@@ -1564,6 +1598,19 @@ public class SpriteView : Control
             int half = BrushSize / 2;
             var rect = InsetFor(new Rect(sr.X + (hx - half) * z, sr.Y + (hy - half) * z, BrushSize * z, BrushSize * z), 1);
             ctx.DrawRectangle(BrushOutlineBase, rect);
+            if (_inverseHeld && !_painting && LineStart is { } start)
+            {
+                // The middle of the brush square, which sits on a pixel corner when the size is even
+                double middle = BrushSize / 2.0 - half;
+                var from = new Point(sr.X + (start.X + middle) * z, sr.Y + (start.Y + middle) * z);
+                var to = new Point(sr.X + (hx + middle) * z, sr.Y + (hy + middle) * z);
+                foreach (var pen in new[] { BrushOutlineBase, BrushOutlineDash })
+                {
+                    ctx.DrawLine(pen, from, to);
+                    ctx.DrawEllipse(null, pen, from, LineEndRadius, LineEndRadius);
+                    ctx.DrawEllipse(null, pen, to, LineEndRadius, LineEndRadius);
+                }
+            }
             bool inverse = ActiveTool == PaintTool.Replace && (_painting ? _inverseStroke : _inverseHeld);
             ctx.DrawRectangle(inverse ? InverseOutlineDash() : BrushOutlineDash, rect);
         }
@@ -1577,7 +1624,7 @@ public class SpriteView : Control
     {
         if (_inverseHeld == held) return;
         _inverseHeld = held;
-        if (PaintMode && ActiveTool == PaintTool.Replace) InvalidateVisual();
+        if (IsBrushTool) InvalidateVisual();
         if (PolygonSelect && _polygonPoints is { Count: > 0 }) InvalidateVisual(); // the next polygon edge snaps while Shift is held
     }
 
@@ -1791,6 +1838,12 @@ public class SpriteView : Control
 
     private bool IsBrushTool => PaintMode && ActiveTool is PaintTool.Pencil or PaintTool.Eraser or PaintTool.Replace;
 
+    /// <summary>Where a Shift+click line would start, or null when there is no stroke to continue from.</summary>
+    private (int X, int Y)? LineStart =>
+        PaintMode && LastBrushPoint is { } last && last.Tool == ActiveTool && ReferenceEquals(last.Sprite, _sprite)
+        && last.Width == last.Sprite.Width && last.Height == last.Sprite.Height
+            ? (last.X, last.Y) : null;
+
     /// <summary>Eyedropper pick at a screen point, regardless of the active tool — used by the right-click context menu.</summary>
     public void PickColorAt(Point p)
     {
@@ -1849,6 +1902,7 @@ public class SpriteView : Control
         if (ActiveTool is PaintTool.Pencil or PaintTool.Eraser or PaintTool.Replace)
         {
             if (!BrushPixelAt(p, out x, out y) || !BrushTouchesSprite(p)) return;
+            if (ActiveTool != PaintTool.Replace) LastBrushPoint = new BrushPoint(sprite, w, h, x, y, ActiveTool);
         }
         else if (!TryPixelAt(p, out x, out y)) return;
         int i = y * w + x;
@@ -1929,6 +1983,31 @@ public class SpriteView : Control
                         ApplyTool(from + (point.Position - from) * (i / (double)stamps));
                 }
                 last = point.Position;
+            }
+        }
+        finally
+        {
+            _deferPaintRefresh = false;
+        }
+        if (_strokeChanged && _sprite is { } sprite) OnPixelsChanged(sprite);
+    }
+
+    /// <summary>Paints a straight line of brush stamps, both ends included.</summary>
+    private void ApplyLine((int X, int Y) from, Point to)
+    {
+        if (!BrushPixelAt(to, out int toX, out int toY)) return;
+        var r = SpriteRect();
+        int dx = toX - from.X, dy = toY - from.Y;
+        int steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
+        _strokeChanged = false;
+        _deferPaintRefresh = true;
+        try
+        {
+            for (int i = 0; i <= steps; i++)
+            {
+                double t = steps == 0 ? 0 : i / (double)steps;
+                double x = Math.Floor(from.X + dx * t + 0.5), y = Math.Floor(from.Y + dy * t + 0.5);
+                ApplyTool(new Point(r.X + (x + 0.5) * Zoom, r.Y + (y + 0.5) * Zoom));
             }
         }
         finally
@@ -2067,10 +2146,10 @@ public class SpriteView : Control
         if (ReadOnly) return Cursor.Default;
 
         (int Index, BoxGrip Grip) hit = Boxes.Count > 0 ? HitTest(p) : (-1, BoxGrip.None);
-        bool replacing = PaintMode && ActiveTool == PaintTool.Replace;
+        bool shiftPaints = IsBrushTool;
         bool paintSelect = PaintMode && ActiveTool == PaintTool.Selection;
         // Clsn boxes live on another tab, so the Select tool keeps Ctrl/Shift for itself
-        bool extendSelection = !paintSelect && (modifiers & (replacing ? KeyModifiers.Control : KeyModifiers.Control | KeyModifiers.Shift)) != 0;
+        bool extendSelection = !paintSelect && (modifiers & (shiftPaints ? KeyModifiers.Control : KeyModifiers.Control | KeyModifiers.Shift)) != 0;
         // Shift with any Select shape adds to the selection
         bool selectAdd = paintSelect && (modifiers & KeyModifiers.Shift) != 0;
         if (hit.Index >= 0) return extendSelection ? Cursor.Default : GripCursor(hit.Grip);
@@ -2165,11 +2244,11 @@ public class SpriteView : Control
         (int Index, BoxGrip Grip) hit = Boxes.Count > 0 ? HitTest(p.Position) : (-1, BoxGrip.None);
         _boxPressIndex = hit.Index;
         _boxDragMoved = false;
-        // Shift with Replace paints New → Old instead (see ApplyTool).
-        bool replacing = PaintMode && ActiveTool == PaintTool.Replace;
+        // Shift with Replace paints New → Old, and with Pencil and Eraser draws a line
+        bool shiftPaints = IsBrushTool;
         bool paintSelect = PaintMode && ActiveTool == PaintTool.Selection;
         // Clsn boxes live on another tab, so the Select tool keeps Ctrl/Shift for itself
-        bool extendSelection = !paintSelect && (e.KeyModifiers & (replacing ? KeyModifiers.Control : KeyModifiers.Control | KeyModifiers.Shift)) != 0;
+        bool extendSelection = !paintSelect && (e.KeyModifiers & (shiftPaints ? KeyModifiers.Control : KeyModifiers.Control | KeyModifiers.Shift)) != 0;
         // Shift with any Select shape adds the new region to the current selection instead of replacing it
         bool selectAdd = paintSelect && (e.KeyModifiers & KeyModifiers.Shift) != 0;
         if (extendSelection)
@@ -2322,7 +2401,8 @@ public class SpriteView : Control
             else
             {
                 RememberReplaceClick();
-                ApplyTool(p.Position);
+                if ((e.KeyModifiers & KeyModifiers.Shift) != 0 && LineStart is { } lineStart) ApplyLine(lineStart, p.Position);
+                else ApplyTool(p.Position);
             }
             Cursor = CrossCursor;
             e.Pointer.Capture(this);

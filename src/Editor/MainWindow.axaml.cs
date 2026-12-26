@@ -2520,6 +2520,7 @@ public partial class MainWindow : Window
                 ("Ctrl or Shift+click", "Toggle a Clsn box in the selection"),
                 ("Arrows (canvas)", "Move the selected sprites or Clsn boxes"),
                 ("Left / Right (timeline)", "Previous / next frame"),
+                ("Shift+click (Pencil, Eraser)", "Draw a straight line from the last stroke"),
                 ("Shift+drag (Replace tool)", "Paint New to Old"));
             Add("Mouse",
                 ("Drag the sprite", "Move its axis"),

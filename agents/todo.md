@@ -128,10 +128,6 @@ Mouse and key conventions from other image editors (2026-11-28):
   window managers grab Alt+drag to move windows, so the pick must work without the drag.
   Scoped against the Subtract item above: Alt+click picks with Pencil/Eraser/Fill/Replace,
   Alt+drag stays Subtract for Select.
-- Shift+click draws a straight line from the last painted pixel, Pencil and Eraser only:
-  Shift already means add to selection (Select), inverse stroke (Replace) and 45° snap
-  (Polygon). Aseprite and GIMP show the line while Shift is held before the click;
-  Photoshop's preview behavior is unclear.
 - Maybe (2026-12-06): single-letter tool keys (B, E, G, I, M) are standard in Aseprite and Photoshop and would
   go through the Shortcuts table; there are no paint tool commands today.
 

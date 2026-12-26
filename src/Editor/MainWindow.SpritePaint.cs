@@ -29,6 +29,8 @@ public partial class MainWindow
 {
     private PaintPixels? _paintBaseline;
     private bool _paintBaselineDirty;
+    /// <summary>Where a Shift+click line would have started before the session</summary>
+    private BrushPoint? _paintBaselineBrushPoint;
     private Sprite? _paintBaselineSprite;
     private (PaintPixels Pixels, int Width, int Height, int X, int Y, bool[]? Mask)? _pixelClipboard;
     /// <summary>
@@ -319,6 +321,7 @@ public partial class MainWindow
         if (_current is not { } sprite || PaintPixels.From(sprite) is not { } pixels) return;
         _paintBaseline = pixels.Snapshot();
         _paintBaselineDirty = sprite.PixelsDirty;
+        _paintBaselineBrushPoint = SpriteCanvas.LastBrushPoint;
         _paintBaselineSprite = sprite;
     }
 
@@ -608,12 +611,13 @@ public partial class MainWindow
             var afterCopy = PaintPixels.From(sprite)!.Snapshot();
             bool afterDirty = sprite.PixelsDirty;
             bool beforeDirty = _paintBaselineDirty;
+            BrushPoint? beforePoint = _paintBaselineBrushPoint, afterPoint = SpriteCanvas.LastBrushPoint;
 
             // The session already applied itself live, so record the reversal
             // rather than re-applying — same pattern as the axis-drag undo entry.
             _undo.Record("paint sprite",
-                () => { SetPixels(sprite, (byte[])before.Data.Clone()); sprite.PixelsDirty = beforeDirty; AfterEdit(); },
-                () => { SetPixels(sprite, (byte[])afterCopy.Data.Clone()); sprite.PixelsDirty = afterDirty; AfterEdit(); });
+                () => { SetPixels(sprite, (byte[])before.Data.Clone()); sprite.PixelsDirty = beforeDirty; SpriteCanvas.RestoreBrushPoint(sprite, beforePoint, unlessForgotten: true); AfterEdit(); },
+                () => { SetPixels(sprite, (byte[])afterCopy.Data.Clone()); sprite.PixelsDirty = afterDirty; SpriteCanvas.RestoreBrushPoint(sprite, afterPoint, unlessForgotten: true); AfterEdit(); });
             MarkDirty();
         }
 
@@ -640,6 +644,7 @@ public partial class MainWindow
         }
         if (before.TrueColor) sprite.Direct = before.Data; else sprite.Indexed = before.Data;
         sprite.PixelsDirty = _paintBaselineDirty;
+        SpriteCanvas.RestoreBrushPoint(sprite, _paintBaselineBrushPoint, unlessForgotten: true);
         _paintBaseline = null;
         _paintBaselineSprite = null;
         _floatingPaste = null;

@@ -13,8 +13,8 @@ public partial class MainWindow
     /// <summary>A floating paste as the session recorded it: where the block is, and the pixels it draws.</summary>
     private sealed record FloatState(int X, int Y, byte[] Data, bool TrueColor, int Width, int Height, bool[]? Mask);
 
-    /// <summary>The sprite's pixels, the layers and any floating paste at one point in the session. Layers stay indexed-only.</summary>
-    private sealed record PaintState(PaintPixels Pixels, bool Dirty, byte[]? Base, byte[]? Top, bool TopVisible, bool BottomVisible, FloatState? Float);
+    /// <summary>The sprite's pixels, the layers, any floating paste and where the last stroke ended, at one point in the session. Layers stay indexed-only.</summary>
+    private sealed record PaintState(PaintPixels Pixels, bool Dirty, byte[]? Base, byte[]? Top, bool TopVisible, bool BottomVisible, FloatState? Float, BrushPoint? BrushPoint);
 
     private readonly List<PaintState> _paintStates = [];
     /// <summary>_paintStepNames[i] turns _paintStates[i] into _paintStates[i + 1].</summary>
@@ -32,7 +32,7 @@ public partial class MainWindow
 
     private PaintState? CapturePaintState() => _current is { } sprite && PaintPixels.From(sprite) is { } pixels
         ? new PaintState(pixels.Snapshot(), sprite.PixelsDirty, CloneOrNull(_paintBaseLayer), CloneOrNull(_paintTopLayer),
-            _paintTopVisible, _paintBottomVisible, CaptureFloatState())
+            _paintTopVisible, _paintBottomVisible, CaptureFloatState(), SpriteCanvas.LastBrushPoint)
         : null;
 
     /// <summary>Only a block that is really floating counts; one layers already stamped is in the pixels.</summary>
@@ -68,7 +68,13 @@ public partial class MainWindow
     private void PaintStep(string name)
     {
         if (_paintStatePos < 0 || !ReferenceEquals(_paintHistorySprite, _current) || CapturePaintState() is not { } state) return;
-        if (SameState(state, _paintStates[_paintStatePos])) return;
+        if (SameState(state, _paintStates[_paintStatePos]))
+        {
+            // The stroke changed no pixels, but the next line still starts where it ended
+            if (state.BrushPoint != _paintStates[_paintStatePos].BrushPoint)
+                _paintStates[_paintStatePos] = _paintStates[_paintStatePos] with { BrushPoint = state.BrushPoint };
+            return;
+        }
         _paintStates.RemoveRange(_paintStatePos + 1, _paintStates.Count - _paintStatePos - 1);
         _paintStepNames.RemoveRange(_paintStatePos, _paintStepNames.Count - _paintStatePos);
         _paintStates.Add(state);
@@ -136,6 +142,7 @@ public partial class MainWindow
         if (state.Pixels.TrueColor) sprite.Direct = (byte[])state.Pixels.Data.Clone();
         else sprite.Indexed = (byte[])state.Pixels.Data.Clone();
         sprite.PixelsDirty = state.Dirty;
+        SpriteCanvas.RestoreBrushPoint(sprite, state.BrushPoint);
         _paintBaseLayer = CloneOrNull(state.Base);
         _paintTopLayer = CloneOrNull(state.Top);
         _paintTopVisible = state.TopVisible;
