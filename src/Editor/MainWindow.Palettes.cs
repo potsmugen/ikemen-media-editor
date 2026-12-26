@@ -2148,13 +2148,20 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         e.Handled = true;
     }
 
-    private void ShowPaletteInPalettesTab(Palette pal, int index)
+    private async void ShowPaletteInPalettesTab(Palette pal, int index)
     {
-        JumpToPalette(pal);
-        // The tab switch can be refused (a pending paint session) or the palette gone; then leave the editor alone.
-        if (Tabs.SelectedIndex != 1 || !ReferenceEquals(ActivePalette(), pal) || index < 0 || index >= pal.Colors.Length) return;
-        BigSwatches.SelectOnly(index);
-        OnSwatchClicked(pal, BigSwatches, index);
+        try
+        {
+            await JumpToPaletteAsync(pal);
+            // The tab switch can be refused (a pending paint session) or the palette gone; then leave the editor alone.
+            if (Tabs.SelectedIndex != 1 || !ReferenceEquals(ActivePalette(), pal) || index < 0 || index >= pal.Colors.Length) return;
+            BigSwatches.SelectOnly(index);
+            OnSwatchClicked(pal, BigSwatches, index);
+        }
+        catch (Exception ex)
+        {
+            await Failed("ShowPaletteInPalettesTab", ex);
+        }
     }
 
     private void SelectPalette(Palette pal)
@@ -3082,11 +3089,12 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         if (PalettePreviewSprite() is { } shown && ReferenceEquals(shown.Palette, pal)) return;
         // An external palette (.act) has no sprites of its own, so it shows sprite 0,0.
         // A character palette (group 1) also shows 0,0 when that sprite uses a group 1 palette
+        // SFF v1 palettes have no keys and are all loaded as group 1, so there it says nothing
         var origin = file.Sprites.FirstOrDefault(s => s.Group == 0 && s.Index == 0 && VisibleRowOf(s) >= 0);
         // Sprite 0,0 is only a stand-in for an .act, so a shown sprite with the same palette as 0,0 stays
         if (pal.Source == PaletteSource.External && origin?.Palette is { } originPal
             && PalettePreviewSprite() is { } current && ReferenceEquals(current.Palette, originPal)) return;
-        var sprite = pal.Source == PaletteSource.External || (pal.IsCharacterPalette && origin?.Palette is { IsCharacterPalette: true })
+        var sprite = pal.Source == PaletteSource.External || (!SffVersions.IsV1(file.Version) && pal.IsCharacterPalette && origin?.Palette is { IsCharacterPalette: true })
             ? origin
             : file.Sprites.FirstOrDefault(s => ReferenceEquals(s.Palette, pal) && VisibleRowOf(s) >= 0);
         if (sprite is null || ReferenceEquals(PalettePreviewSprite(), sprite)) return;

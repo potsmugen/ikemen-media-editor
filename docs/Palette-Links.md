@@ -90,6 +90,13 @@ Check the report first: content can select palettes by name at runtime (`RemapPa
 **Palettes > Add to SFF…** (SFF v2 only) moves an imported `.act` into the file at a key you choose, so alternate colors ship before any sprite uses them.
 A taken key asks whether to replace that palette's colors, keeping key, sprites and links; a different color count is refused.
 
+## Find unused colors
+
+**Palettes > Find Unused Colors** counts, for each palette in the list, the colors no sprite draws with; click a row to open that palette with those colors selected, ready to edit.
+Index 0 (the mask) is left out, and padding (the unused color a palette repeats most) is counted separately and not selected; a palette with nothing else unused is not listed.
+Alternate colors count the main palette's sprites, because a character can select them in its place: in SFF v2, group 1 palettes and palette files such as `.act` count the sprites of `1,1`; in SFF v1, palette files count the sprites that use `0,0`'s palette.
+Temporary palettes and palettes with no sprites are listed as not checked.
+
 ## Copy palettes from another character
 
 **Palettes > Import from Project…** copies palettes from another open tab. Pick the tab and check the palettes (the filter works as in the list, and the header box checks or clears the shown rows).

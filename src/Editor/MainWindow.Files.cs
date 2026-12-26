@@ -572,11 +572,23 @@ public partial class MainWindow
         SelectSprite(pos);
     }
 
-    private void JumpToPalette(Palette palette)
+    private void JumpToPalette(Palette palette) => _ = JumpToPaletteAsync(palette);
+
+    /// <summary>JumpToPalette for callers that act on the palette once the preview has moved.</summary>
+    private async Task JumpToPaletteAsync(Palette palette)
     {
-        if (_file is null || !_file.Palettes.Contains(palette)) { ShowPopup("Go to Palette", "That palette is no longer in the file."); return; }
-        Tabs.SelectedIndex = 1;
-        SelectPalette(palette);
+        try
+        {
+            if (_file is null || !_file.Palettes.Contains(palette)) { ShowPopup("Go to Palette", "That palette is no longer in the file."); return; }
+            Tabs.SelectedIndex = 1;
+            SelectPalette(palette);
+            // SelectPalette selects the row quietly, so the preview has to be moved from here
+            if (FollowsPalette && Tabs.SelectedIndex == 1) await FollowPalette(palette);
+        }
+        catch (Exception ex)
+        {
+            await Failed("JumpToPaletteAsync", ex);
+        }
     }
 
     private void JumpToAction(Air.AnimationAction action)
@@ -1235,6 +1247,7 @@ public partial class MainWindow
 
         if (FindDuplicatePalettesItem is not null) FindDuplicatePalettesItem.IsEnabled = _file is { Palettes.Count: > 1 };
         if (FindUnusedPalettesItem is not null) FindUnusedPalettesItem.IsEnabled = _file is { Palettes.Count: > 0 };
+        if (FindUnusedColorsItem is not null) FindUnusedColorsItem.IsEnabled = _file is { Palettes.Count: > 0 };
         if (ImportPalettesFromProjectItem is not null)
         {
             bool hasSource = PaletteImportSources().Count > 0;

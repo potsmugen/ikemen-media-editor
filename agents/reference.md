@@ -651,9 +651,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   growing fills with opaque black. Depth changes undo and keep indexes and colors.
 - **Follow palette** (right of the Palettes tab's Sprite Preview title, on at launch, not
   saved) moves the preview to the first visible sprite using the selected palette whenever
-  the palette selection changes or the toggle is turned on. It stays when the shown sprite
+  the palette selection changes (report links included) or the toggle is turned on. It stays when the shown sprite
   already uses the palette. An external palette (.act) shows sprite 0,0 instead, as does a
-  group 1 palette when sprite 0,0 uses a group 1 palette. Unused palettes, and palettes with no visible sprite (or no visible 0,0
+  v2 group 1 palette when sprite 0,0 uses a group 1 palette. Unused palettes, and palettes with no visible sprite (or no visible 0,0
   for an .act), leave the preview where it is.
 - **Pending color edits** apply live, form one undoable session, and compose with prior
   edits; Reset restores the baseline and Commit records the result. One swatch grid is
@@ -917,7 +917,7 @@ and constraints that are easy to miss when reading one code path in isolation.
   the palette PNG export's 16×16 swatch grid at the top left, then sprites trimmed to their
   visible pixels, packed in rows tallest first after it (sprite 0,0 first when picked), on index 0. Sprites are those whose palette is the chosen
   one or shares its colors by link, one per bitmap, indexed and decoded only; a palette no
-  sprite uses (external, temp, unused alt) shows on the sprites of 1,1 (v1: S1). The picks
+  sprite uses (external, temp, unused alt) shows on the sprites of 1,1 (v1: those on 0,0's palette). The picks
   are a greedy cover of every nonzero index used (random ties), then random fill up to the
   count; sprite 0,0 is always taken first when it is among them. The dialog previews it,
   sets the spacing (gap between sprites, rows and edges) and swatch size, Shuffle rerolls, and it reports
@@ -1034,6 +1034,15 @@ and constraints that are easy to miss when reading one code path in isolation.
   without a sprite.
   **Find Unused Palettes** lists unreferenced embedded palettes as clickable rows, and offers
   deleting them all as one undo step; palettes that link to one keep their current colors.
+  **Find Unused Colors** (`PaletteUsage`, `MainWindow.PaletteUnusedColors.cs`) counts, per color
+  table, the indexes no sprite draws with; clicking a row counts again and selects them on the Palettes tab.
+  Index 0 is left out. Palettes sharing colors by link are one row, and a linked sprite
+  counts toward its own palette. Padding is the unused color repeated most (2+, no tie), anywhere in the
+  palette, not Merge's trailing run; it is counted apart and never selected, and palettes with only padding unused are not listed. Undecoded sprites mark
+  the row as possibly incomplete; palettes with no sprites, or none decoded, are listed as not checked.
+  It never blanks colors: which color a blank should be is the user's choice (maintainer, 2026-12-26).
+  Palettes a character can select in place of its main one also count the main one's sprites: group 1
+  and palette files count 1,1's in v2; in v1 palette files count those on sprite 0,0's palette. Temp palettes count nothing.
 - **Report windows** show the whole text as one selectable block, so a drag selects across
   lines; jump lines are underlined runs, and a click hit-tests which line it landed on.
 - **Skipped items** from bulk import/export and multi-sound edits are listed in a popup: the

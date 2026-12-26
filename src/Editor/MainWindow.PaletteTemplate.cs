@@ -89,7 +89,7 @@ public partial class MainWindow
 
     /// <summary>
     /// Indexed, decoded sprites whose palette is p or shares its colors through a link, one per bitmap.
-    /// A palette no sprite uses (external, temp or an unused alt) recolors the sprites of 1,1 (SFF v1: S1).
+    /// A palette no sprite uses (external, temp or an unused alt) recolors the sprites of 1,1 (SFF v1: those on sprite 0,0's palette).
     /// Sprite 0,0 is kept whenever it is among them.
     /// </summary>
     private static PaletteTemplateSource PaletteTemplateSprites(SffFile file, Palette p)
@@ -105,9 +105,9 @@ public partial class MainWindow
         else
         {
             var stand = SffVersions.IsV1(file.Version)
-                ? file.Palettes.FirstOrDefault(x => x.Source == PaletteSource.Embedded)
+                ? file.Sprites.FirstOrDefault(s => s.Group == 0 && s.Index == 0)?.Palette
                 : file.Palettes.FirstOrDefault(x => x.Source == PaletteSource.Embedded && x.Group == 1 && x.Index == 1);
-            string standKey = stand is null ? (SffVersions.IsV1(file.Version) ? "S1" : "1,1") : PaletteKey(file, stand);
+            string standKey = stand is null ? (SffVersions.IsV1(file.Version) ? "0,0's palette" : "1,1") : PaletteKey(file, stand);
             users = stand is null ? new List<Sprite>() : UsersOf(stand);
             if (users.Count == 0)
                 return new PaletteTemplateSource([], $"No sprite uses {key} or {standKey}, so there is nothing to show it on.");

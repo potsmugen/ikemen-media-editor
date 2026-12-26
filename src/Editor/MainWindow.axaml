@@ -101,6 +101,8 @@
                   ToolTip.Tip="Finds duplicate embedded palettes and lets you merge or link them" />
         <MenuItem Header="Find _Unused Palettes" x:Name="FindUnusedPalettesItem" Click="OnFindUnusedPalettes"
                   ToolTip.Tip="Lists unused embedded palettes, excluding group 1 and external palettes" />
+        <MenuItem Header="Find Unused C_olors" x:Name="FindUnusedColorsItem" Click="OnFindUnusedColors"
+                  ToolTip.Tip="Counts the colors in each palette that no sprite uses" />
       </MenuItem>
 
       <MenuItem Header="_Animations">
