@@ -50,13 +50,14 @@ public partial class MainWindow
         Dispatcher.UIThread.Post(() => _ = Dialogs.ShowError(this, title, message), DispatcherPriority.Background);
 
     /// <summary>Lists skipped items in a popup, like the palette batch: the first 10, then a
-    /// pointer to the log. Posted, so sync code can call it without waiting.</summary>
-    private void ShowSkipped(string title, IReadOnlyCollection<string> items)
+    /// pointer to the log. The heading goes above the list, for items that don't say they were skipped.
+    /// Posted, so sync code can call it without waiting.</summary>
+    private void ShowSkipped(string title, IReadOnlyCollection<string> items, string? heading = null)
     {
         if (items.Count == 0) return;
         string shown = string.Join("\n", items.Take(10));
         if (items.Count > 10) shown += $"\n…and {items.Count - 10} more (see errors.log).";
-        ShowPopup(title, shown);
+        ShowPopup(title, heading is null ? shown : $"{heading}\n{shown}");
     }
 
     /// <summary>One item of a multi-selection action: status-bar progress, a trace

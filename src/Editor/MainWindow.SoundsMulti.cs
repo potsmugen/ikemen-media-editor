@@ -27,9 +27,9 @@ public partial class MainWindow
     /// Runs edit on each target under the busy lock and applies the results as one undo step.
     /// edit runs off the UI thread, so it must touch no UI. It returns the new bytes, or null
     /// Data: with Skip, a reason logged to errors.log; without, nothing to change. Sounds with
-    /// unreadable headers are skipped before edit sees them. done gets the changed count.
+    /// unreadable headers are skipped before edit sees them. title is the command name, for the skipped popup. done gets the changed count.
     /// </summary>
-    private async Task EditSounds(List<SoundEntry> targets, string busyText, string undoName,
+    private async Task EditSounds(List<SoundEntry> targets, string title, string busyText, string undoName,
         Func<int, string> done, Func<SoundEntry, (byte[]? Data, string? Skip)> edit)
     {
         if (_snd is not { } file || _busy || !await ResolvePendingSoundEditsBeforeSwitch()) return;
@@ -77,7 +77,7 @@ public partial class MainWindow
             if (changes.Count == 0)
             {
                 StatusText.Text = skipped.Count == 0 ? "Nothing to change in the selected sounds." : $"No sounds changed{skippedText}.";
-                ShowSkipped("Sounds Skipped", skipped);
+                ShowSkipped(title, skipped, $"Skipped {skipped.Count} sound(s):");
                 return;
             }
 
@@ -95,7 +95,7 @@ public partial class MainWindow
             MarkSndDirty();
             AfterSoundEdit();
             StatusText.Text = done(changes.Count) + (unchanged > 0 ? $"; {unchanged} unchanged" : "") + skippedText + ".";
-            ShowSkipped("Sounds Skipped", skipped);
+            ShowSkipped(title, skipped, $"Skipped {skipped.Count} sound(s):");
         }
         finally
         {
@@ -164,19 +164,19 @@ public partial class MainWindow
     private Task TrimSilenceMany(List<SoundEntry> many)
     {
         double threshold = _settings.Sounds.SilenceThreshold;
-        return EditSounds(many, "Trimming silence", "trim silence", n => $"Trimmed silence on {n} sound(s)",
+        return EditSounds(many, "Trim Silence", "Trimming silence", "trim silence", n => $"Trimmed silence on {n} sound(s)",
             s => (SndEdit.TrimSilence(s, threshold), null));
     }
 
     private Task MaximizeVolumeMany(List<SoundEntry> many) =>
-        EditSounds(many, "Maximizing volume", "maximize volume", n => $"Maximized {n} sound(s) to full volume",
+        EditSounds(many, "Maximize Volume", "Maximizing volume", "maximize volume", n => $"Maximized {n} sound(s) to full volume",
             s => (SndEdit.MaximizeVolume(s, out _), null));
 
     private Task ReverseMany(List<SoundEntry> many) =>
-        EditSounds(many, "Reversing", "reverse", n => $"Reversed {n} sound(s)", s => (SndEdit.Reverse(s), null));
+        EditSounds(many, "Reverse", "Reversing", "reverse", n => $"Reversed {n} sound(s)", s => (SndEdit.Reverse(s), null));
 
     private Task ConvertToMonoMany(List<SoundEntry> many) =>
-        EditSounds(many, "Converting to mono", "convert to mono", n => $"Converted {n} sound(s) to mono",
+        EditSounds(many, "Convert to Mono", "Converting to mono", "convert to mono", n => $"Converted {n} sound(s) to mono",
             s => (SndEdit.ConvertToMono(s), null));
 
     private async Task IncreaseLoudnessMany(List<SoundEntry> many)
@@ -188,7 +188,7 @@ public partial class MainWindow
                 $"Amount ({SndEdit.MinLoudnessAmount:0}-{SndEdit.MaxLoudnessAmount:0}; higher lifts quiet parts more, each sound's peak stays unchanged):",
                 defaultAmount.ToString("0.##", CultureInfo.InvariantCulture), raw => ParseLoudnessAmount(raw, out _)) is not { } text) return;
         ParseLoudnessAmount(text, out double amount);
-        await EditSounds(many, "Increasing loudness", "increase loudness", n => $"Increased loudness on {n} sound(s)", s =>
+        await EditSounds(many, "Increase Loudness", "Increasing loudness", "increase loudness", n => $"Increased loudness on {n} sound(s)", s =>
         {
             if (SndEdit.IncreaseLoudness(s, amount, out _, out string? why) is { } data) return (data, null);
             return (null, why switch
@@ -227,7 +227,7 @@ public partial class MainWindow
             StatusText.Text = "That volume is the same as it already is.";
             return;
         }
-        await EditSounds(many, "Changing volume", "change volume", n => $"Set {n} sound(s) to {percent:0.#}% volume",
+        await EditSounds(many, "Change Volume", "Changing volume", "change volume", n => $"Set {n} sound(s) to {percent:0.#}% volume",
             s => (SndEdit.SetVolume(s, gain), null));
     }
 
@@ -245,7 +245,7 @@ public partial class MainWindow
             return;
         }
         string verb = title.ToLowerInvariant();
-        await EditSounds(many, title, verb, n => done(n, value), s => (edit(s, value, CancellationToken.None), null));
+        await EditSounds(many, title, title, verb, n => done(n, value), s => (edit(s, value, CancellationToken.None), null));
     }
 
     /// <summary>Fade In / Fade Out on several sounds: one length in ms; a sound shorter than that fades over its whole length.</summary>
@@ -272,7 +272,7 @@ public partial class MainWindow
         ParseMilliseconds(text, "length", out double ms);
         var curve = equalPower.IsChecked == true ? FadeCurve.EqualPower : FadeCurve.Linear;
         string shape = curve == FadeCurve.Linear ? "linear" : "equal-power";
-        await EditSounds(many, fadeIn ? "Fading in" : "Fading out", title.ToLowerInvariant(),
+        await EditSounds(many, title, fadeIn ? "Fading in" : "Fading out", title.ToLowerInvariant(),
             n => $"Faded {(fadeIn ? "in" : "out")} {n} sound(s) over {ms:0} ms ({shape})",
             s => (SndEdit.Fade(s, fadeIn, Math.Min(MsToFrames(ms, s), SndEdit.FrameCount(s)), curve), null));
     }
@@ -295,7 +295,7 @@ public partial class MainWindow
         Parse(text, out double ms);
         int place = where.SelectedIndex; // 0 = leading only, 1 = trailing only, 2 = both
         string kind = place switch { 0 => "leading", 1 => "trailing", _ => "leading and trailing" };
-        await EditSounds(many, "Inserting silence", "insert silence", n => $"Added {ms:0} ms of {kind} silence to {n} sound(s)", s =>
+        await EditSounds(many, "Insert Silence", "Inserting silence", "insert silence", n => $"Added {ms:0} ms of {kind} silence to {n} sound(s)", s =>
         {
             int frames = MsToFrames(ms, s);
             return (SndEdit.InsertSilence(s, place != 1 ? frames : 0, place != 0 ? frames : 0), null);
@@ -362,7 +362,7 @@ public partial class MainWindow
         double chosenDecay = Decay();
         bool chosenAuto = auto.IsChecked == true;
         int chosenRepeats = (int)(repeatsBox.Value ?? 1);
-        await EditSounds(many, "Adding echo", "echo",
+        await EditSounds(many, "Echo", "Adding echo", "echo",
             n => $"Added echo to {n} sound(s): {delayMs:0} ms, {chosenDecay * 100:0}%, {(chosenAuto ? "auto" : chosenRepeats.ToString(CultureInfo.InvariantCulture))} repeats", s =>
             {
                 int total = SndEdit.FrameCount(s), delay = MsToFrames(delayMs, s);
@@ -386,7 +386,7 @@ public partial class MainWindow
                 $"{raising} of these sounds would go up to {rate} Hz, which adds no detail and makes them bigger.\n" +
                 "It is only worth it right before Change Pitch or Change Speed shifts them up.",
                 "Upsample")) return;
-        await EditSounds(many, "Resampling", $"resample to {rate} Hz", n => $"Resampled {n} sound(s) to {rate} Hz", s =>
+        await EditSounds(many, "Resample", "Resampling", $"resample to {rate} Hz", n => $"Resampled {n} sound(s) to {rate} Hz", s =>
         {
             if (s.SampleRate == rate) return (null, null);
             if (SndEdit.Resample(s, rate) is { } data) return (data, null);
@@ -417,7 +417,7 @@ public partial class MainWindow
                 $"{raising} of these sounds would go up to {to}-bit, which adds no detail and makes them bigger.\n" +
                 "It is only worth it before several edits on them.",
                 "Raise")) return;
-        await EditSounds(many, "Changing bit depth", $"change to {to}-bit", n => $"Changed {n} sound(s) to {to}-bit",
+        await EditSounds(many, "Change Bit Depth", "Changing bit depth", $"change to {to}-bit", n => $"Changed {n} sound(s) to {to}-bit",
             s => (SndEdit.ChangeBitDepth(s, to, dither), null));
     }
 

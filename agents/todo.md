@@ -339,25 +339,11 @@ no camera move on Show, frame change or playback; cursors and box handles; statu
   (swatch click, selecting another palette or sprite, switching tabs) should prompt to keep or
   discard, which should keep the change pending, and which should discard silently. Settle one
   rule for all of them.
-- Actions that can't run, per ui.md ("Actions that can't run" and "Popup wording", 2026-12-21). Left:
-  - Status-bar refusals to turn into `ShowError` popups (title = command): Animations "Nothing to export: none
-    of this action's sprites" and the GIF size limit (`AnimGif.cs`), "Auto Clsn found no visible pixels",
-    "No frame has Clsn2 of its own" (Auto Clsn2 For All); Sprites link to itself and link loop
-    (`ShareSpriteWith`), "No earlier sprite has a palette to use", Nothing to duplicate (no pixels), Resize
-    Canvas size out of range; painting on a hidden layer (`ActiveLayerCanPaint`); Palettes "draws with no
-    colors besides index 0", "No sprite uses palette", "That palette is embedded in the SFF" (Save Original
-    File); a Media Health Report jump to an item that is gone (`Files.cs` Jump*); a drop on the Sprites or
-    Sounds list with no file open; Save Session with nothing to save.
-  - Disable instead: Shuffle, Color Picker, the Color Operations buttons and the Eyedropper while no swatch
-    is selected (today they refuse with "Click a color first"); Auto Clsn2 For All with no .sff loaded; Sort
-    Selected Ascending with fewer than two sprites (where its enabled state is set is unverified).
-  - Delete with every frame selected still reports "An action needs at least one frame" (`OnRemoveFrame`
-    via the key handler); make the shortcut do nothing, like the disabled Remove button.
-  - Popup titles still built from code: pass the command name to `RefuseBorrowerEdit` ("Linked Sprite"),
-    use `ReportPaletteBatch`'s action as its title, renamed to the menu label ("Apply Preview Palette",
-    "Import Palette"), and pass one to `EditSounds` ("Sounds Skipped"). The on-open popups ("Links to Later
-    Sprites" and others) wait for the On-load popups decision; "Something Went Wrong" stays (no command known).
-  - No-op results ("already in that order") stay in the status bar; repeated input clamps quietly.
+- Actions that can't run, per ui.md ("Actions that can't run" and "Popup wording"). Status-bar refusals found
+  2026-12-26 that were not on the first list; decide popup, disable or leave for each: Auto Clsn on a frame with
+  no sprite (-1); a linked sprite's Palette cell and "No embedded SFF v2 palettes are available"
+  (`MainWindow.SpriteTable.cs`); "Choose an action with frames first" (`AnimGif.cs`); "Choose a palette first"
+  (`OnSaveAct`). The on-open popup titles wait for the On-load popups decision.
 - SFF v1 character palette display (see Official tools in reference.md): decide (A) draw
   sprites on 9000,0's or 0,0's palette with pal1 when the .def's .acts are loaded, as MUGEN's
   hack does, or (B) rely on the preview override; and whether an SFF opened alone looks for

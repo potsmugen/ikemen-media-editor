@@ -1685,7 +1685,7 @@ public partial class MainWindow
             CrashLog.Trace($"Auto Clsn: generated {rects.Count} boxes for sprite {element.Group},{element.Index}");
             if (rects.Count == 0)
             {
-                StatusText.Text = "Auto Clsn found no visible pixels to cover.";
+                await Dialogs.ShowError(this, "Auto Clsn", "This frame's sprite has no visible pixels to cover.");
                 return;
             }
 
@@ -1824,7 +1824,9 @@ public partial class MainWindow
                 }
             if (targets.Count == 0)
             {
-                StatusText.Text = "No frame has Clsn2 of its own.";
+                await Dialogs.ShowError(this, "Auto Clsn2 For All", choice.SkipWithoutClsn2
+                    ? "No frame with a sprite has Clsn2 of its own. Turn off Skip frames without Clsn2 to cover every frame."
+                    : "No frame has a sprite to cover.");
                 return;
             }
 

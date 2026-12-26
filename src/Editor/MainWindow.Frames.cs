@@ -338,11 +338,7 @@ public partial class MainWindow
         if (_action is not { } action) return;
         var targets = SelectedFrameTargets();
         if (targets.Count == 0) return;
-        if (targets.Count >= action.Elements.Count)
-        {
-            if (targets.Count > 1) StatusText.Text = "An action needs at least one frame.";
-            return;
-        }
+        if (targets.Count >= action.Elements.Count) return; // an action keeps at least one frame
 
         EditFrameList(targets.Count == 1 ? "remove frame" : "remove frames", () =>
         {

@@ -43,7 +43,7 @@ public partial class MainWindow
             }
             if (session.Tabs.Count == 0)
             {
-                StatusText.Text = "Nothing to save: no tab has files saved on disk.";
+                await Dialogs.ShowError(this, "Save Session", "No tab has files saved on disk, so there is nothing to save.");
                 return;
             }
 

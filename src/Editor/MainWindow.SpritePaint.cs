@@ -52,7 +52,11 @@ public partial class MainWindow
     {
         SpriteCanvas.PaintStrokeStarted += OnPaintStrokeStarted;
         SpriteCanvas.InverseReplaceStarted += OnInverseReplaceStarted;
-        SpriteCanvas.PaintStrokeAllowed = () => _current is null || (!RefuseBorrowerEdit(_current, "paint on") && ActiveLayerCanPaint());
+        SpriteCanvas.PaintStrokeAllowed = () =>
+        {
+            string tool = SpriteCanvas.ActiveTool.ToString(); // Pencil, Eraser, Fill and Replace read as their buttons do
+            return _current is null || (!RefuseBorrowerEdit(_current, tool, "paint on") && ActiveLayerCanPaint(tool));
+        };
         SpriteCanvas.PaintStrokeFinished += OnPaintStrokeFinished;
         SpriteCanvas.PixelsPainted += RecomposePaintLayers;
         SpriteCanvas.SelectionChanged += OnSelectionChanged;
@@ -419,8 +423,8 @@ public partial class MainWindow
         if (_current is not { Width: int w, Height: int h } sprite) return;
         if (DeleteFloatingPaste()) return; // a pasted block goes back to what was under it
         if (ActivePaintPixels() is not { } target) return;
-        if (!ActiveLayerCanPaint()) return;
-        if (RefuseBorrowerEdit(sprite, "erase selection")) return;
+        if (!ActiveLayerCanPaint("Erase Selection")) return;
+        if (RefuseBorrowerEdit(sprite, "Erase Selection", "erase selection")) return;
 
         int x0 = Math.Max(selection.X, 0);
         int y0 = Math.Max(selection.Y, 0);
@@ -532,8 +536,8 @@ public partial class MainWindow
     private void OnPasteSelection(object? sender, RoutedEventArgs e)
     {
         if (_current is not { Width: int w, Height: int h } sprite || _pixelClipboard is not { } clip) return;
-        if (!ActiveLayerCanPaint()) return;
-        if (RefuseBorrowerEdit(sprite, "paste into")) return;
+        if (!ActiveLayerCanPaint("Paste")) return;
+        if (RefuseBorrowerEdit(sprite, "Paste", "paste into")) return;
         if (ActivePaintPixels() is not { } target) return;
         if (clip.Pixels.TrueColor != target.TrueColor) return; // the Paste button already checks this
 
@@ -752,11 +756,11 @@ public partial class MainWindow
         : _current is { } sprite ? PaintPixels.From(sprite) : null;
 
     /// <summary>Paint goes only to a visible layer; a hidden one would change pixels nobody can see.</summary>
-    private bool ActiveLayerCanPaint()
+    private bool ActiveLayerCanPaint(string title)
     {
         if (_paintBaseLayer is null) return true;
         if (_paintOnTop ? _paintTopVisible : _paintBottomVisible) return true;
-        StatusText.Text = (_paintOnTop ? "Show the top layer" : "Show the bottom layer") + " to paint on it.";
+        ShowPopup(title, $"The {(_paintOnTop ? "top" : "bottom")} layer is hidden. Show it to change it.");
         return false;
     }
 
@@ -778,7 +782,7 @@ public partial class MainWindow
     private void OnAddPaintLayer(object? sender, RoutedEventArgs e)
     {
         if (_current is not { Indexed: { } pixels } sprite || _paintTopLayer is not null) return;
-        if (RefuseBorrowerEdit(sprite, "add a layer to")) return;
+        if (RefuseBorrowerEdit(sprite, "Add Layer", "add a layer to")) return;
 
         EnsurePaintHistory();
         SettleFloatingPaste(); // the layer starts from what is already there

@@ -895,7 +895,7 @@ public partial class MainWindow : Window
                         ConvertSpriteDepthMenuItem(SelectedSpriteTargets()),
                         new Separator(),
                         MenuAction("Move Selection", () => _ = MoveSelectedSprites()),
-                        MenuAction("Sort Selected Ascending", () => _ = SortSelectedSprites()),
+                        SortSelectedSpritesMenuItem(),
                     },
                 });
             }

@@ -855,7 +855,11 @@ public partial class MainWindow
             var paths = DroppedFiles(e, SpriteDropExtensions);
             if (paths.Count == 0) return;
             e.Handled = true; // the window's drop would otherwise try to open the image as an SFF
-            if (_file is null) { StatusText.Text = "Open a sprite file first."; return; }
+            if (_file is null)
+            {
+                await Dialogs.ShowError(this, "Import Sprites", "No sprite file is open. Open one, then drop the images again.");
+                return;
+            }
 
             // Select the row dropped on, so the import's defaults follow it like a click would.
             if (e.Source is Visual source && source.FindAncestorOfType<ListBoxItem>(true) is { } dropItem)
@@ -901,6 +905,14 @@ public partial class MainWindow
     {
         try { SortSprites(selectionOnly: false); }
         catch (Exception ex) { await Failed("OnSortSpritesAscending", ex); }
+    }
+
+    private MenuItem SortSelectedSpritesMenuItem()
+    {
+        bool enough = SelectedSpriteTargets().Count > 1;
+        var item = MenuAction("Sort Selected Ascending", () => _ = SortSelectedSprites(), enough);
+        if (!enough) ToolTip.SetTip(item, "Available when two or more sprites are selected");
+        return item;
     }
 
     private async Task SortSelectedSprites()

@@ -74,7 +74,7 @@ public partial class MainWindow
             var selected = SelectedSpriteTargets();
             if (selected.Count > 1) { await ResizeSelectedCanvases(selected); return; }
 
-            if (RefuseBorrowerEdit(sprite, "resize")) return;
+            if (RefuseBorrowerEdit(sprite, "Resize Canvas", "resize")) return;
             var choice = await Dialogs.PromptSpriteResize(this, sprite.Width, sprite.Height);
             if (choice is null) return;
 
@@ -82,7 +82,8 @@ public partial class MainWindow
             int newHeight = choice.Relative ? sprite.Height + choice.Height : choice.Height;
             if (newWidth <= 0 || newHeight <= 0 || newWidth > 65535 || newHeight > 65535)
             {
-                StatusText.Text = "The resized canvas must be between 1 and 65535 pixels in each dimension.";
+                await Dialogs.ShowError(this, "Resize Canvas",
+                    $"The canvas would be {newWidth}×{newHeight}. Each side must be between 1 and 65535 pixels.");
                 return;
             }
             var before = Snapshot(sprite);
@@ -262,7 +263,7 @@ public partial class MainWindow
         if (selected.Count > 1) { CropSelectedSprites(selected); return; }
 
         var sprite = _current;
-        if (RefuseBorrowerEdit(sprite, "crop")) return;
+        if (RefuseBorrowerEdit(sprite, "Crop", "crop")) return;
         var before = Snapshot(sprite);
 
         var result = SpriteCrop.Crop(sprite);

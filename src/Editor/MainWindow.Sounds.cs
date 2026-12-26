@@ -511,7 +511,11 @@ public partial class MainWindow
             var paths = DroppedFiles(e, SoundDropExtensions);
             if (paths.Count == 0) return;
             e.Handled = true; // the window's drop would otherwise try to open the .wav as an SFF
-            if (_snd is null) { StatusText.Text = "Open a sound file first."; return; }
+            if (_snd is null)
+            {
+                await Dialogs.ShowError(this, "Import Sounds", "No sound file is open. Open one, then drop the sounds again.");
+                return;
+            }
 
             // Select the row dropped on, so the new sounds follow it like the Import button would.
             if (e.Source is Visual source && source.FindAncestorOfType<ListBoxItem>(true) is { } dropItem)
@@ -1720,7 +1724,7 @@ public partial class MainWindow
             var targets = file.Sounds.Where(x => x.Problem is null && x.SampleRate > rate).ToList();
 
             CrashLog.Trace($"[bulk] downsample {targets.Count} sounds to {rate} Hz");
-            await EditSounds(targets, "Downsampling", $"downsample to {rate} Hz", n => $"Downsampled {n} sound(s) to {rate} Hz", s =>
+            await EditSounds(targets, "Downsample All", "Downsampling", $"downsample to {rate} Hz", n => $"Downsampled {n} sound(s) to {rate} Hz", s =>
             {
                 if (SndEdit.Resample(s, rate) is { } data) return (data, null);
                 return (null, "PCM data could not be read");

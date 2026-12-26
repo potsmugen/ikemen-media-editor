@@ -1008,7 +1008,11 @@ public partial class MainWindow
             foreach (byte index in pixels) used[index] = true;
             used[Sprite.TransparentIndex] = false;
             var indices = Enumerable.Range(0, Math.Min(256, pal.Colors.Length)).Where(i => used[i]).ToList();
-            if (indices.Count == 0) { StatusText.Text = "This sprite draws with no colors besides index 0."; return; }
+            if (indices.Count == 0)
+            {
+                await Dialogs.ShowError(this, "Select Colors Used by This Sprite", "This sprite draws with no colors besides index 0.");
+                return;
+            }
 
             // Same path as a click: the selection goes to the grid, then the first color becomes the edited one.
             BigSwatches.Select(indices);
@@ -3126,7 +3130,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             var sprite = file.Sprites.FirstOrDefault(s => ReferenceEquals(s.Palette, pal));
             if (sprite is null)
             {
-                StatusText.Text = $"No sprite uses palette {PaletteLabel(pal)}.";
+                await Dialogs.ShowError(this, "Preview First Sprite Using This Palette", $"No sprite uses palette {PaletteLabel(pal)}.");
                 return;
             }
 
@@ -3321,7 +3325,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             }
             if (pal.Source != PaletteSource.External)
             {
-                StatusText.Text = "That palette is embedded in the SFF — saving the file saves it.";
+                await Dialogs.ShowError(this, "Save Original File", "This palette is part of the SFF. Save the SFF to save it.");
                 return;
             }
             if (NeedsSaveAs(pal.SourcePath))

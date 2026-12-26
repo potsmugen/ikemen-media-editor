@@ -17,7 +17,7 @@ public partial class MainWindow
             if (_current is not { HasPixels: true } sprite) return;
 
             var selected = SelectedSpriteTargets();
-            if (selected.Count == 1 && RefuseBorrowerEdit(sprite, "rotate")) return;
+            if (selected.Count == 1 && RefuseBorrowerEdit(sprite, "Rotate", "rotate")) return;
             if (!await ResolvePendingPaintBeforeSwitch()) return; // the edit changes the pixels and size under the session
 
             // One true-color sprite in the selection is enough to make blending unavailable
@@ -41,7 +41,7 @@ public partial class MainWindow
         try
         {
             if (_current is not { HasPixels: true } sprite) return;
-            if (RefuseBorrowerEdit(sprite, "flip")) return;
+            if (RefuseBorrowerEdit(sprite, "Flip", "flip")) return;
             if (!await ResolvePendingPaintBeforeSwitch()) return; // the edit changes the pixels and size under the session
             if (await Dialogs.PromptSpriteFlip(this) is not { } choice) return;
 

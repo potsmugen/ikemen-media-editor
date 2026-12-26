@@ -66,7 +66,7 @@ public partial class MainWindow
 
         if (plans.Count == 0)
         {
-            ReportPaletteBatch("Use preview palette", 0, unchanged, skipped);
+            ReportPaletteBatch("Apply Preview Palette", 0, unchanged, skipped);
             return false;
         }
 
@@ -111,7 +111,7 @@ public partial class MainWindow
         }
         if (plans.Count == 0)
         {
-            ReportPaletteBatch("Use preview palette", 0, unchanged, skipped);
+            ReportPaletteBatch("Apply Preview Palette", 0, unchanged, skipped);
             return false;
         }
         if (mapping == ImportIndexChoice.Nearest
@@ -163,7 +163,7 @@ public partial class MainWindow
         }
         else (moveIn, moveOut) = TempPaletteLeavesList(file, chosen);
         ApplySpritePaletteBatch(file, plans, colorChanges, added,
-            "Use preview palette", selected, skipped, unchanged,
+            "Apply Preview Palette", selected, skipped, unchanged,
             droppedAlpha ? " without alpha" : "",
             moveIn: moveIn, moveOut: moveOut);
         return true;
@@ -202,7 +202,7 @@ public partial class MainWindow
 
         if (plans.Count == 0)
         {
-            ReportPaletteBatch("Import Palette into Sprite", 0, 0, skipped);
+            ReportPaletteBatch("Import Palette", 0, 0, skipped);
             return;
         }
 
@@ -266,7 +266,7 @@ public partial class MainWindow
         }
         if (plans.Count == 0)
         {
-            ReportPaletteBatch("Import Palette into Sprite", 0, 0, skipped);
+            ReportPaletteBatch("Import Palette", 0, 0, skipped);
             return;
         }
         if (mapping == ImportIndexChoice.Nearest
@@ -306,7 +306,7 @@ public partial class MainWindow
         List<Palette> added = shared is null ? [] : [shared];
         var colorChanges = BuildPaletteColorChanges(plans, targetColors, dirtyExternalPalettes: false);
         ApplySpritePaletteBatch(file, plans, colorChanges, added,
-            "Import Palette into Sprite", selected, skipped, unchanged: 0,
+            "Import Palette", selected, skipped, unchanged: 0,
             droppedAlpha ? " without alpha" : "", Path.GetFileName(path));
     }
 
@@ -442,7 +442,7 @@ public partial class MainWindow
     private void ReportPaletteBatch(string action, int applied, int unchanged, List<string> skipped, string? summary = null)
     {
         foreach (string item in skipped) CrashLog.Error(action, item);
-        ShowSkipped("Sprites Skipped", skipped);
+        ShowSkipped(action, skipped);
         if (summary is not null)
             StatusText.Text = summary + (skipped.Count > 0 ? $" Skipped {skipped.Count} (see errors.log)." : "");
         else if (applied > 0)

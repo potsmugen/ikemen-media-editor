@@ -343,12 +343,12 @@ public partial class MainWindow
 
     /// <summary>
     /// Pixel edits on a sprite that borrows another's pixels are refused, never
-    /// silently unshared: true (with a status message and a log line) if so.
+    /// silently unshared: true (with a popup titled by the command and a log line) if so.
     /// </summary>
-    private bool RefuseBorrowerEdit(Sprite sprite, string action)
+    private bool RefuseBorrowerEdit(Sprite sprite, string title, string action)
     {
         if (sprite.SharesWith is not { } t) return false;
-        ShowPopup("Linked Sprite", $"Cannot {action} {sprite.Group},{sprite.Index}: it links to {t.Group},{t.Index}. Unlink it first.");
+        ShowPopup(title, $"Cannot {action} {sprite.Group},{sprite.Index}: it links to {t.Group},{t.Index}. Unlink it first.");
         CrashLog.Error(action, $"refused: {sprite.Group},{sprite.Index} links to {t.Group},{t.Index}");
         return true;
     }
@@ -375,7 +375,7 @@ public partial class MainWindow
         }
         if (ReferenceEquals(sprite, target))
         {
-            StatusText.Text = "A sprite cannot link to itself.";
+            await Dialogs.ShowError(this, "Link Sprite", "A sprite cannot link to itself. Choose an earlier sprite.");
             return;
         }
         if (file.PositionOf(target) > file.PositionOf(sprite))
@@ -393,7 +393,7 @@ public partial class MainWindow
         var before = (sprite.SharesWith, sprite.Indexed, sprite.Direct, sprite.Width, sprite.Height, sprite.PixelsDirty);
         if (!file.Share(sprite, target))
         {
-            StatusText.Text = "That would make the sprite links form a loop.";
+            await Dialogs.ShowError(this, "Link Sprite", "That would make the sprite links form a loop. Choose another sprite.");
             return;
         }
         var after = (sprite.SharesWith, sprite.Indexed, sprite.Direct, sprite.Width, sprite.Height, sprite.PixelsDirty);
@@ -1344,7 +1344,7 @@ public partial class MainWindow
             return;
         }
         var previous = file.PreviousPalette(sprite);
-        if (previous is null) { StatusText.Text = "No earlier sprite has a palette to use."; return; }
+        if (previous is null) { ShowPopup("Palette", "No earlier sprite has a palette to use."); return; }
         if (ReferenceEquals(previous, sprite.Palette))
         {
             StatusText.Text = $"{sprite.Group},{sprite.Index} already uses the previous sprite's palette.";
@@ -1727,7 +1727,7 @@ public partial class MainWindow
             if (selected.Count > 1) { await DuplicateSprites(file, selected); return; }
             if (!source.HasPixels)
             {
-                StatusText.Text = $"Nothing to duplicate \u2014 sprite {source.Group},{source.Index} has no pixels.";
+                await Dialogs.ShowError(this, "Duplicate", $"Sprite {source.Group},{source.Index} has no pixels, so there is nothing to duplicate.");
                 return;
             }
 
@@ -1778,7 +1778,11 @@ public partial class MainWindow
     {
         var sources = selected.Where(s => s.HasPixels).OrderBy(file.PositionOf).ToList();
         var skipped = selected.Where(s => !s.HasPixels).Select(s => $"{s.Group},{s.Index}").ToList();
-        if (sources.Count == 0) { StatusText.Text = "Nothing to duplicate: the selected sprites have no pixels."; return; }
+        if (sources.Count == 0)
+        {
+            await Dialogs.ShowError(this, "Duplicate", "The selected sprites have no pixels, so there is nothing to duplicate.");
+            return;
+        }
 
         // (insert after this original, copies) per group, laid out against the file as it is now.
         var blocks = new List<(Sprite After, List<Sprite> Copies)>();
@@ -1915,7 +1919,7 @@ public partial class MainWindow
         if (_file is null || _current is null) return;
         try
         {
-            if (RefuseBorrowerEdit(_current, "replace")) return;
+            if (RefuseBorrowerEdit(_current, "Replace", "replace")) return;
             // Replace swaps the pixel arrays under a pending paint session; settle it first.
             if (!await ResolvePendingPaintBeforeSwitch()) return;
             if (await PickImages($"Replace {_current.Group},{_current.Index}", allowMultiple: false) is not { } picked) return;

@@ -567,21 +567,21 @@ public partial class MainWindow
 
     private void JumpToSprite(Sprite sprite)
     {
-        if (_file is null || _file.PositionOf(sprite) is not (var pos and >= 0)) { StatusText.Text = "That sprite is no longer in the file."; return; }
+        if (_file is null || _file.PositionOf(sprite) is not (var pos and >= 0)) { ShowPopup("Go to Sprite", "That sprite is no longer in the file."); return; }
         Tabs.SelectedIndex = 0;
         SelectSprite(pos);
     }
 
     private void JumpToPalette(Palette palette)
     {
-        if (_file is null || !_file.Palettes.Contains(palette)) { StatusText.Text = "That palette is no longer in the file."; return; }
+        if (_file is null || !_file.Palettes.Contains(palette)) { ShowPopup("Go to Palette", "That palette is no longer in the file."); return; }
         Tabs.SelectedIndex = 1;
         SelectPalette(palette);
     }
 
     private void JumpToAction(Air.AnimationAction action)
     {
-        if (_air is null || !_air.Actions.Contains(action)) { StatusText.Text = "That action is no longer in the file."; return; }
+        if (_air is null || !_air.Actions.Contains(action)) { ShowPopup("Go to Action", "That action is no longer in the file."); return; }
         Tabs.SelectedIndex = 2;
         SelectAction(action);
     }
@@ -592,13 +592,13 @@ public partial class MainWindow
         JumpToAction(action);
         if (_action != action) return;
         int frame = action.Elements.IndexOf(element);
-        if (frame < 0) { StatusText.Text = "That frame is no longer in the action."; return; }
+        if (frame < 0) { ShowPopup("Go to Frame", "That frame is no longer in the action."); return; }
         FrameList.SelectedIndex = frame;
     }
 
     private void JumpToSound(Snd.SoundEntry sound)
     {
-        if (_snd is null || _snd.Sounds.IndexOf(sound) is not (var index and >= 0)) { StatusText.Text = "That sound is no longer in the file."; return; }
+        if (_snd is null || _snd.Sounds.IndexOf(sound) is not (var index and >= 0)) { ShowPopup("Go to Sound", "That sound is no longer in the file."); return; }
         Tabs.SelectedIndex = 3;
         int row = _visibleSounds.IndexOf(index);
         if (row < 0 && SoundFilterBox.Text is { Length: > 0 })
@@ -1244,7 +1244,13 @@ public partial class MainWindow
         if (SaveAsAnimationsItem is not null) SaveAsAnimationsItem.IsEnabled = _air is not null;
         if (SortActionsItem is not null) SortActionsItem.IsEnabled = _air is { Actions.Count: > 1 };
         if (ApplySuggestedNamesItem is not null) ApplySuggestedNamesItem.IsEnabled = hasAir;
-        if (AutoClsnAllItem is not null) AutoClsnAllItem.IsEnabled = hasFrames;
+        if (AutoClsnAllItem is not null)
+        {
+            AutoClsnAllItem.IsEnabled = hasFrames && hasSff;
+            ToolTip.SetTip(AutoClsnAllItem, hasFrames && !hasSff
+                ? "Available when an .sff is open"
+                : "Replaces Clsn2 on every frame that has its own, in every action");
+        }
         if (SortBoxesAllItem is not null) SortBoxesAllItem.IsEnabled = hasFrames;
         if (ImportActionsFromProjectItem is not null)
         {

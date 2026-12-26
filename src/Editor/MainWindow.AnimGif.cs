@@ -66,7 +66,7 @@ public partial class MainWindow
             }
             if (minX > maxX)
             {
-                StatusText.Text = "Nothing to export: none of this action's sprites are in the loaded .sff.";
+                await Dialogs.ShowError(this, "Export Animation", "None of this action's sprites are in the open .sff, so there is nothing to export.");
                 return;
             }
             int left = (int)Math.Floor(minX), top = (int)Math.Floor(minY);
@@ -74,7 +74,9 @@ public partial class MainWindow
             long width = (long)worldW * scale, height = (long)worldH * scale;
             if (width > maxSide || height > maxSide)
             {
-                StatusText.Text = $"Cannot export: the {(webp ? "WebP" : "GIF")} would be {width}x{height} pixels (up to {maxSide} a side).";
+                await Dialogs.ShowError(this, "Export Animation",
+                    $"The {(webp ? "WebP" : "GIF")} would be {width}x{height} pixels, over the limit of {maxSide} a side."
+                    + (scale > 1 ? " Choose a smaller scale." : ""));
                 return;
             }
 

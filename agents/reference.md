@@ -412,7 +412,7 @@ and constraints that are easy to miss when reading one code path in isolation.
   selected sound's group, as one undo step; palette files follow the palette Import button, which
   adds them to the open SFF or opens them standalone when there is none. Other file types are
   still refused by the lists and open only when dropped elsewhere, and with no file open the
-  sprite and sound drops are refused with a status line.
+  sprite and sound drops are refused with a popup.
 - A jump centers its row again once layout settles (`ScrollListRowIntoView`, `ScrollSpriteIntoView`).
   That second pass runs after waiting input, so any press, wheel turn or key in between cancels it:
   the user's scroll wins.
