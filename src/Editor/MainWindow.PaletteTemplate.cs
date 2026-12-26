@@ -28,6 +28,7 @@ public partial class MainWindow
                 StatusText.Text = "This sprite file has no palettes.";
                 return;
             }
+            if (!await SettleUncommittedEdits() || !ReferenceEquals(_file, file)) return;
 
             int count = Settings.Checked(nameof(_settings.Sprites.PaletteTemplateSprites), _settings.Sprites.PaletteTemplateSprites,
                 Settings.DefaultPaletteTemplateSprites, v => v is >= 1 and <= 1000);

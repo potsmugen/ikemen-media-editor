@@ -28,6 +28,7 @@ public partial class MainWindow
                 StatusText.Text = "Choose an action with frames first.";
                 return;
             }
+            if (!await SettleUncommittedEdits()) return;
 
             int scaleMax = Settings.Checked(nameof(Settings.AnimationsSection.AnimExportScaleMax), _settings.Animations.AnimExportScaleMax, Settings.DefaultAnimExportScaleMax, v => v >= 1);
             int scaleDefault = Settings.Checked(nameof(Settings.AnimationsSection.AnimExportScale), _settings.Animations.AnimExportScale, Settings.DefaultAnimExportScale, v => v >= 1 && v <= scaleMax);

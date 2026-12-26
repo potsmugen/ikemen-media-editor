@@ -27,6 +27,7 @@ public partial class MainWindow
         if (_current is not { } sprite) return;
         try
         {
+            if (!await SettleUncommittedEdits()) return;
             if (SelectedSpriteTargets() is { Count: > 1 } many) { await ExportSpritesMany(many); return; }
             // PCX stores indexed pixels only, and a true-color sprite's pixels ignore
             // any palette, so it goes straight to the save dialog as PNG instead of
@@ -128,6 +129,7 @@ public partial class MainWindow
     {
         try
         {
+            if (!await SettleUncommittedEdits()) return;
             if (await Dialogs.PromptBulkSpriteExport(this) is not { } options) return;
             if (_file is { } sff
                 && ExportableSprites(sff, options.Format).Count == 0

@@ -53,6 +53,9 @@ Other types are refused by the lists; drop them on the window instead.
 ## Save files safely
 
 Ctrl+S saves the active project tab's file, and **File > Save All** saves every project tab that has a file to write to.
+On the Palettes tab, Ctrl+S saves a palette opened from a file back to that file; for a palette in the SFF it saves the SFF, unsaved sprite edits included.
+
+If paint strokes, color changes or sound edits are not committed yet, every save and export first asks **Commit**, **Discard** or **Cancel**, and writes what your answer leaves.
 
 Before a save replaces a file, the editor keeps previous versions beside it: `<file>.bak`, then `.bak.1`, `.bak.2` and so on.
 How many are kept is **Backup versions (0-10):** under **Settings > Preferences…** > General (1 by default, 0 turns backups off); exports never make one, and a failed backup aborts the save.

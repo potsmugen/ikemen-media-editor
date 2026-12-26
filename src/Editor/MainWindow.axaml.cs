@@ -936,10 +936,12 @@ public partial class MainWindow : Window
                 MenuAction("Sort Ascending", () => OnSortPalettesAscending(null, new RoutedEventArgs())),
                 new Separator(),
                 AddToSffMenuItem(selectedPalettes),
-                MenuAction("Save Original File", () => OnSaveAct(null, new RoutedEventArgs()),
-                    selectedPalettes.Any(p => p.Source == PaletteSource.External && !IsTempPalette(p))),
-                MenuAction("Save SFF File", () => OnSave(null, new RoutedEventArgs()),
-                    rowPalette?.Source == PaletteSource.Embedded && _file is not null),
+                PaletteSaveMenuItem("Save Palette File", () => OnSaveAct(null, new RoutedEventArgs()),
+                    selectedPalettes.Any(p => p.Source == PaletteSource.External && !IsTempPalette(p)),
+                    "Available for palettes opened from a file"),
+                PaletteSaveMenuItem("Save SFF", () => OnSave(null, new RoutedEventArgs()),
+                    rowPalette?.Source == PaletteSource.Embedded && _file is not null,
+                    "Available for palettes in the SFF"),
             };
             OpenContextMenu(PaletteList, new ContextMenu { ItemsSource = items });
         };

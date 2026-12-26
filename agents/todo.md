@@ -94,13 +94,7 @@ Verified unless noted.
 
 - Reconsider making the Pencil/Fill color square pick a color when clicked, like a Replace square.
   Left out for now: it duplicates right-click Eyedropper, which is quicker.
-- Make paint mode work on 24-bit and 32-bit (true color) sprites. Decided: Eraser and Select
-  (Rectangle/Lasso/Polygon/Magic Wand, move/copy/paste/erase selection) first; Pencil, Fill and
-  Replace (and the Eyedropper) stay disabled on true color. Eraser writes the pixel's four bytes to 0 — same as what the
-  decoder already normalizes true-color transparent pixels to on load (Decoder.FromRaw).
-  Sprite.Direct is always 4-byte BGRA, 24-bit included (24-bit sources arrive with alpha 255),
-  so both depths take one code path. Later: layers (BGRA, "alpha > 0 top pixel wins"), and
-  Pencil/Fill/Replace/Eyedropper need a true-color color picker (next item).
+- Paint layers on true-color sprites (Eraser and Select already work there): BGRA, "alpha > 0 top pixel wins".
 - True color brush tools need a color selection of their own: a free RGBA color picker for
   Pencil/Fill/Replace (the palette-based color path doesn't exist for true color), and the
   eyedropper wired up — SpriteCanvas.ColorPickedValue already reports a picked pixel but has

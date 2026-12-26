@@ -22,7 +22,7 @@ Installing, platform notes and building from source are in the [main readme](../
 | File type | Open | A first edit | Save |
 | --- | --- | --- | --- |
 | Sprites (`.sff`) | **Sprites > Open .sff…** | Select a sprite; drag it on the canvas, or use the arrow pad in **Sprite Tools**, to move its axis | **Sprites > Save** |
-| Palettes (`.act`) | **Palettes > Import…** | Click a swatch, move the sliders, then press **Commit** | Ctrl+S for a palette with its own file; **Sprites > Save** for one stored in a sprite file |
+| Palettes (`.act`) | **Palettes > Import…** | Click a swatch, move the sliders, then press **Commit** | Ctrl+S saves the palette's own file, or the sprite file it is stored in |
 | Animations (`.air` or `.def`) | **Animations > Open .air or .def…** | Pick an action, then click a cell in **Table** view to change it | **Animations > Save** |
 | Sounds (`.snd`) | **Sounds > Open .snd…** | Select an entry, use **Play**, make an edit such as **Change Volume…**, then **Commit Changes** | **Sounds > Save** |
 

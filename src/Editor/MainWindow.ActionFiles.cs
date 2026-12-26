@@ -33,6 +33,7 @@ public partial class MainWindow
                 StatusText.Text = "No actions to export.";
                 return;
             }
+            if (!await SettleUncommittedEdits()) return;
 
             string source = _airPath is null ? "this animation" : Path.GetFileName(_airPath);
             string suggested = (_airPath is null ? "actions" : Path.GetFileNameWithoutExtension(_airPath) + "-actions") + ".air";

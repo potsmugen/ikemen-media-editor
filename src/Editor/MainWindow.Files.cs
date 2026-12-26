@@ -1140,16 +1140,19 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>
+    /// Every save and export starts here: asks to commit or discard uncommitted paint strokes, colors and sound edits.
+    /// They are already in the data, so they would be written without a Commit. False on Cancel.
+    /// </summary>
+    private async Task<bool> SettleUncommittedEdits() =>
+        await ResolvePendingPaintBeforeSwitch()
+        && await SettlePendingColorAdjust()
+        && await ResolvePendingSoundEditsBeforeSwitch();
+
     /// <summary>Saves every unsaved file of the current tab (Save All, and Save when closing a tab or quitting).</summary>
     private async Task SaveAllInTab()
     {
-        if (HasPendingColorAdjust())
-        {
-            var pending = await Dialogs.AskAboutPendingColorAdjust(this);
-            if (pending == PendingAdjustChoice.Cancel) return;
-            if (pending == PendingAdjustChoice.Commit) CommitPendingColorAdjust();
-            else DiscardPendingColorAdjust();
-        }
+        if (!await SettleUncommittedEdits()) return;
         var saved = new List<string>();
         if (_dirty && _file is not null && NeedsSaveAs(_path)) await AskVersionAndSaveAs();
         else if (_dirty && _file is not null && await SaveSprites()) saved.Add("sprites");
@@ -1344,12 +1347,15 @@ public partial class MainWindow
         switch (Tabs?.SelectedIndex)
         {
             case 1:
-                if (_file is null && ActivePalette() is { } standalone) await SaveStandalonePalette(standalone, askPath: true);
+                if (_file is null && ActivePalette() is { } standalone)
+                {
+                    if (await SettleUncommittedEdits()) await SaveStandalonePalette(standalone, askPath: true);
+                }
                 else OnExportPalette(null, new RoutedEventArgs());
                 break;
             case 2: await SaveAir(askPath: true); break;
             case 3: await SaveSnd(askPath: true); break;
-            default: await AskVersionAndSaveAs(); break;
+            default: OnSaveAs(null, new RoutedEventArgs()); break;
         }
     }
 
@@ -1360,6 +1366,9 @@ public partial class MainWindow
 
         try
         {
+            bool changed = _dirty;
+            if (!await SettleUncommittedEdits() || _file is null) return false;
+            if (changed && !_dirty) return false; // Discard left nothing to save
             if (!await ConfirmSffVersionIssues(_file.Version)) return false;
             if (!await ConfirmForwardLinks(_file.Version)) return false;
             if (!await ConfirmRecoveredSourceWrite(_path)) return false;
@@ -1411,7 +1420,7 @@ public partial class MainWindow
 
     private async Task AskVersionAndSaveAs()
     {
-        if (_file is null) return;
+        if (_file is null || !await SettleUncommittedEdits() || _file is null) return;
         if (await Dialogs.PromptSffVersion(this, _file.Version, "Save Sprites as", "Save as SFF version:", "Next") is { } v)
             await SaveAs(v);
     }
@@ -1646,8 +1655,7 @@ public partial class MainWindow
     {
         try
         {
-            if (_file is null) return;
-            if (!await ResolvePendingPaintBeforeSwitch()) return;
+            if (_file is null || !await SettleUncommittedEdits() || _file is null) return;
             var file = _file;
             if (await Dialogs.PromptSprMakerTool(this, _settings.Files.SprMakerUseV2) is not { } v2) return;
             _settings.Files.SprMakerUseV2 = v2;

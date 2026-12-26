@@ -371,7 +371,7 @@ public partial class MainWindow
     {
         try
         {
-            if (_air is null) return;
+            if (_air is null || !await SettleUncommittedEdits()) return;
             if (!await ConfirmClsnRewrite()) return;
             string? path = _airPath;
             if (NeedsSaveAs(path) || askPath)

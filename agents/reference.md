@@ -100,6 +100,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   bytes smaller." (or larger). The session takes on the new bytes, so the next save asks nothing. Edited
   and imported sprites are encoded quietly. Save (menu and Ctrl+S) does nothing on an unedited file;
   Save As works. Trace: `[save] encoded N sprites in T ms`.
+- **Uncommitted edits**: every save and export first asks Commit, Discard or Cancel about pending paint strokes, color
+  changes and sound edits (`SettleUncommittedEdits`), before any other dialog. They are already in the data, so they
+  would be written without a Commit. A Save that Discard leaves with nothing changed does nothing. Autosave can't ask.
 - **Save Like SprMaker** works on a copy; the open file changes only if the output replaces it
   and the reload is accepted. Order is duplicate linking, palette deduplication, then
   autocrop, with losses and true-color limits checked before saving. Verbose lines are keyed
@@ -614,9 +617,10 @@ and constraints that are easy to miss when reading one code path in isolation.
   off for the file's own palettes, importing or applying a palette with alpha asks before
   dropping it, and a save writes index 0 clear and the rest opaque; the session takes that on.
   Saving 2.0.1.0 as 2.0.0.0 asks first.
-- **Palette list right-click** offers "Save Original File" for imported palettes that have a
-  file and "Save SFF File" for SFF palettes; the inapplicable one dims rather than hides.
-  Temp palettes have no original file, so neither applies; the panel's Export button is
+- **Palette list right-click** offers "Save Palette File" for imported palettes that have a
+  file and "Save SFF" for SFF palettes; the inapplicable one dims rather than hides, and its tooltip says why.
+  Ctrl+S on the tab does the one that fits the selection; a mix of both saves the palette files and counts the rest
+  as skipped.   Temp palettes have no original file, so neither applies; the panel's Export button is
   their save path. The menu holds only what the panel's buttons cannot do. Right-clicking
   selects the row under the pointer first, unless it is part of a multi-selection, so every
   entry acts on the palette that was clicked. Preview First Sprite Using This Palette is

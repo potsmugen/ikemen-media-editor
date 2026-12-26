@@ -5,7 +5,7 @@ namespace Editor;
 
 /// <summary>
 /// Palette list actions on a multi-selection. Delete and Convert Depth share one path for one
-/// or many; Duplicate, Export, Add to SFF and Save Original File get a many-palette variant.
+/// or many; Duplicate, Export, Add to SFF and Save Palette File get a many-palette variant.
 /// </summary>
 public partial class MainWindow
 {
@@ -351,6 +351,7 @@ public partial class MainWindow
     {
         try
         {
+            if (!await SettleUncommittedEdits()) return;
             if (await Dialogs.PromptPaletteFormat(this, _lastExportFormat) is not { } format) return;
             _lastExportFormat = format;
             string ext = PaletteExportType(format).Ext;

@@ -217,7 +217,9 @@ public partial class MainWindow
     {
         try
         {
-            if (_snd is null) return;
+            bool changed = _sndDirty;
+            if (_snd is null || !await SettleUncommittedEdits()) return;
+            if (changed && !_sndDirty && !askPath) return; // Discard left nothing to save
 
             string? savePath = _sndPath;
             if (NeedsSaveAs(savePath) || askPath)
@@ -1042,6 +1044,7 @@ public partial class MainWindow
     {
         try
         {
+            if (!await SettleUncommittedEdits()) return;
             if (MultiSelection() is { } many) { await ExportSoundsMany(many); return; }
             if (CurrentSound is not { } s) return;
 
@@ -1069,6 +1072,7 @@ public partial class MainWindow
         if (_snd is null) return;
         try
         {
+            if (!await SettleUncommittedEdits()) return;
             string suggested = _sndPath is null ? "export" : Path.GetFileNameWithoutExtension(_sndPath);
             var file = await PickSave(new FilePickerSaveOptions
             {

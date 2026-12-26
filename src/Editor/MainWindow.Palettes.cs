@@ -3300,20 +3300,35 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             await Dialogs.ShowError(this, "Import Palettes", string.Join("\n", errors));
     }
 
+    /// <summary>One of the palette list's save entries, saying why while it is grayed out.</summary>
+    private static MenuItem PaletteSaveMenuItem(string header, Action action, bool enabled, string whyDisabled)
+    {
+        var item = MenuAction(header, action, enabled);
+        if (!enabled) ToolTip.SetTip(item, whyDisabled);
+        return item;
+    }
+
     /// <summary>
     /// Saves imported ACT palettes to their source file. Other external files
-    /// use Export so their source file is not overwritten.
+    /// use Export so their source file is not overwritten. A palette in the SFF
+    /// saves the SFF.
     /// </summary>
     private async void OnSaveAct(object? sender, RoutedEventArgs e)
     {
         try
         {
-            if (MultiSelectedPalettes() is { } many)
+            // Read before asking about uncommitted edits: a Commit can rebuild the list and drop the selection
+            var many = MultiSelectedPalettes();
+            var pal = ActivePalette();
+            if (many is null && pal is null) return; // as Ctrl+S on the other tabs: nothing open, nothing to do
+            if (!await SettleUncommittedEdits()) return;
+            if (many is not null)
             {
-                await SavePaletteFiles(many);
+                if (_file is null || many.Any(p => p.Source == PaletteSource.External)) await SavePaletteFiles(many);
+                else if (_dirty) await SaveSprites();
                 return;
             }
-            if (ActivePalette() is not { } pal) return; // as Ctrl+S on the other tabs: nothing open, nothing to do
+            if (pal is null) return;
             if (_file is null)
             {
                 await SaveStandalonePalette(pal, askPath: false);
@@ -3321,7 +3336,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             }
             if (pal.Source != PaletteSource.External)
             {
-                await Dialogs.ShowError(this, "Save", "This palette is part of the SFF. Save the SFF to save it.");
+                if (_dirty) await SaveSprites();
                 return;
             }
             if (NeedsSaveAs(pal.SourcePath))
@@ -3535,6 +3550,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         string ext = "act";
         try
         {
+            if (!await SettleUncommittedEdits()) return;
             if (await Dialogs.PromptPaletteFormat(this, _lastExportFormat) is not { } choice) return;
             format = _lastExportFormat = choice;
             (ext, var type) = PaletteExportType(format);
