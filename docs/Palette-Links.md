@@ -85,6 +85,7 @@ Like slider edits it stays pending until **Commit**, and **Reset** undoes it.
 ## Delete unused palettes, and add alternates early
 
 **Palettes > Find Unused Palettes** lists embedded palettes no sprite uses, leaving out group 1, which a character can select without a sprite, and external palettes; **Delete These Palettes** removes them all as one undo step.
+It is unavailable in SFF v1, which stores palettes in its sprites, so none can be unused.
 Check the report first: content can select palettes by name at runtime (`RemapPal`), so an unused-looking palette may still be in use.
 
 **Palettes > Add to SFF…** (SFF v2 only) moves an imported `.act` into the file at a key you choose, so alternate colors ship before any sprite uses them.

@@ -1033,7 +1033,8 @@ and constraints that are easy to miss when reading one code path in isolation.
   their own Clsn get their own section, labeled invalid. The unused palette count leaves group 1 out, since a character can select it
   without a sprite.
   **Find Unused Palettes** lists unreferenced embedded palettes as clickable rows, and offers
-  deleting them all as one undo step; palettes that link to one keep their current colors.
+  deleting them all as one undo step; palettes that link to one keep their current colors. Disabled for v1,
+  whose palettes are stored in the sprites, so none can be unused; the health report skips v1 too.
   **Find Unused Colors** (`PaletteUsage`, `MainWindow.PaletteUnusedColors.cs`) counts, per color
   table, the indexes no sprite draws with; clicking a row counts again and selects them on the Palettes tab.
   Index 0 is left out. Palettes sharing colors by link are one row, and a linked sprite

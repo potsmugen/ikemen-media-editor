@@ -380,8 +380,9 @@ public partial class MainWindow
                 // The game allocates the one the player picked at 1,1, so an
                 // SFF sprite need never reference these — an unreferenced one
                 // is still used in-game and isn't dead weight.
+                // SFF v1 stores palettes in its sprites, so none can be unused
                 var unused = embeddedPalettes
-                    .Where(p => !p.IsCharacterPalette && !file.Sprites.Any(s => ReferenceEquals(s.Palette, p))).ToList();
+                    .Where(p => !SffVersions.IsV1(file.Version) && !p.IsCharacterPalette && !file.Sprites.Any(s => ReferenceEquals(s.Palette, p))).ToList();
                 var forward = SffWriter.ForwardLinksTurnedOnSave(file);
                 var forwardPalettes = SffWriter.ForwardPaletteLinksTurnedOnSave(file);
                 // Read with invalid alpha and already corrected at load, plus any alpha a save would still drop
@@ -1246,7 +1247,14 @@ public partial class MainWindow
         if (CreatePaletteTemplateItem is not null) CreatePaletteTemplateItem.IsEnabled = hasPaletteTemplateSource;
 
         if (FindDuplicatePalettesItem is not null) FindDuplicatePalettesItem.IsEnabled = _file is { Palettes.Count: > 1 };
-        if (FindUnusedPalettesItem is not null) FindUnusedPalettesItem.IsEnabled = _file is { Palettes.Count: > 0 };
+        if (FindUnusedPalettesItem is not null)
+        {
+            bool v1 = _file is { } sff && SffVersions.IsV1(sff.Version);
+            FindUnusedPalettesItem.IsEnabled = !v1 && _file is { Palettes.Count: > 0 };
+            ToolTip.SetTip(FindUnusedPalettesItem, v1
+                ? "SFF v1 stores palettes in its sprites, so none can be unused"
+                : "Lists unused embedded palettes, excluding group 1 and external palettes");
+        }
         if (FindUnusedColorsItem is not null) FindUnusedColorsItem.IsEnabled = _file is { Palettes.Count: > 0 };
         if (ImportPalettesFromProjectItem is not null)
         {
