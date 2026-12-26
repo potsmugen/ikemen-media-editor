@@ -438,9 +438,10 @@ public class SpriteView : Control
     private bool _pickingStroke;
     private bool _selecting;
     private bool _movingSelection;
-    private Point _selectionStart;
+    /// <summary>In sprite pixels, not screen points, so zooming mid-drag can't move it</summary>
+    private (int X, int Y)? _selectionStart;
     private PixelSelection _selectionMoveOriginal;
-    private Point _selectionMoveStart;
+    private (int X, int Y) _selectionMoveStart;
     private PixelSelection? _selection;
     /// <summary>The lasso path in progress, in sprite pixel units; null when not drawing a lasso.</summary>
     private List<Point>? _lassoPoints;
@@ -554,6 +555,8 @@ public class SpriteView : Control
     private readonly ZoomSteps _zoomSteps = new();
     private Point _pan;
     private Point _dragFrom;
+    /// <summary>Where a box or sprite drag took hold, in sprite pixels so zooming mid-drag can't move it</summary>
+    private Point _grabPoint;
 
     private bool _panning;
     private bool _spaceHeld;
@@ -1089,6 +1092,9 @@ public class SpriteView : Control
 
     // Snapped to whole device pixels so screen pixel centers never fall on sprite pixel borders.
     private Point Origin => new(SnapToDevice(Bounds.Width / 2 + _pan.X), SnapToDevice(Bounds.Height / 2 + _pan.Y));
+
+    /// <summary>A screen point in sprite pixels from the canvas origin</summary>
+    private Point ToSpriteUnits(Point p) => (p - Origin) / Zoom;
 
     private double RenderScale => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
 
@@ -2283,6 +2289,7 @@ public class SpriteView : Control
         }
 
         _dragFrom = p.Position;
+        _grabPoint = ToSpriteUnits(p.Position);
 
         // Handles belong only to the active box. Ctrl/Shift-click changes the set
         // without starting a drag; an ordinary click on a selected box keeps
@@ -2354,7 +2361,7 @@ public class SpriteView : Control
             {
                 _movingSelection = true;
                 _selectionMoveOriginal = existing;
-                _selectionMoveStart = p.Position;
+                _selectionMoveStart = (hitX, hitY);
                 _selectPressPos = p.Position;
                 _selectDragged = false;
                 Cursor = MoveCursor;
@@ -2417,7 +2424,7 @@ public class SpriteView : Control
 
             _selecting = true;
             SelectionStarted?.Invoke();
-            _selectionStart = p.Position;
+            _selectionStart = TryPixelAt(p.Position, out int startX, out int startY) ? (startX, startY) : null;
             _selectPressPos = p.Position;
             _selectDragged = false;
             _selectAddBase = selectAdd ? _selection : null;
@@ -2563,7 +2570,9 @@ public class SpriteView : Control
         // Moving the sprite right means its axis moves left within the bitmap
         // (axis mode); in offset mode it means the offset simply increases,
         // matching drag direction, since offset shifts the draw position directly.
-        int dx = (int)(d.X / Zoom), dy = (int)(d.Y / Zoom);
+        var moved = ToSpriteUnits(p) - _grabPoint;
+        // Rounded first, so a whole pixel stored as 0.9999999 still counts
+        int dx = (int)Math.Round(moved.X, 6), dy = (int)Math.Round(moved.Y, 6);
         if (dx == 0 && dy == 0) return;
 
         if (DragChangesOffset)
@@ -2578,7 +2587,7 @@ public class SpriteView : Control
             AxisChanged?.Invoke();
         }
         // Advance only by applied pixels so a slow axis keeps its sub-pixel remainder.
-        _dragFrom = new Point(_dragFrom.X + dx * Zoom, _dragFrom.Y + dy * Zoom);
+        _grabPoint += new Point(dx, dy);
         InvalidateVisual();
     }
 
@@ -2718,8 +2727,8 @@ public class SpriteView : Control
     {
         if (SelectedBox < 0 || SelectedBox >= Boxes.Count) return;
 
-        var d = p - _dragFrom;
-        int dx = (int)Math.Round(d.X / Zoom), dy = (int)Math.Round(d.Y / Zoom);
+        var d = ToSpriteUnits(p) - _grabPoint;
+        int dx = (int)Math.Round(d.X), dy = (int)Math.Round(d.Y);
         if (dx == 0 && dy == 0) return;
         _boxDragMoved = true;
 
@@ -2732,7 +2741,7 @@ public class SpriteView : Control
                 selected.X1 += dx; selected.X2 += dx;
                 selected.Y1 += dy; selected.Y2 += dy;
             }
-            _dragFrom = new Point(_dragFrom.X + dx * Zoom, _dragFrom.Y + dy * Zoom);
+            _grabPoint += new Point(dx, dy);
             BoxChanged?.Invoke();
             InvalidateVisual();
             return;
@@ -2752,7 +2761,7 @@ public class SpriteView : Control
             case BoxGrip.BottomRight: right += dx; bottom += dy; break;
         }
         (b.X1, b.Y1, b.X2, b.Y2) = (left, top, right, bottom);
-        _dragFrom = new Point(_dragFrom.X + dx * Zoom, _dragFrom.Y + dy * Zoom);
+        _grabPoint += new Point(dx, dy);
 
         BoxChanged?.Invoke();
         InvalidateVisual();
@@ -2771,10 +2780,8 @@ public class SpriteView : Control
     /// </summary>
     private void MoveSelection(Point point)
     {
-        if (_sprite is not { Width: > 0, Height: > 0 }) return;
-        var r = SpriteRect();
-        int dx = (int)Math.Floor((point.X - r.X) / Zoom) - (int)Math.Floor((_selectionMoveStart.X - r.X) / Zoom);
-        int dy = (int)Math.Floor((point.Y - r.Y) / Zoom) - (int)Math.Floor((_selectionMoveStart.Y - r.Y) / Zoom);
+        if (!BrushPixelAt(point, out int x, out int y)) return;
+        int dx = x - _selectionMoveStart.X, dy = y - _selectionMoveStart.Y;
         var original = _selectionMoveOriginal;
         int nx = original.X + dx;
         int ny = original.Y + dy;
@@ -2791,7 +2798,7 @@ public class SpriteView : Control
         var clamped = new Point(Math.Clamp(point.X, r.Left, Math.Max(r.Left, r.Right - 0.001)),
             Math.Clamp(point.Y, r.Top, Math.Max(r.Top, r.Bottom - 0.001)));
         if (!TryPixelAt(clamped, out int x, out int y)) return;
-        if (!TryPixelAt(_selectionStart, out int sx, out int sy)) return;
+        if (_selectionStart is not var (sx, sy)) return;
         int left = Math.Min(sx, x), top = Math.Min(sy, y);
         _selection = WithAddBase(new PixelSelection(left, top, Math.Abs(x - sx) + 1, Math.Abs(y - sy) + 1));
         InvalidateVisual();

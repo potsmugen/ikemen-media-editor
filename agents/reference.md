@@ -163,6 +163,10 @@ and constraints that are easy to miss when reading one code path in isolation.
   offset drag, box edit or selection drag as if released, closing its undo step; the palette
   grid ends its box and drag-out gesture and keeps the selection. Hovering afterward never
   keeps painting or dragging.
+- **Zooming mid-drag** (`SpriteView`): a marquee's start, a moved selection's start and the grab point of a
+  box, axis or offset drag are kept in sprite pixels, so they stay put when the zoom changes. A paint
+  stroke's last point stays a screen point on purpose: kept in sprite pixels, a zoom that isn't centered
+  on the cursor would draw a line across the jump.
 - **Panel widths**: a side panel with no saved width starts at its XAML width. Fitting it on
   first run measured empty panels (no file open yet) and left them too narrow, and fitting
   once a file opens would resize panels unasked. Reset Panel Sizes fits the current tab's side

@@ -247,7 +247,6 @@ file, or that don't show at all ("DECODE FAILED"). Design only; nothing built.
 
 ### Performance and lists
 
-- Loading is much slower than saving for large SFFs. Find out why.
 - Lists: compiled bindings (x:DataType) for the row templates instead of reflection.
   The row classes are nested in MainWindow; they may need moving out for XAML to reach them.
 - Lists: lighter rows. A sprite row builds 12 Borders, 5 hover-only fill handles and
@@ -302,8 +301,16 @@ Verified by reading code; none of it is tried in the app yet. Ordered by suggest
   the sprite and animation canvases only (`MainWindow.axaml.cs:1772`), and the status field's
   fixed sample fits one line ("Cursor: …, … | Zoom: …"). Adding the preview's would widen the
   field and shrink the status message; decide whether to widen it, shorten the label, or leave it.
-- No edge auto-scroll while a selection, paint stroke or box drag is captured; the only way to
-  reach past the edge is to zoom out first.
+- Maybe (2026-12-26): no edge auto-scroll while a selection, paint stroke or box drag is captured; the only way to
+  reach past the edge is to zoom out first. Researched, not built; the scope below is a proposal.
+  - Other editors (forum posts and bug reports, some old; current versions not tried): common for
+    selections and shapes (Photoshop, Paint.NET, Krita). For brushes it varies (Aseprite has it with
+    an off switch, Krita apparently doesn't). Complaints: starts too early, too fast, scrolls when
+    the whole image is already visible, and long accidental brush strokes.
+  - Proposed: selections, moving a selection and box drags; no brush strokes, axis or offset drags.
+    Scroll only while the pointer is outside the canvas, only toward hidden parts of the image,
+    faster farther out up to a cap. Speed in settings.json. Timer pattern: `OnDragScrollTick`.
+  - Limit: `ClampPan` stops at the image edge, so boxes reaching past the sprite can't scroll further.
 - No pixel grid aid exists (checkerboard, bounds, guides and selection outlines do). Decide whether
   it belongs in View next to Bounds and Guides.
 
@@ -444,8 +451,6 @@ Release hygiene:
 - After a publish, start it: nothing new in %AppData% or %TEMP%. Your old settings/themes in %AppData%\ikemen-media-editor
   are no longer read; copy custom themes into themes/, then delete that folder.
   When a package version changes, refresh src/Editor/third-party/ from ~/.nuget/packages.
-- Load decodes every sprite and copies each one's data on open (`SffReader.ReadSprites`);
-  likely behind "loading is slower than saving".
 
 ### Other
 
