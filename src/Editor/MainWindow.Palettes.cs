@@ -3313,11 +3313,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
                 await SavePaletteFiles(many);
                 return;
             }
-            if (ActivePalette() is not { } pal)
-            {
-                StatusText.Text = "Choose a palette first.";
-                return;
-            }
+            if (ActivePalette() is not { } pal) return; // as Ctrl+S on the other tabs: nothing open, nothing to do
             if (_file is null)
             {
                 await SaveStandalonePalette(pal, askPath: false);
@@ -3325,7 +3321,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             }
             if (pal.Source != PaletteSource.External)
             {
-                await Dialogs.ShowError(this, "Save Original File", "This palette is part of the SFF. Save the SFF to save it.");
+                await Dialogs.ShowError(this, "Save", "This palette is part of the SFF. Save the SFF to save it.");
                 return;
             }
             if (NeedsSaveAs(pal.SourcePath))

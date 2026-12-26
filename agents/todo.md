@@ -14,7 +14,7 @@ risky paths: leave out basic smoke checks (it opens, it shows, it runs without e
 - Decide what the popups after opening a file should be: links to later sprites, links to
   later palettes, invalid palette alpha, and wrong decompressed sizes. Keep all, silence all (the Media Health Report
   and the Save/Cancel prompt still list them), or keep only those that show a
-  display-vs-game difference. Deferred 2026-11-14.
+  display-vs-game difference. Deferred 2026-11-14. The ones kept need titles that name the command (ui.md, Popup wording).
 - When a file opens with a popup saying something was corrected automatically, Save should be
   available right away, before any manual change. Only for corrections a popup states outright.
   Done for invalid palette alpha and links to later sprites and palettes. The audit of other cases is in
@@ -335,11 +335,6 @@ no camera move on Show, frame change or playback; cursors and box handles; statu
   (swatch click, selecting another palette or sprite, switching tabs) should prompt to keep or
   discard, which should keep the change pending, and which should discard silently. Settle one
   rule for all of them.
-- Actions that can't run, per ui.md ("Actions that can't run" and "Popup wording"). Status-bar refusals found
-  2026-12-26 that were not on the first list; decide popup, disable or leave for each: Auto Clsn on a frame with
-  no sprite (-1); a linked sprite's Palette cell and "No embedded SFF v2 palettes are available"
-  (`MainWindow.SpriteTable.cs`); "Choose an action with frames first" (`AnimGif.cs`); "Choose a palette first"
-  (`OnSaveAct`). The on-open popup titles wait for the On-load popups decision.
 - SFF v1 character palette display (see Official tools in reference.md): decide (A) draw
   sprites on 9000,0's or 0,0's palette with pal1 when the .def's .acts are loaded, as MUGEN's
   hack does, or (B) rely on the preview override; and whether an SFF opened alone looks for

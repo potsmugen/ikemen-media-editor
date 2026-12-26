@@ -162,14 +162,16 @@ public partial class MainWindow
             {
                 if (file.Palettes.Count == 0)
                 {
-                    StatusText.Text = "No palettes are available in this sprite file.";
+                    await Dialogs.ShowError(this, "Palette", SffVersions.IsV1(file.Version)
+                        ? "This file has no palettes. SFF v1 keeps them in its sprites."
+                        : "This file has no SFF palettes. Create one in the Palettes tab, then use Add to SFF.");
                     return;
                 }
                 if (SffVersions.IsV1(file.Version))
                 {
                     if (row.Sprite.SharesWith is not null)
                     {
-                        StatusText.Text = "A linked sprite's palette cannot be changed; unlink it first.";
+                        await Dialogs.ShowError(this, "Palette", "A linked sprite's palette cannot be changed. Unlink it first.");
                         return;
                     }
                     var previous = file.PreviousPalette(row.Sprite);
@@ -186,7 +188,7 @@ public partial class MainWindow
                     .ToArray();
                 if (paletteEntries.Length == 0)
                 {
-                    StatusText.Text = "No embedded SFF v2 palettes are available. Create or duplicate one in the Palettes tab first.";
+                    await Dialogs.ShowError(this, "Palette", "This file has no SFF palettes. Create one in the Palettes tab, then use Add to SFF.");
                     return;
                 }
                 var choices = paletteEntries.Select(palette => PaletteDropdownName(file, palette)).ToArray();
