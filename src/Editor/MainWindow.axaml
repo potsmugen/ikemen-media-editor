@@ -745,7 +745,7 @@
                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnNudgeSprite" />
                       </Grid>
                       <Grid ColumnDefinitions="*,Auto,*">
-                        <Button Grid.Column="0" x:Name="SpriteAxisPresetsButton" Content="Presets" HorizontalAlignment="Stretch" Click="OnSetSpriteAxis"
+                        <Button Grid.Column="0" x:Name="SpriteAxisPresetsButton" Content="Presets…" HorizontalAlignment="Stretch" Click="OnSetSpriteAxis"
                                 ToolTip.Tip="Places each selected sprite's axis at the chosen canvas position" />
                         <Border Grid.Column="1" Width="{DynamicResource UiButtonGap}" />
                         <Button Grid.Column="2" x:Name="SpriteAxisShiftButton" Content="Shift…" HorizontalAlignment="Stretch" Click="OnShiftSpriteOffsets"

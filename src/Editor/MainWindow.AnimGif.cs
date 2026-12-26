@@ -199,8 +199,8 @@ public partial class MainWindow
         return dst;
     }
 
-    /// <summary>Draws one frame over the opaque background with the canvas's blend math (SpriteView.DrawBlended
-    /// with Skia's Plus and Multiply), so the export looks like the canvas. Subtract stays the canvas's stand-in.</summary>
+    /// <summary>Draws one frame over the opaque background with the canvas's blend math (SpriteView.DrawBlended),
+    /// so the export looks like the canvas.</summary>
     private static byte[] RenderBlendedFrame(byte[] background, GifPlacement? placement, Blend blend, int left, int top, int width, int height, int scale)
     {
         var dst = (byte[])background.Clone();
@@ -212,7 +212,7 @@ public partial class MainWindow
         {
             double a = src[s * 4 + 3] / 255.0;
             if (a == 0) return;
-            double gray = (src[s * 4] + src[s * 4 + 1] + src[s * 4 + 2]) / 3 / 255.0; // integer average, as SpriteView.Gray
+            double gray = (src[s * 4] + src[s * 4 + 1] + src[s * 4 + 2]) / 3; // integer average, as SpriteView.Gray
             for (int k = 0; k < 3; k++)
             {
                 double d = dst[o * 4 + k], c = src[s * 4 + k];
@@ -220,10 +220,10 @@ public partial class MainWindow
                 {
                     // Silhouette pre-scale d*(1 - a*(1-D)), then Plus adds c*a*S.
                     BlendMode.Add => d * (1 - a * (1 - dstW)) + c * a * srcW,
-                    // Same pre-scale, then Multiply by the inverted color at a*S: d*(1 - a*S*c).
-                    BlendMode.Subtract => d * (1 - a * (1 - dstW)) * (1 - a * srcW * c / 255),
-                    // Multiply by the gray inverted copy at a*D, then Plus adds c*a*S.
-                    BlendMode.SubAdd => d * (1 - a * dstW * gray) + c * a * srcW,
+                    // Same pre-scale, then c*a*S is subtracted.
+                    BlendMode.Subtract => d * (1 - a * (1 - dstW)) - c * a * srcW,
+                    // The gray copy is subtracted at a*D, stopping at black, then Plus adds c*a*S.
+                    BlendMode.SubAdd => Math.Max(0, d - gray * a * dstW) + c * a * srcW,
                     _ => c * a + d * (1 - a),
                 };
                 dst[o * 4 + k] = (byte)Math.Clamp(Math.Round(d), 0, 255);

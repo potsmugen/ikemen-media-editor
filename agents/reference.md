@@ -438,8 +438,10 @@ and constraints that are easy to miss when reading one code path in isolation.
   shows, and -1 holds use the configured dwell. Without a background, blends draw as normal on a
   transparent canvas. Include background (carries over within the session) draws the Animations
   canvas background as it shows at zoom = scale with no pan, cropped to the animation bounds, and
-  applies each frame's blend with the canvas's math (`RenderBlendedFrame` mirrors `DrawBlended`
-  with Skia's Plus and Multiply), so Subtract keeps the canvas stand-in. The checkerboard is drawn
+  applies each frame's blend with the canvas's math (`RenderBlendedFrame` mirrors `DrawBlended`).
+  Both match Ikemen GO's `render.go` `renderWithBlending` for Add, Sub and SubAdd, without PalFX. The canvas has no
+  subtract mode, so it inverts the background under the sprite (Difference with white), adds the sprite (Plus) and
+  inverts back, which gives the same result. The checkerboard is drawn
   in output pixels from the top-left, or from the axis when it follows zoom or pan (squares times
   the scale with Scale with zoom). The output is opaque.
   - WebP is lossless: exact colors and 8-bit alpha, durations in ms. Skia's libwebp encodes each

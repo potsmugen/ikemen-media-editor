@@ -238,15 +238,15 @@ public class SpriteView : Control
             _bitmapCached = false; // the shown bitmap is ours again
         }
     }
-    /// <summary>Color-inverted copy of _bitmap, alpha untouched — the Sub blend's darkening pass multiplies by this instead of the real colors.</summary>
-    private WriteableBitmap? _invertedBitmap;
+    /// <summary>Solid white wherever the sprite has any pixel, for inverting the background under it in Sub and SubAdd</summary>
+    private WriteableBitmap? _whiteBitmap;
     /// <summary>Solid-black copy of _bitmap, alpha untouched — masks the Add/Sub dest pre-scale to the sprite's own opaque pixels.</summary>
     private WriteableBitmap? _silhouetteBitmap;
-    /// <summary>Grayscale (RGB average, as the engine's gray uniform) then inverted copy — SubAdd's subtract pass.</summary>
-    private WriteableBitmap? _grayInvertedBitmap;
+    /// <summary>Grayscale copy (RGB average, as the engine's gray uniform) — SubAdd's subtract pass.</summary>
+    private WriteableBitmap? _grayBitmap;
     /// <summary>Built on first use: only Add/Sub/SubAdd frames need them.</summary>
-    private WriteableBitmap InvertedBitmap => _invertedBitmap ??= MakeBitmap(_sprite!, Invert(_sprite!.ToBgra(_palette, _showMask)));
-    private WriteableBitmap GrayInvertedBitmap => _grayInvertedBitmap ??= MakeBitmap(_sprite!, Invert(Gray(_sprite!.ToBgra(_palette, _showMask))));
+    private WriteableBitmap WhiteBitmap => _whiteBitmap ??= MakeBitmap(_sprite!, Whiten(_sprite!.ToBgra(_palette, _showMask)));
+    private WriteableBitmap GrayBitmap => _grayBitmap ??= MakeBitmap(_sprite!, Gray(_sprite!.ToBgra(_palette, _showMask)));
     private WriteableBitmap SilhouetteBitmap => _silhouetteBitmap ??= MakeBitmap(_sprite!, Blacken(_sprite!.ToBgra(_palette, _showMask)));
     private Palette? _palette;
     private bool _showMask;
@@ -675,8 +675,7 @@ public class SpriteView : Control
     public double ElementAngle { get; set; }
 
     /// <summary>
-    /// Rough approximation only, not engine-accurate. See DrawBlended() for
-    /// what's exact and what's a stand-in.
+    /// Matches the engine's Add, Sub and SubAdd, without PalFX. See DrawBlended().
     /// </summary>
     public Blend ElementBlend { get; set; } = Blend.None;
 
@@ -732,16 +731,16 @@ public class SpriteView : Control
 
     /// <summary>
     /// Redecodes the bitmap from the current sprite/palette, e.g. after painting.
-    /// Drops the inverted and silhouette copies; DrawBlended rebuilds them on demand
-    /// with the same alpha channel as _bitmap, so they line up pixel-for-pixel with it.
+    /// Drops the white, gray and silhouette copies; DrawBlended rebuilds them on demand
+    /// from the same pixels as _bitmap, so they line up pixel-for-pixel with it.
     /// </summary>
     private void RefreshBitmap()
     {
         if (!_bitmapCached) _bitmap?.Dispose();
-        _invertedBitmap?.Dispose();
+        _whiteBitmap?.Dispose();
         _silhouetteBitmap?.Dispose();
-        _grayInvertedBitmap?.Dispose();
-        _bitmap = _invertedBitmap = _silhouetteBitmap = _grayInvertedBitmap = null;
+        _grayBitmap?.Dispose();
+        _bitmap = _whiteBitmap = _silhouetteBitmap = _grayBitmap = null;
         _bitmapCached = false;
         _content = default;
         if (_sprite is not { Width: > 0, Height: > 0 } || !_sprite.HasPixels) return;
@@ -797,15 +796,11 @@ public class SpriteView : Control
         return bgra;
     }
 
-    /// <summary>Flips RGB to their complements in place, keeping alpha as-is.</summary>
-    private static byte[] Invert(byte[] bgra)
+    /// <summary>Turns every pixel that isn't fully clear into opaque white, in place.</summary>
+    private static byte[] Whiten(byte[] bgra)
     {
         for (int i = 0; i + 3 < bgra.Length; i += 4)
-        {
-            bgra[i] = (byte)(255 - bgra[i]);
-            bgra[i + 1] = (byte)(255 - bgra[i + 1]);
-            bgra[i + 2] = (byte)(255 - bgra[i + 2]);
-        }
+            if (bgra[i + 3] != 0) bgra[i] = bgra[i + 1] = bgra[i + 2] = bgra[i + 3] = 255;
         return bgra;
     }
 
@@ -1218,11 +1213,8 @@ public class SpriteView : Control
     }
 
     /// <summary>
-    /// Reproduces render.go's renderWithBlending as closely as Avalonia's
-    /// bitmap blend modes allow — see per-case comments for what's exact and
-    /// what's a stand-in. Not engine-accurate: no PalFX, and no true
-    /// arithmetic subtract (the engine gets that from GL_FUNC_REVERSE_SUBTRACT,
-    /// a blend *equation* Avalonia doesn't expose as a bitmap blend *mode*).
+    /// Reproduces render.go's renderWithBlending with Avalonia's bitmap blend
+    /// modes, without PalFX. See the per-case comments.
     /// </summary>
     private void DrawBlended(DrawingContext ctx, bool transformed, Rect src, Rect dst)
     {
@@ -1238,6 +1230,21 @@ public class SpriteView : Control
         }
 
         void DrawSprite() => DrawBitmap(_bitmap!);
+
+        void DrawWith(WriteableBitmap bmp, BitmapBlendingMode mode, double opacity)
+        {
+            using (ctx.PushRenderOptions(default(RenderOptions) with { BitmapBlendingMode = mode }))
+            using (ctx.PushOpacity(opacity))
+                DrawBitmap(bmp);
+        }
+
+        // There is no subtract mode, but inverting the background, adding, and inverting back gives the same result
+        void Subtract(WriteableBitmap bmp, double weight)
+        {
+            DrawWith(WhiteBitmap, BitmapBlendingMode.Difference, 1);
+            DrawWith(bmp, BitmapBlendingMode.Plus, weight);
+            DrawWith(WhiteBitmap, BitmapBlendingMode.Difference, 1);
+        }
 
         var blend = ElementBlend;
         if (blend.Mode == BlendMode.None || _showMask) { DrawSprite(); return; } // mask on: raw opaque sprite, no blend
@@ -1259,38 +1266,22 @@ public class SpriteView : Control
                 if (dstW < 1)
                     using (ctx.PushOpacity(1 - dstW))
                         DrawBitmap(SilhouetteBitmap);
-                using (ctx.PushRenderOptions(default(RenderOptions) with { BitmapBlendingMode = BitmapBlendingMode.Plus }))
-                using (ctx.PushOpacity(srcW))
-                    DrawSprite();
+                DrawWith(_bitmap!, BitmapBlendingMode.Plus, srcW);
                 break;
 
             case BlendMode.Subtract:
-                // Same silhouette-shaped dst*D/255 pre-scale as Add. The src*S/255
-                // subtraction itself is a stand-in: Avalonia exposes no true
-                // arithmetic-subtract blend mode, and Render() has no way to
-                // read back what's already drawn to do the subtraction by hand.
-                // Multiplying by the sprite's color-inverted copy instead of its
-                // real colors approximates dst-src rather than just darkening —
-                // against a light backdrop a green sprite reads back purple, the
-                // same complementary-color result the real subtract gives.
+                // Exact: dst*D/255 - src*S/255, with the same silhouette-shaped pre-scale as Add.
                 if (dstW < 1)
                     using (ctx.PushOpacity(1 - dstW))
                         DrawBitmap(SilhouetteBitmap);
-                using (ctx.PushRenderOptions(default(RenderOptions) with { BitmapBlendingMode = BitmapBlendingMode.Multiply }))
-                using (ctx.PushOpacity(srcW))
-                    DrawBitmap(InvertedBitmap);
+                Subtract(_bitmap!, srcW);
                 break;
 
             case BlendMode.SubAdd:
                 // render.go: a grayscale subtract pass at dst weight, then a full-color
-                // additive pass at src weight, with no silhouette pre-scale. The subtract
-                // half is the same Multiply stand-in as plain Subtract, on a grayscale copy.
-                using (ctx.PushRenderOptions(default(RenderOptions) with { BitmapBlendingMode = BitmapBlendingMode.Multiply }))
-                using (ctx.PushOpacity(dstW))
-                    DrawBitmap(GrayInvertedBitmap);
-                using (ctx.PushRenderOptions(default(RenderOptions) with { BitmapBlendingMode = BitmapBlendingMode.Plus }))
-                using (ctx.PushOpacity(srcW))
-                    DrawSprite();
+                // additive pass at src weight, with no silhouette pre-scale.
+                Subtract(GrayBitmap, dstW);
+                DrawWith(_bitmap!, BitmapBlendingMode.Plus, srcW);
                 break;
         }
     }

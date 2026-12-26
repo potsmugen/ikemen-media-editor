@@ -24,7 +24,7 @@ The next dialog is the same palette dialog as **Import…**: create a palette fr
 Over 255 colors, the dialog asks whether to reduce by frequency-weighted median cut or store 32-bit instead.
 
 Each rectangle becomes a sprite cropped tight to its visible pixels, selected, as one undo step.
-Sheet import does not copy the selected sprite's axis (single-image **Import…** does), and cropped rectangles carry no sheet offset, so set the new axes with the arrow pad or **Presets** in **Sprite Tools** before an animation uses them.
+Sheet import does not copy the selected sprite's axis (single-image **Import…** does), and cropped rectangles carry no sheet offset, so set the new axes with the arrow pad or **Presets…** in **Sprite Tools** before an animation uses them.
 
 ## Export every sprite with a manifest
 

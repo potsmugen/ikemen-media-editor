@@ -122,12 +122,6 @@ Mouse and key conventions from other image editors (2026-11-28):
 - Maybe (2026-12-06): single-letter tool keys (B, E, G, I, M) are standard in Aseprite and Photoshop and would
   go through the Shortcuts table; there are no paint tool commands today.
 
-### Animations and Clsn
-
-- Canvas and Export Animation: true arithmetic Subtract (render.go's reverse subtract) instead of
-  the Multiply stand-in, also for SubAdd's subtract pass. Needs reading back the drawn background
-  (e.g. an offscreen render under the sprite), so it was left out of the easy fixes.
-
 ### Sounds
 
 - Add a low-pass filter for sounds (slope and dialog design undecided).
@@ -261,6 +255,9 @@ file, or that don't show at all ("DECODE FAILED"). Design only; nothing built.
 
 ### Controls and layout
 
+- Audit the "…" on buttons and menu items again (ui.md, Punctuation): the 2026-11-27 pass missed the sprite axis
+  Presets button (fixed 2026-12-26). Check that everything opening a dialog that asks for input has it and immediate
+  actions don't, including menu items and buttons built in code (context menus), which that pass didn't cover.
 - Audit the other side panels on a short window (ui.md, Content that doesn't fit) and move any that cut
   off controls to a vertical `ScrollStrip`, shrinking first: Sprite list, Paint Tools (a plain
   ScrollViewer whose bar covers its content), palette list and the Palettes tab's right panel, action
@@ -407,9 +404,6 @@ Built, but not tried by the maintainer yet.
 - Find Unused Palettes > Delete These Palettes: confirm text, linked palettes keep their
   colors, one undo step restores colors and the edited palette.
 - Links to later sprites: open a file that has some (sprites_org.sff 6001?): load popup, Health Report section, Save enabled at once (641b004; the save still asks Save/Cancel), status line after; a second Save asks nothing.
-- Undo after Sort Colors or Swap Colors with Update sprites restores the palette but not the
-  sprites. Cause not yet traced; reproduce, then trace before changing code. Not reproduced on
-  kfm-v2.sff (Sort Colors on 9000,1, Swap Colors on 1,1: palette and sprites both restored); try v1.
 - Test hue and saturation sliders in OKLCH against HSV: zero-slider round trip, hue steadiness
   of perceived lightness, out-of-gamut colors, and the PalettePerceptualHue toggle.
 - Verify multi-selection Crop covers what the removed Crop All Sprites command did
