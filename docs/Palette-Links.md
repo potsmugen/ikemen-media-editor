@@ -69,7 +69,7 @@ To combine colors without touching sprites, **Palettes > Combine Into New…** b
 
 **Replace…** on the palette panel loads a file over the selected palette: an embedded palette keeps its key and sprites (a linked one gets its own copy and stops linking), an imported one is swapped at the same list position.
 SFF v1 pads the file to 256 entries; SFF v2 takes the file's count and refuses when a sprite uses a higher index or could not be decoded.
-For a few entries, edit swatches directly and press **Commit**.
+For a few entries, edit swatches directly. Clicking another swatch keeps the change as its own undo step, like **Commit**; leaving the palette asks **Commit**, **Discard** or **Cancel**.
 
 ## Reorder colors
 
@@ -80,7 +80,7 @@ Index 0 never moves in an automatic sort (a manual sort can move it, changing th
 ## Shuffle the selected colors
 
 **Shuffle** replaces the selected colors with a random alternative palette, regrouping related hues so each group shifts together; press it again to reroll from the colors before the first press.
-Like slider edits it stays pending until **Commit**, and **Reset** undoes it.
+Like slider edits it stays pending until **Commit** or a click on another swatch, and **Reset** undoes it.
 
 ## Delete unused palettes, and add alternates early
 

@@ -3337,9 +3337,9 @@ public static partial class Dialogs
             [("Commit", PendingPaintChoice.Commit), ("Discard", PendingPaintChoice.Discard), ("Cancel", PendingPaintChoice.Cancel)],
             PendingPaintChoice.Cancel);
 
-    public static Task<PendingAdjustChoice> AskAboutPendingColorAdjust(Window owner) =>
+    public static Task<PendingAdjustChoice> AskAboutPendingColorAdjust(Window owner, string palette) =>
         Show(owner, "Uncommitted Color Adjustment",
-            "This palette has a color adjustment that has not been committed yet.",
+            $"The last color change in palette {palette} has not been committed yet.",
             [("Commit", PendingAdjustChoice.Commit), ("Discard", PendingAdjustChoice.Discard), ("Cancel", PendingAdjustChoice.Cancel)],
             PendingAdjustChoice.Cancel);
 

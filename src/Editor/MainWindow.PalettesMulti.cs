@@ -117,7 +117,7 @@ public partial class MainWindow
         if (HasPendingColorAdjust() && _editingPalette is { Source: PaletteSource.Embedded } editingPalette
             && (doomedSet.Contains(editingPalette) || linkers.Contains(editingPalette)))
         {
-            var pending = await Dialogs.AskAboutPendingColorAdjust(this);
+            var pending = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
             if (pending == PendingAdjustChoice.Cancel) return;
             if (!ReferenceEquals(_file, file) || !doomed.All(file.Palettes.Contains)) return;
             if (pending == PendingAdjustChoice.Commit) CommitPendingColorAdjust();
@@ -241,7 +241,7 @@ public partial class MainWindow
 
             if (HasPendingColorAdjust() && _editingPalette is { } editing && palettes.Contains(editing))
             {
-                var pending = await Dialogs.AskAboutPendingColorAdjust(this);
+                var pending = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
                 if (pending == PendingAdjustChoice.Cancel) return;
                 if (!ReferenceEquals(_file, file) || !palettes.All(file.Palettes.Contains)) return;
                 if (pending == PendingAdjustChoice.Commit) CommitPendingColorAdjust();

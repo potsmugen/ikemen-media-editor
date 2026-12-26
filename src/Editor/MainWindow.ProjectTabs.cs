@@ -178,14 +178,14 @@ public partial class MainWindow
         return false;
     }
 
-    /// <summary>Shows another tab. Pending paint and sound edits are resolved first (Cancel stays put).</summary>
+    /// <summary>Shows another tab. Pending paint, sound and color edits are resolved first (Cancel stays put).</summary>
     private async Task<bool> SwitchToDocument(Document target)
     {
         if (ReferenceEquals(target, _doc)) return true;
         if (_busy || !_docs.Contains(target)) return false;
         if (!await ResolvePendingPaintBeforeSwitch()) return false;
         if (!await ResolvePendingSoundEditsBeforeSwitch()) return false;
-        DiscardPendingColorAdjust();
+        if (!await SettleColorsBeforeLeaving()) return false;
         LeaveDocument();
         CrashLog.Trace($"[tabs] switch to {DocumentPath(target) ?? "(untitled)"}");
         _doc = target;
@@ -411,7 +411,7 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Closing the current tab or quitting: pending paint and sound edits get their own prompt, then
+    /// Closing the current tab or quitting: pending paint, sound and color edits get their own prompt, then
     /// unsaved files get Save / Discard / Cancel. Save runs Save All for the tab and goes on only if
     /// nothing is left unsaved (a canceled Save As, or a temp palette, which Save All never saves).
     /// </summary>
@@ -419,7 +419,7 @@ public partial class MainWindow
     {
         if (!await ResolvePendingPaintBeforeSwitch()) return false;
         if (!await ResolvePendingSoundEditsBeforeSwitch()) return false;
-        DiscardPendingColorAdjust(); // no dialog, as elsewhere: Commit is the only way to keep a slider preview
+        if (!await SettleColorsBeforeLeaving()) return false;
         if (!DocumentHasUnsavedWork(_doc)) return true;
         var what = new List<string>();
         if (_dirty) what.Add("sprites");

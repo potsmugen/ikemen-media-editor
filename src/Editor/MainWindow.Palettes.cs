@@ -313,8 +313,8 @@ public partial class MainWindow
     /// <summary>
     /// Turns the pending session into one undoable edit: Commit saves whatever is on screen
     /// now, against the colors the session started from. Nothing is replayed — every operation
-    /// already wrote itself into the palette as it happened. Leaving what the panel is editing,
-    /// in any way, discards instead: see DiscardPendingColorAdjust and its call sites.
+    /// already wrote itself into the palette as it happened. Selecting other swatches commits too
+    /// (KeepPendingColorAdjust), and leaving the palette asks first (SettleColorsBeforeLeaving).
     /// </summary>
     private void CommitPendingColorAdjust()
     {
@@ -396,14 +396,62 @@ public partial class MainWindow
 
     private bool HasDirtyExternalPalettes() => _file?.Palettes.Any(p => p.Source == PaletteSource.External && p.Dirty) == true;
 
+    private string EditingPaletteLabel => _editingPalette is { } pal ? PaletteLabel(pal) : "";
+
+    /// <summary>Commits a pending color change without asking, as its own undo step</summary>
+    private void KeepPendingColorAdjust()
+    {
+        if (!HasAdjustedColors()) return;
+        CommitPendingColorAdjust();
+        ResetColorAdjustBase(); // or the same change would still count as pending
+        StatusText.Text = "Color change kept. Undo puts the old colors back.";
+    }
+
+    /// <summary>
+    /// Call before the color panel moves to another palette, tab or file. Asks about a pending change; false on Cancel.
+    /// Staying on the same palette, or leaving the scratch palette, keeps the change without asking
+    /// </summary>
+    private async Task<bool> SettleColorsBeforeLeaving(Palette? next = null)
+    {
+        if (ReferenceEquals(_editingPalette, _scratchPalette) || (next is not null && ReferenceEquals(next, _editingPalette)))
+        {
+            KeepPendingColorAdjust();
+            return true;
+        }
+        return await SettlePendingColorAdjust();
+    }
+
+    /// <summary>Runs a jump to another palette or tab once a pending color change is settled; Cancel skips it</summary>
+    private async void AfterSettlingColors(string name, Action jump, Palette? next = null)
+    {
+        try
+        {
+            if (await SettleColorsBeforeLeaving(next)) jump();
+        }
+        catch (Exception ex)
+        {
+            await Failed(name, ex);
+        }
+    }
+
+    private Task<bool>? _colorSettle;
+
     /// <summary>Asks to commit or discard live slider edits before another palette takes the editor; false on Cancel.</summary>
-    private async Task<bool> SettlePendingColorAdjust()
+    private Task<bool> SettlePendingColorAdjust()
+    {
+        // A tab change and the row it selects can both ask, so they share one dialog
+        if (_colorSettle is { IsCompleted: false } open) return open;
+        return _colorSettle = AskToSettleColorAdjust();
+    }
+
+    private async Task<bool> AskToSettleColorAdjust()
     {
         if (!HasPendingColorAdjust()) return true;
-        var pending = await Dialogs.AskAboutPendingColorAdjust(this);
+        var pending = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
         if (pending == PendingAdjustChoice.Cancel) return false;
         if (pending == PendingAdjustChoice.Commit) CommitPendingColorAdjust();
         else DiscardPendingColorAdjust();
+        ResetColorAdjustBase(); // or the answer would be asked for again
         return true;
     }
 
@@ -431,7 +479,7 @@ public partial class MainWindow
         if (_file is not null || _standalonePalettes.Count == 0) return true;
         if (HasPendingColorAdjust())
         {
-            var pending = await Dialogs.AskAboutPendingColorAdjust(this);
+            var pending = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
             if (pending == PendingAdjustChoice.Cancel) return false;
             if (pending == PendingAdjustChoice.Commit) CommitPendingColorAdjust();
             else DiscardPendingColorAdjust();
@@ -924,7 +972,9 @@ public partial class MainWindow
     /// <summary>A box selection changed the edited grid's selection, so rebase the sliders as SelectAll does.</summary>
     private void OnBoxSelectionChanged(PaletteView view)
     {
-        if (ReferenceEquals(view, _editingView)) ResetColorAdjustBase();
+        if (!ReferenceEquals(view, _editingView)) return;
+        KeepPendingColorAdjust();
+        ResetColorAdjustBase();
     }
 
     /// <summary>Every swatch grid reports through the same handlers, tagged with its target palette.</summary>
@@ -993,7 +1043,7 @@ public partial class MainWindow
             MenuSeparator,
             ("Select Color Here", () => PalettePreview.PickColorAt(pos)),
         };
-        if (PalettePreviewSprite()?.Palette is { } pal) items.Add(("Switch to This Sprite's Palette", () => SelectPalette(pal)));
+        if (PalettePreviewSprite()?.Palette is { } pal) items.Add(("Switch to This Sprite's Palette", () => AfterSettlingColors("Switch to This Sprite's Palette", () => SelectPalette(pal), pal)));
         if (PalettePreviewSprite()?.Indexed is not null) items.Add(("Select Colors Used by This Sprite", SelectColorsUsedByPreviewSprite));
         ShowContextMenu(PalettePreview, items.ToArray());
     }
@@ -1228,6 +1278,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         // Nothing raises EntryClicked from a programmatic change, so the pending-adjust
         // baseline is rebased here: the sliders' scope is the selection, and the selection
         // just changed under them.
+        KeepPendingColorAdjust();
         ClearOtherSwatchSelections(view);
         _suppressEvents = true;
         try { view.SelectAll(); }
@@ -1238,6 +1289,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
 
     private void InvertSwatchSelection(PaletteView view)
     {
+        KeepPendingColorAdjust();
         ClearOtherSwatchSelections(view);
         _suppressEvents = true;
         try { view.InvertSelection(); }
@@ -1632,7 +1684,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
 
             if (HasPendingColorAdjust() && _editingPalette?.Source == PaletteSource.Embedded)
             {
-                var choice = await Dialogs.AskAboutPendingColorAdjust(this);
+                var choice = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
                 if (choice == PendingAdjustChoice.Cancel) return;
                 if (!ReferenceEquals(_file, file)) return;
                 if (choice == PendingAdjustChoice.Commit) CommitPendingColorAdjust();
@@ -1832,7 +1884,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             if (HasPendingColorAdjust() && _editingPalette is { Source: PaletteSource.Embedded } pending
                 && (targets.Contains(pending) || Linkers(targets.ToHashSet()).Contains(pending)))
             {
-                var choice = await Dialogs.AskAboutPendingColorAdjust(this);
+                var choice = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
                 if (choice == PendingAdjustChoice.Cancel || !ReferenceEquals(_file, file)) return;
                 if (choice == PendingAdjustChoice.Commit) CommitPendingColorAdjust();
                 else DiscardPendingColorAdjust();
@@ -2572,7 +2624,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
 
             if (HasPendingColorAdjust() && _editingPalette?.Source == PaletteSource.Embedded)
             {
-                var pending = await Dialogs.AskAboutPendingColorAdjust(this);
+                var pending = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
                 if (pending == PendingAdjustChoice.Cancel || !ReferenceEquals(_file, file)) return;
                 if (pending == PendingAdjustChoice.Commit) CommitPendingColorAdjust();
                 else DiscardPendingColorAdjust();
@@ -2922,10 +2974,11 @@ private void ClearOtherSwatchSelections(PaletteView keep)
             if (_suppressEvents) return;
             if (_file is null)
             {
-                DiscardPendingColorAdjust();
                 var shownBefore = _standalonePaletteOverride >= 0 && _standalonePaletteOverride < _standalonePalettes.Count
                     ? _standalonePalettes[_standalonePaletteOverride] : null;
-                _standalonePaletteOverride = ShownPaletteRow(e, shownBefore) is { } standaloneRow
+                var standaloneRow = ShownPaletteRow(e, shownBefore);
+                if (!await SettleColorsBeforeLeaving(standaloneRow?.Palette)) { RestorePaletteSelection(e); return; }
+                _standalonePaletteOverride = standaloneRow is not null
                     ? _standalonePalettes.IndexOf(standaloneRow.Palette) : -1;
                 _editingPalette = ActivePalette();
                 _editingView = _editingPalette is null ? null : BigSwatches;
@@ -2951,12 +3004,11 @@ private void ClearOtherSwatchSelections(PaletteView keep)
                     await CompletePaletteLinkPick(pick.Source, targetRow.Palette, pick.Merge);
                 return;
             }
-            // Leaving this palette: any slider preview that wasn't committed is
-            // lost, same as if you'd pressed Reset. No dialog — Commit is the
-            // one and only way to keep it, so there's nothing left to ask.
-            DiscardPendingColorAdjust();
-
+            var file = _file;
             var shown = ShownPaletteRow(e, _paletteOverride >= 0 && _paletteOverride < _file.Palettes.Count ? _file.Palettes[_paletteOverride] : null);
+            // With no row left selected, the sprite's own palette takes over
+            if (!await SettleColorsBeforeLeaving(shown?.Palette ?? _current?.Palette)) { RestorePaletteSelection(e); return; }
+            if (!ReferenceEquals(_file, file)) return;
             _paletteOverride = shown is { } row ? _file.Palettes.IndexOf(row.Palette) : -1;
             _editingPalette = ActivePalette();
             _editingView = _editingPalette is null ? null : BigSwatches;
@@ -2979,6 +3031,27 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         {
             await Failed("OnPaletteListSelected", ex);
         }
+    }
+
+    /// <summary>Puts the list selection back to what it was before this change, for a Cancel that keeps the palette</summary>
+    private void RestorePaletteSelection(SelectionChangedEventArgs e)
+    {
+        if (PaletteList.SelectedItems is not { } selectedItems) return;
+        var added = e.AddedItems.OfType<PaletteRow>().ToList();
+        var before = selectedItems.OfType<PaletteRow>().Where(r => !added.Any(a => ReferenceEquals(a, r)))
+            .Concat(e.RemovedItems.OfType<PaletteRow>()).ToList();
+        // A right-click clears the old rows quietly, so the event doesn't list them
+        if (before.Count == 0 && PaletteList.ItemsSource is IEnumerable<PaletteRow> rows)
+            before.AddRange(rows.Where(r => ReferenceEquals(r.Palette, _editingPalette)));
+        bool wasSuppressed = _suppressEvents;
+        _suppressEvents = true;
+        try
+        {
+            selectedItems.Clear();
+            foreach (var row in before) selectedItems.Add(row);
+        }
+        finally { _suppressEvents = wasSuppressed; }
+        UpdatePaletteActionButtons();
     }
 
     /// <summary>
@@ -3103,7 +3176,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
         if (row < 0) return;
         if (_settings.General.SyncSpriteAcrossTabs && !ReferenceEquals(_current, sprite) && HasPendingColorAdjust())
         {
-            var choice = await Dialogs.AskAboutPendingColorAdjust(this);
+            var choice = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
             if (choice == PendingAdjustChoice.Cancel || !ReferenceEquals(_file, file)
                 || !file.Palettes.Contains(pal) || !file.Sprites.Contains(sprite)) return;
             if (choice == PendingAdjustChoice.Commit) CommitPendingColorAdjust();
@@ -3144,7 +3217,7 @@ private void ClearOtherSwatchSelections(PaletteView keep)
 
             if (_settings.General.SyncSpriteAcrossTabs && !ReferenceEquals(_current, sprite) && HasPendingColorAdjust())
             {
-                var choice = await Dialogs.AskAboutPendingColorAdjust(this);
+                var choice = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
                 if (choice == PendingAdjustChoice.Cancel || !ReferenceEquals(_file, file)
                     || !file.Palettes.Contains(pal) || !file.Sprites.Contains(sprite)) return;
                 if (choice == PendingAdjustChoice.Commit) CommitPendingColorAdjust();

@@ -63,7 +63,7 @@ public partial class MainWindow
             }
             if (HasPendingColorAdjust() && ReferenceEquals(_editingPalette, palette))
             {
-                var pending = await Dialogs.AskAboutPendingColorAdjust(this);
+                var pending = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
                 if (pending == PendingAdjustChoice.Cancel) return;
                 if (pending == PendingAdjustChoice.Commit) CommitPendingColorAdjust();
                 else DiscardPendingColorAdjust();
@@ -108,7 +108,7 @@ public partial class MainWindow
             }
             if (HasPendingColorAdjust() && _editingPalette is { } editing && palettes.Contains(editing))
             {
-                var pending = await Dialogs.AskAboutPendingColorAdjust(this);
+                var pending = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
                 if (pending == PendingAdjustChoice.Cancel) return;
                 if (pending == PendingAdjustChoice.Commit) CommitPendingColorAdjust();
                 else DiscardPendingColorAdjust();

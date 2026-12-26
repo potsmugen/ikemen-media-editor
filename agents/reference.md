@@ -294,7 +294,7 @@ and constraints that are easy to miss when reading one code path in isolation.
 - **Pending sessions**: paint and sound edits apply live, commit as one undo step, and ask
   Commit/Discard/Cancel only when there are changes; Reset discards with no undo. An empty
   paint session is dropped silently. Rotate, Flip, Crop, Resize Canvas and Resize settle a
-  pending paint session the same way first, since the paint history can't follow a size change. Color-slider adjustments survive only via Commit.
+  pending paint session the same way first, since the paint history can't follow a size change. Color changes ask when the palette is left (see Pending color edits).
 
 ### Animation editing
 
@@ -516,7 +516,7 @@ and constraints that are easy to miss when reading one code path in isolation.
 - **Scratch palette undo**: Commit, Create Gradient, drops, Copy to Scratch Palette and Clear
   each record an undo step like any palette, but mark no file changed. Scratch adjustments
   never count as pending, so they trigger no prompts, close checks or recovery; an operation
-  with its own step commits a pending scratch preview first, silently.
+  with its own step, or leaving the scratch palette, commits a pending scratch preview first, silently.
 - **Sprite rotation**: quarter turns and mirrors only rearrange pixels, so they are lossless
   and keep axes on whole pixels; a free angle resamples and rounds fractional axes. Indexed
   sprites can't use bilinear sampling, since interpolated indexes have no color. Fitting must
@@ -662,7 +662,11 @@ and constraints that are easy to miss when reading one code path in isolation.
 - **Pending color edits** apply live, form one undoable session, and compose with prior
   edits; Reset restores the baseline and Commit records the result. One swatch grid is
   selected at a time. Moving the preview to another sprite (nav slider, < and >) keeps a pending
-  change, with no prompt, and stays on the palette being edited. Selecting a swatch, even from the preview, still discards it.
+  change, with no prompt, and stays on the palette being edited. Selecting swatches, even from the preview, commits it
+  silently as its own undo step (`KeepPendingColorAdjust`), since swatches are clicked too often to ask. Moving to
+  another palette, tab or file, or closing, asks Commit/Discard/Cancel (`SettleColorsBeforeLeaving`), as paint and sound
+  do; Cancel goes back. Undo and Redo commit a pending change first, so Undo takes back the latest change.
+  Earlier versions discarded it silently; changed 2026-12-26 because Shuffle results were lost to a stray click.
 - **Palette eyedroppers** distinguish replacing a swatch's RGBA from selecting an entry; a
   true-color preview has no index to select but can still replace a swatch.
 - **Sort Colors by Index, Descending** reverses order among selected indexes, not by click

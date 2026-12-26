@@ -699,8 +699,8 @@ public partial class MainWindow
             if (_paintBaselineSprite is { } pending && !ReferenceEquals(pending, target)
                 && !await ResolvePendingPaintBeforeSwitch())
                 return false;
-            // On the Palettes tab the preview moving keeps a pending color change; elsewhere it is dropped
-            if (_editingPalette is not null && Tabs?.SelectedIndex != 1) DiscardPendingColorAdjust();
+            // On the Palettes tab the preview moving keeps a pending color change; elsewhere it is being left
+            if (Tabs?.SelectedIndex != 1 && !await SettleColorsBeforeLeaving()) return false;
             _current = target;
             _palettePreviewSprite = null;
             RefreshSprite();

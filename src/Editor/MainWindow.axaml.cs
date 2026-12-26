@@ -911,7 +911,10 @@ public partial class MainWindow : Window
             // than by index. Right-clicking inside a multi-selection keeps it for Combine and Merge.
             var clickedRow = PaletteRowUnderPointer(e);
             if (clickedRow is not null && PaletteList.SelectedItems?.Contains(clickedRow) != true)
+            {
                 SelectPaletteRowOnly(clickedRow);
+                if (HasPendingColorAdjust()) return; // the dialog about it is open, so no menu
+            }
             var clickedPalette = clickedRow?.Palette;
             int selectedCount = PaletteList.SelectedItems?.Count ?? 0;
             bool single = selectedCount <= 1;
@@ -1233,6 +1236,7 @@ public partial class MainWindow : Window
     {
         // A pending paint session has its own history; the main one takes over once it's back at the start.
         if (TryPaintUndo()) return;
+        KeepPendingColorAdjust(); // so Undo takes back the latest color change, not the step before it
         if (!_undo.CanUndo) return;
         var name = _undo.UndoName;
         CrashLog.Trace($"[undo] begin: {name}");
@@ -1252,6 +1256,7 @@ public partial class MainWindow : Window
     private void OnRedo(object? sender, RoutedEventArgs e)
     {
         if (TryPaintRedo()) return;
+        KeepPendingColorAdjust(); // a new change ends the redo steps, like any other edit
         if (!_undo.CanRedo) return;
         var name = _undo.RedoName;
         CrashLog.Trace($"[redo] begin: {name}");
@@ -1651,10 +1656,8 @@ public partial class MainWindow : Window
                 // like it was included when no operation would ever touch it.
                 ClearOtherSwatchSelections(view);
 
-                // Any slider preview that wasn't committed is lost the moment you
-                // click elsewhere — same palette or not — same as pressing Reset.
-                // No dialog: Commit is the one and only way to keep it.
-                DiscardPendingColorAdjust();
+                // Swatches are clicked too often to ask each time, and Undo takes the change back
+                KeepPendingColorAdjust();
 
                 _editingPalette = pal;
                 _editingView = view;
@@ -1722,10 +1725,13 @@ public partial class MainWindow : Window
                 _suppressEvents = false;
                 return;
             }
-            // Leaving the Palettes tab: any slider preview that wasn't
-            // committed is lost, same as pressing Reset — no dialog, Commit
-            // is the only way to keep it, so there's nothing to revert to.
-            if (_editingPalette is not null) DiscardPendingColorAdjust();
+            if (Tabs?.SelectedIndex != 1 && !await SettleColorsBeforeLeaving())
+            {
+                _suppressEvents = true;
+                Tabs!.SelectedIndex = 1;
+                _suppressEvents = false;
+                return;
+            }
             int tab = Tabs?.SelectedIndex ?? 0;
             // Leaving Animations or Palettes: the sprite shown there becomes the selected sprite (one way only).
             Sprite? shown = !_settings.General.SyncSpriteAcrossTabs ? null

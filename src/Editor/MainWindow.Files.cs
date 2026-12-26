@@ -568,6 +568,7 @@ public partial class MainWindow
 
     private void JumpToSprite(Sprite sprite)
     {
+        if (HasPendingColorAdjust()) { AfterSettlingColors(nameof(JumpToSprite), () => JumpToSprite(sprite)); return; }
         if (_file is null || _file.PositionOf(sprite) is not (var pos and >= 0)) { ShowPopup("Go to Sprite", "That sprite is no longer in the file."); return; }
         Tabs.SelectedIndex = 0;
         SelectSprite(pos);
@@ -581,6 +582,7 @@ public partial class MainWindow
         try
         {
             if (_file is null || !_file.Palettes.Contains(palette)) { ShowPopup("Go to Palette", "That palette is no longer in the file."); return; }
+            if (!await SettleColorsBeforeLeaving(palette)) return;
             Tabs.SelectedIndex = 1;
             SelectPalette(palette);
             // SelectPalette selects the row quietly, so the preview has to be moved from here
@@ -594,6 +596,7 @@ public partial class MainWindow
 
     private void JumpToAction(Air.AnimationAction action)
     {
+        if (HasPendingColorAdjust()) { AfterSettlingColors(nameof(JumpToAction), () => JumpToAction(action)); return; }
         if (_air is null || !_air.Actions.Contains(action)) { ShowPopup("Go to Action", "That action is no longer in the file."); return; }
         Tabs.SelectedIndex = 2;
         SelectAction(action);
@@ -602,6 +605,7 @@ public partial class MainWindow
     /// <summary>By element, not index, so it still lands on the right frame after frames were added or moved.</summary>
     private void JumpToFrame(Air.AnimationAction action, Air.AnimationElement element)
     {
+        if (HasPendingColorAdjust()) { AfterSettlingColors(nameof(JumpToFrame), () => JumpToFrame(action, element)); return; }
         JumpToAction(action);
         if (_action != action) return;
         int frame = action.Elements.IndexOf(element);
@@ -611,6 +615,7 @@ public partial class MainWindow
 
     private void JumpToSound(Snd.SoundEntry sound)
     {
+        if (HasPendingColorAdjust()) { AfterSettlingColors(nameof(JumpToSound), () => JumpToSound(sound)); return; }
         if (_snd is null || _snd.Sounds.IndexOf(sound) is not (var index and >= 0)) { ShowPopup("Go to Sound", "That sound is no longer in the file."); return; }
         Tabs.SelectedIndex = 3;
         int row = _visibleSounds.IndexOf(index);
@@ -1305,7 +1310,7 @@ public partial class MainWindow
     {
         if (!await ResolvePendingPaintBeforeSwitch()) return false;
         if (!await ResolvePendingSoundEditsBeforeSwitch()) return false;
-        DiscardPendingColorAdjust(); // no dialog — Commit is the only way to keep a slider preview
+        if (!await SettleColorsBeforeLeaving()) return false;
         if (resolveStandalone && _file is null && _standalonePalettes.Count > 0)
         {
             if (!await ResolveStandalonePalettesBeforeOpen()) return false;
@@ -2211,7 +2216,7 @@ public partial class MainWindow
     private async Task<bool> ConfirmDiscard(bool resolveStandalone = true)
     {
         if (!await ResolvePendingPaintBeforeSwitch()) return false;
-        DiscardPendingColorAdjust(); // no dialog — Commit is the only way to keep a slider preview
+        if (!await SettleColorsBeforeLeaving()) return false;
         if (resolveStandalone && _file is null && _standalonePalettes.Count > 0
             && !await ResolveStandalonePalettesBeforeOpen()) return false;
         if (!_dirty || _file is null) return true;

@@ -139,7 +139,7 @@ public partial class MainWindow
             if (row < 0 || row >= _visible.Count) return;
             bool picking = _pickingFor is not null;
             if (!await ActivateSpriteRow(row) && !picking
-                && _paintBaselineSprite is { } pending)
+                && (_paintBaselineSprite ?? _current) is { } pending)
             {
                 _suppressEvents = true;
                 SelectSprite(_file.PositionOf(pending));
@@ -227,6 +227,7 @@ public partial class MainWindow
             if (_file is null) return;
             if (_pickingFor is not null) CancelPick(restoreSelection: true);
             if (!await ResolvePendingPaintBeforeSwitch()) return; // paint edits the pixels being compared
+            if (!await SettleColorsBeforeLeaving()) return; // v1 may drop the palette being edited
             var file = _file;
             var sets = file.FindDuplicateSprites();
             int count = sets.Sum(set => set.Skip(1).Count(m => !ReferenceEquals(m.SharesWith, set[0])));
@@ -240,9 +241,7 @@ public partial class MainWindow
                 return;
             if (!ReferenceEquals(_file, file)) return; // file changed while the dialog was open
 
-            // v1 may drop palettes from the list: pending color adjustments go (as when
-            // leaving them), and the palette override is re-found by object, not index.
-            if (_editingPalette is not null) DiscardPendingColorAdjust();
+            // v1 may drop palettes from the list, so the palette override is re-found by object, not index.
             var before = file.SnapshotPixelLinks();
             PixelLinkSnapshot? after = null;
             int linked = 0;
@@ -2098,7 +2097,7 @@ public partial class MainWindow
         if (!HasPendingColorAdjust() || _editingPalette is not { Source: PaletteSource.Embedded } pending
             || !(targets.Contains(pending) || linkers.Contains(pending)))
             return true;
-        var choice = await Dialogs.AskAboutPendingColorAdjust(this);
+        var choice = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
         if (choice == PendingAdjustChoice.Cancel || !ReferenceEquals(_file, file)) return false;
         if (choice == PendingAdjustChoice.Commit) CommitPendingColorAdjust();
         else DiscardPendingColorAdjust();
@@ -2242,7 +2241,7 @@ public partial class MainWindow
                 && (palettesToDelete.Contains(pendingPalette) || linkers.Contains(pendingPalette));
             if (pendingPaletteAffected)
             {
-                var pendingChoice = await Dialogs.AskAboutPendingColorAdjust(this);
+                var pendingChoice = await Dialogs.AskAboutPendingColorAdjust(this, EditingPaletteLabel);
                 if (pendingChoice == PendingAdjustChoice.Cancel || !ReferenceEquals(_file, file)
                     || spritesToDelete.Any(sprite => !file.Sprites.Contains(sprite))) return;
                 if (pendingChoice == PendingAdjustChoice.Commit) CommitPendingColorAdjust();

@@ -327,12 +327,6 @@ no camera move on Show, frame change or playback; cursors and box handles; statu
 
 ### Other
 
-- Decide whether leaving a pending color change should ask before discarding it. Today, after
-  Shuffle (or any slider move or color operation), clicking another swatch drops the uncommitted
-  change with no prompt; only Commit keeps it. It is part of a larger question: which actions
-  (swatch click, selecting another palette or sprite, switching tabs) should prompt to keep or
-  discard, which should keep the change pending, and which should discard silently. Settle one
-  rule for all of them.
 - SFF v1 character palette display (see Official tools in reference.md): decide (A) draw
   sprites on 9000,0's or 0,0's palette with pal1 when the .def's .acts are loaded, as MUGEN's
   hack does, or (B) rely on the preview override; and whether an SFF opened alone looks for
