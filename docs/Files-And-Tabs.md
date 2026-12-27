@@ -7,7 +7,7 @@ The strip above the Sprites, Palettes, Animations and Sounds tabs holds one proj
 
 - A tab is labeled with the `name=` from its `.def`, else the file name, else `Untitled`; a repeat name gets ` (2)`.
 - A leading `* ` means unsaved work.
-- Right-click a tab for **Rename**, **Close**, **Close Others**, **Close Tabs to the Right** and **Open Containing Folder**.
+- Right-click a tab for **Rename…**, **Close**, **Close Others**, **Close Tabs to the Right** and **Open Containing Folder**.
 - Closing a tab or the window asks per tab: **Save**, **Discard** or **Cancel**; a failed save stops the close.
 - Each tab keeps its own undo history, zoom and pan, and onion skin pins; copied pixels and boxes are shared across tabs.
 - The Sprites, Palettes, Animations and Sounds tabs themselves are shared by all project tabs.

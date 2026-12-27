@@ -14,7 +14,7 @@ public partial class MainWindow
 
     private MenuItem ConvertSpriteDepthMenuItem(List<Sprite> selected)
     {
-        var item = MenuAction("Convert Color Depth", () => _ = ConvertSpriteDepth(selected),
+        var item = MenuAction("Convert Color Depth…", () => _ = ConvertSpriteDepth(selected),
             CanConvertSpriteDepth() && selected.Count > 0);
         // Disabled items still show their tip, so say why it is grayed out
         if (_file is not null && !CanConvertSpriteDepth())

@@ -139,7 +139,7 @@ changing these across the app:
 - Field labels without a colon: migrated 2026-11-27 in the dialogs and Preferences. Check any
   label added since, and labels set by callers.
 - "…" on actions that open an input dialog: done 2026-11-27 for the menu bar and panel buttons in
-  MainWindow.axaml and the splash. Menu items built in code (context menus) are not checked.
+  MainWindow.axaml and the splash, and 2026-12-27 for context menus and buttons inside dialogs.
 - Tooltip periods, contractions in messages and status text, and double quotes in user-visible
   messages were migrated 2026-11-27 (log lines and file text were left alone).
 - Radio groups with no group label, and groups of 5 or more outside single-setting dialogs.

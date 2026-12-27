@@ -344,7 +344,7 @@ public partial class MainWindow
         {
             ItemsSource = new List<Control>
             {
-                MenuAction("Rename", () => RunTabCommand("RenameProjectTab", () => RenameProjectTab(doc)), free),
+                MenuAction("Rename…", () => RunTabCommand("RenameProjectTab", () => RenameProjectTab(doc)), free),
                 new Separator(),
                 MenuAction("Close", () => RunTabCommand("CloseProjectTab", () => CloseProjectTab(doc)), free),
                 MenuAction("Close Others", () => RunTabCommand("CloseOtherProjectTabs", () => CloseOtherProjectTabs(doc, rightOnly: false)),

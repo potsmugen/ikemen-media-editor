@@ -292,7 +292,7 @@ public static partial class Dialogs
             ShowInTaskbar = false,
         };
 
-        var customize = new Button { Content = "Customize", MinWidth = 90 };
+        var customize = new Button { Content = "Customize…", MinWidth = 90 };
         ToolTip.SetTip(customize, "Opens Preferences on the Shortcuts tab");
         ok.Click += (_, _) => { result.TrySetResult(false); dialog.Close(); };
         customize.Click += (_, _) => { result.TrySetResult(true); dialog.Close(); };
@@ -3358,7 +3358,7 @@ public static partial class Dialogs
     public static Task<bool> AskOpenSpriteFile(Window owner) =>
         Show(owner, "Sprite File Not Open",
             "This frame's sprite is not in the loaded .sff.",
-            [("Open File", true), ("Cancel", false)],
+            [("Open File…", true), ("Cancel", false)],
             false);
 
     /// <summary>Which channel(s) to linearly interpolate for a gradient. Returns null if canceled or nothing is checked.</summary>
@@ -4754,7 +4754,7 @@ public static partial class Dialogs
         // remembered folder, and Reset to Defaults (SetBackground) puts it back there.
         string? bgStartFolder = bgPath is null ? CanvasPatterns.Folder : null;
         var bgName = NameBlock();
-        var bgBrowse = new Button { Content = "Browse" };
+        var bgBrowse = new Button { Content = "Browse…" };
         var bgClear = new Button { Content = "Clear" };
         var tile = new CheckBox { Content = "Tile", IsChecked = init.Tile };
         ToolTip.SetTip(tile, "Repeats the image to fill the canvas");
@@ -4861,7 +4861,7 @@ public static partial class Dialogs
 
         string? chPath = init.CrosshairImagePath;
         var chName = NameBlock();
-        var chBrowse = new Button { Content = "Browse" };
+        var chBrowse = new Button { Content = "Browse…" };
         var chClear = new Button { Content = "Clear" };
         var hotX = number(Math.Max(0, init.HotspotX), 0, 1, "0", null);
         var hotY = number(Math.Max(0, init.HotspotY), 0, 1, "0", null);

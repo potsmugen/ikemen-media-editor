@@ -40,7 +40,7 @@ A link makes two sprites share one bitmap, while each keeps its own group, numbe
 
 To link one sprite, double-click its **Link** cell: **Sprite Linking** offers **Link**, **Unlink** and **Cancel**, and **Link** opens **Sprite Target** with a **Group,Image** box, **Choose Target** and **Pick from List**.
 
-Near-identical sprites are not linked; **Find Similar Sprites** on the canvas right-click menu only selects sprites matching the shown one by a chosen percentage, so you can decide whether to copy or redraw.
+Near-identical sprites are not linked; **Find Similar Sprites…** on the canvas right-click menu only selects sprites matching the shown one by a chosen percentage, so you can decide whether to copy or redraw.
 
 ## Know what your SFF version can hold
 
@@ -50,7 +50,7 @@ Near-identical sprites are not linked; **Find Similar Sprites** on the canvas ri
 
 **Save As…** asks which version to write and lists what converting loses (for example palette keys to v1, or alpha where it cannot be stored); a plain Save always writes the current version.
 
-The right-click menu also offers **Duplicate** into the first free numbers after the selection, **Convert Color Depth** in SFF 2.0.1.0 files only, and **Move Selection** to the top, bottom or before a named sprite.
+The right-click menu also offers **Duplicate** into the first free numbers after the selection, **Convert Color Depth…** in SFF 2.0.1.0 files only, and **Move Selection…** to the top, bottom or before a named sprite.
 
 ## Copy sprites from another character
 

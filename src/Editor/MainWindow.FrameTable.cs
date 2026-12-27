@@ -533,7 +533,7 @@ public partial class MainWindow
     private void OnFrameBlendContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         if (sender is not Control control || control.DataContext is not FrameTableRow row) return;
-        ShowContextMenu(control, ("Edit Blend", () => _ = OpenBlendDialog(row)));
+        ShowContextMenu(control, ("Edit Blend…", () => _ = OpenBlendDialog(row)));
     }
 
     /// <summary>Commits through the same EditFrame undo path CommitTableEdit

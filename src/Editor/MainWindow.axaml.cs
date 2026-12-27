@@ -894,7 +894,7 @@ public partial class MainWindow : Window
                         new Separator(),
                         ConvertSpriteDepthMenuItem(SelectedSpriteTargets()),
                         new Separator(),
-                        MenuAction("Move Selection", () => _ = MoveSelectedSprites()),
+                        MenuAction("Move Selection…", () => _ = MoveSelectedSprites()),
                         SortSelectedSpritesMenuItem(),
                     },
                 });
@@ -924,10 +924,10 @@ public partial class MainWindow : Window
             {
                 MenuAction("Duplicate", () => OnDuplicatePalette(null, new RoutedEventArgs())),
                 new Separator(),
-                MenuAction("Combine Into New", () => _ = CombinePalettesFrom(clickedPalette), selectedCount >= 2),
+                MenuAction("Combine Into New…", () => _ = CombinePalettesFrom(clickedPalette), selectedCount >= 2),
                 MergeMenuItem(clickedPalette, selectedPalettes),
                 new Separator(),
-                MenuAction("Convert Palette Depth", () => _ = ConvertPaletteDepth(selectedPalettes),
+                MenuAction("Convert Palette Depth…", () => _ = ConvertPaletteDepth(selectedPalettes),
                     _file is not null && selectedPalettes.Count > 0 && DepthsForAll(_file, selectedPalettes).Length > 0),
                 new Separator(),
                 MenuAction("Preview First Sprite Using This Palette", () =>
@@ -935,7 +935,7 @@ public partial class MainWindow : Window
                     if (rowPalette is { } p) PreviewFirstSpriteUsingPalette(p);
                 }, single && rowPalette?.Source == PaletteSource.Embedded),
                 new Separator(),
-                MenuAction("Move Selection", () => _ = MoveSelectedPalettes()),
+                MenuAction("Move Selection…", () => _ = MoveSelectedPalettes()),
                 MenuAction("Sort Ascending", () => OnSortPalettesAscending(null, new RoutedEventArgs())),
                 new Separator(),
                 AddToSffMenuItem(selectedPalettes),
@@ -961,8 +961,8 @@ public partial class MainWindow : Window
             ShowContextMenu(ActionList,
                 ("Duplicate Action", () => OnDuplicateAction(null, new RoutedEventArgs())),
                 MenuSeparator,
-                ("Number and Comment", () => OnRenumberActionMenu(null, new RoutedEventArgs())),
-                ("Move Selection", () => _ = MoveSelectedActions()),
+                ("Number and Comment…", () => OnRenumberActionMenu(null, new RoutedEventArgs())),
+                ("Move Selection…", () => _ = MoveSelectedActions()),
                 ("Sort Ascending", () => OnSortActionsAscending(null, new RoutedEventArgs())),
                 MenuSeparator,
                 ("Delete All Boxes", () => OnDeleteAllBoxesInAction(null, new RoutedEventArgs())));
@@ -1027,7 +1027,7 @@ public partial class MainWindow : Window
                 MenuSeparator,
                 ("Duplicate", () => OnDuplicateSound(null, new RoutedEventArgs())),
                 MenuSeparator,
-                ("Move Selection", () => _ = MoveSelectedSounds()),
+                ("Move Selection…", () => _ = MoveSelectedSounds()),
                 ("Sort Ascending", () => OnSortSoundsAscending(null, new RoutedEventArgs())));
         };
     }
@@ -1117,10 +1117,10 @@ public partial class MainWindow : Window
                 new Separator(),
                 copy,
                 new Separator(),
-                Blocked(MenuAction("Create Gradient", () => OnCreateGradient(null, new RoutedEventArgs())), atLeastTwo),
-                Blocked(MenuAction("Sort Colors", () => OnSortColors()), atLeastTwo,
+                Blocked(MenuAction("Create Gradient…", () => OnCreateGradient(null, new RoutedEventArgs())), atLeastTwo),
+                Blocked(MenuAction("Sort Colors…", () => OnSortColors()), atLeastTwo,
                     "Sorts the selected colors. With several palettes selected, can sort them all the same way."),
-                Blocked(MenuAction("Swap Colors", () => OnSwapColors()), swapBlocked,
+                Blocked(MenuAction("Swap Colors…", () => OnSwapColors()), swapBlocked,
                     "Swaps the two selected colors; swapping with index 0 changes the mask. With several palettes selected, can swap them in all."),
             },
         });

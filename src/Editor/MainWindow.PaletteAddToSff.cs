@@ -21,7 +21,7 @@ public partial class MainWindow
     /// <summary>The palette list's right-click entry; dimmed when it can't run.</summary>
     private MenuItem AddToSffMenuItem(List<Palette> palettes)
     {
-        var item = MenuAction("Add to SFF", () => _ = AddPalettesToSff(palettes), AddToSffBlocker(palettes) is null);
+        var item = MenuAction("Add to SFF…", () => _ = AddPalettesToSff(palettes), AddToSffBlocker(palettes) is null);
         ToolTip.SetTip(item, AddToSffTip(palettes.Count));
         return item;
     }

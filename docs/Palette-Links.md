@@ -73,7 +73,7 @@ For a few entries, edit swatches directly. Clicking another swatch keeps the cha
 
 ## Reorder colors
 
-**Sort Colors** (brightness, hue, index or manual drag order) and **Swap Colors** (exactly two swatches) ask with **Update sprites that use this palette** — **…these palettes** when several are selected — whether pixel indexes should be remapped in the same undo step so the picture stays the same.
+**Sort Colors…** (brightness, hue, index or manual drag order) and **Swap Colors…** (exactly two swatches) ask with **Update sprites that use this palette** — **…these palettes** when several are selected — whether pixel indexes should be remapped in the same undo step so the picture stays the same.
 With several palettes selected they also ask **All Selected Palettes**, **This Palette Only** or **Cancel**.
 Index 0 never moves in an automatic sort (a manual sort can move it, changing the mask); linked sprites follow their owner and shared or undecoded sprites are skipped and listed.
 

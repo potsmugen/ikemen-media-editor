@@ -255,9 +255,6 @@ file, or that don't show at all ("DECODE FAILED"). Design only; nothing built.
 
 ### Controls and layout
 
-- Audit the "…" on buttons and menu items again (ui.md, Punctuation): the 2026-11-27 pass missed the sprite axis
-  Presets button (fixed 2026-12-26). Check that everything opening a dialog that asks for input has it and immediate
-  actions don't, including menu items and buttons built in code (context menus), which that pass didn't cover.
 - Audit the other side panels on a short window (ui.md, Content that doesn't fit) and move any that cut
   off controls to a vertical `ScrollStrip`, shrinking first: Sprite list, Paint Tools (a plain
   ScrollViewer whose bar covers its content), palette list and the Palettes tab's right panel, action

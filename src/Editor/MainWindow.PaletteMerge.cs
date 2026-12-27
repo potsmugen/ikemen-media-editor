@@ -400,7 +400,7 @@ public partial class MainWindow
     private MenuItem MergeMenuItem(Palette? into, IReadOnlyList<Palette> chosen)
     {
         string? reason = MergeBlocker(chosen);
-        var item = MenuAction("Merge and Update Sprites", () => _ = MergePalettesInto(into), reason is null);
+        var item = MenuAction("Merge and Update Sprites…", () => _ = MergePalettesInto(into), reason is null);
         ToolTip.SetTip(item, reason ?? MergeTip);
         return item;
     }
