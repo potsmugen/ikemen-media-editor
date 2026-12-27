@@ -72,8 +72,6 @@ Verified unless noted.
 
 ### Sprites and palettes
 
-- Bug: status text after Resize, Flip or Rotate on several sprites can end in ".." or contain ".;" (found 2026-12-27 by
-  reading the code; `MainWindow.SpriteScale.cs`, `MainWindow.SpriteRotate.cs`). Fix it like Crop in `MainWindow.SpriteCrop.cs`.
 - Bug: Follow palette stopped working (found 2026-11-27, cause unknown, not caused by the .act same-colors change). Seen after selecting several .act palettes, Shuffle on them, a Swap Colors on multiple selected palettes (13), and many Undos. Not seen in the log: no exception, only silent returns. Suspects: stale `_paletteOverride` or `_suppressEvents`, an active sprite filter, `RebuildPaletteList` replacing the rows (drops the multi-selection) once per palette in a multi-palette swap and its undo. FollowPalette changed after the report: 8bc1848/138e61c (11-27) changed which sprite it shows, and 05fef82 (12-05, the next commit after this entry) adds a deliberate early return when an .act's 0,0 palette is already shown, so some silent returns are now by design. Not reproduced since; don't work on it until it happens again with steps to repeat it.
 - Idea: opening a character .def could select sprite 0,0 and zoom it to fit, centered. Not decided or built.
   Open points: fit vs 100%; the canvas is hidden when another tab is active; character .defs only or all kinds.

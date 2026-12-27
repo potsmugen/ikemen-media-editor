@@ -142,9 +142,10 @@ public partial class MainWindow
 
         StatusText.Text = many
             ? $"{what} on {changes.Count} of {targets.Count} sprite(s)"
-                + (unchanged > 0 ? $"; {unchanged} unchanged." : "")
-                + (linked.Count > 0 ? $"; skipped {linked.Count} linked sprite(s)." : "")
-                + (shifts.Count > 0 ? $" {shifts.Count} linked sprite(s) followed." : ".")
+                + (unchanged > 0 ? $"; {unchanged} unchanged" : "")
+                + (linked.Count > 0 ? $"; skipped {linked.Count} linked sprite(s)" : "")
+                + "."
+                + (shifts.Count > 0 ? $" {shifts.Count} linked sprite(s) followed." : "")
             : $"{what}: canvas {first!.Value.Width}\u00d7{first!.Value.Height}, "
                 + $"axis at {first!.Value.AxisX},{first!.Value.AxisY}."
                 + (shifts.Count > 0 ? $" {shifts.Count} linked sprite(s) followed." : "");

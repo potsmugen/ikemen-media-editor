@@ -101,10 +101,11 @@ public partial class MainWindow
         AfterEdit();
         if (targets.Count > 1) ApplySpriteRowSelection(selectedRows, suppressEvents: true);
         StatusText.Text = $"Scaled {changes.Count} of {targets.Count} sprite(s)"
-            + (unchanged > 0 ? $"; {unchanged} already that size." : "")
-            + (outOfRange.Count > 0 ? $"; {outOfRange.Count} outside the 1 to 65535 range." : "")
-            + (linked.Count > 0 ? $"; skipped {linked.Count} linked sprite(s)." : "")
-            + (shifts.Count > 0 ? $" {shifts.Count} linked sprite(s) followed." : ".");
+            + (unchanged > 0 ? $"; {unchanged} already that size" : "")
+            + (outOfRange.Count > 0 ? $"; {outOfRange.Count} outside the 1 to 65535 range" : "")
+            + (linked.Count > 0 ? $"; skipped {linked.Count} linked sprite(s)" : "")
+            + "."
+            + (shifts.Count > 0 ? $" {shifts.Count} linked sprite(s) followed." : "");
     }
 
     private static int ScaleDimension(int dimension, double percent) =>
