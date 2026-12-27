@@ -1498,16 +1498,16 @@ private void ClearOtherSwatchSelections(PaletteView keep)
 
     /// <summary>
     /// Pixel swaps that keep sprites using pal looking the same after its colors move. Sprites
-    /// that can't follow are added to skipped. Linked sprites follow their pixel owner.
+    /// that can't follow are added to skipped. Linked sprites follow their pixel owner, links to links included.
     /// </summary>
     private static (List<PixelSwap> Swaps, int Sprites) PlanSpritePixelSwaps(SffFile file, Palette pal, byte[] map, List<string> skipped)
     {
         var swaps = new List<PixelSwap>();
         int sprites = 0;
-        var owners = file.Sprites.Where(s => s.Palette == pal).Select(s => s.SharesWith ?? s).Distinct().ToList();
+        var owners = file.Sprites.Where(s => s.Palette == pal).Select(PixelRoot).Distinct().ToList();
         foreach (var owner in owners)
         {
-            var users = file.Sprites.Where(s => ReferenceEquals(s.SharesWith ?? s, owner)).ToList();
+            var users = file.Sprites.Where(s => ReferenceEquals(PixelRoot(s), owner)).ToList();
             var usingPal = users.Where(s => s.Palette == pal).ToList();
             if (users.Any(s => s.Palette != pal))
             {
