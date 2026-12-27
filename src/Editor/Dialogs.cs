@@ -4537,9 +4537,10 @@ public static partial class Dialogs
         AddSectionLines(general);
         AddSectionLines(appearance);
 
-        TabItem Tab(string header, Control content)
+        TabItem Tab(string header, Control content, string tip)
         {
             var t = new TabItem { Header = header, Content = content }; // look comes from App.axaml
+            ToolTip.SetTip(t, tip);
             return t;
         }
 
@@ -4585,12 +4586,12 @@ public static partial class Dialogs
             MinWidth = pageWidth,
             Items =
             {
-                Tab("General", generalPage),
-                Tab("Appearance", appearancePage),
-                Tab("Background", backgroundPage),
-                Tab("Crosshair", crosshairPage),
-                Tab("Clsn", clsnPage),
-                Tab("Shortcuts", shortcutsPage),
+                Tab("General", generalPage, "Sets how the editor handles files and tabs"),
+                Tab("Appearance", appearancePage, "Sets the look and size of the editor's interface"),
+                Tab("Background", backgroundPage, "Sets what fills the canvas behind sprites"),
+                Tab("Crosshair", crosshairPage, "Sets how the axis is marked on the canvas"),
+                Tab("Clsn", clsnPage, "Sets how collision boxes are drawn on the canvas"),
+                Tab("Shortcuts", shortcutsPage, "Sets which keys run each command"),
             },
         };
         if (startTab is not null)

@@ -1234,9 +1234,10 @@ summaries; treat anything marked unverified as unknown.
     undecoded). Ikemen takes `(*image.Paletted).Pix` from Go's `png.Decode`; any other PNG
     type leaves the sprite blank (`SetPxl` returns on empty data). Both ignore the PNG's PLTE colors.
   - Raw (format 0): in the source, MUGEN uses the bytes as-is at any depth (`Sprite_Init`,
-    `Sprite_GetPixels`). Ikemen `readV2` accepts raw only at `coldepth` 8, 24 or 32 and returns
-    "Unknown color depth" otherwise, which fails the whole `loadSff`. So raw 1-7-bit indexed
-    sprites break the file in Ikemen.
+    `Sprite_GetPixels`). Ikemen `decodeV2` accepts raw only at `coldepth` 8, 24 or 32 and returns
+    "Unknown color depth" otherwise. `loadSff` then retries the sprite with `readV2`, gets the same
+    error and fails, so one raw 1-7-bit indexed sprite stops the whole file from loading in Ikemen
+    (read 2026-12-27, Ikemen-GO 4fe5975).
   - Decompressed size, the 4 bytes before RLE8, RLE5 and LZ5 data (read 2026-12-06: mugen-unleashed
     cc94cfe, Ikemen-GO f7f2b01). MUGEN only sizes its decode buffer from it (`Sprite_Init`
     `malloc(out_size)`, `SpriteCache_Get` block size) and draws the node's `w × h` (`Sprite_Init`);
@@ -1314,14 +1315,18 @@ summaries; treat anything marked unverified as unknown.
   and in every sample checked. The reader keeps that number in `Sprite.TrueColorPaletteField`
   instead of linking a palette and the writer puts it back, so true-color sprites never count as
   using a palette (before, they kept 0,0 from being deleted).
-- With decompress on load off, sprites are unpacked when they are drawn. Save
-  Like SprMaker 2.01 with `sprite.decompressonload` puts every non-link
-  sprite's payload in the trailing tdata block with node flag 1, so the engine
-  unpacks everything once at load; palettes always stay in ldata, and links
+- Decompress on load (node flag 1, tdata). Save Like SprMaker 2.01 with
+  `sprite.decompressonload` puts every non-link sprite's payload in the trailing
+  tdata block with node flag 1; palettes always stay in ldata, and links
   borrow their target's bytes with zero length and no flag of their own.
   Ordinary saves never write tdata and normalize a file read from tdata to
   ldata. Whether the real `sprmake2.exe` flags all sprites or only compressed
   ones is unverified.
+  - Ikemen GO (read 2026-12-27, Ikemen-GO 4fe5975, `src/image.go`): the flag only picks which
+    block a node's offset counts from, tdata or ldata (`readHeaderV2`), on any node, compressed or
+    not. `loadSff` decodes every sprite at load either way, so the flag should not change load time
+    or memory (not measured). Our tdata layout matches what it reads.
+  - MUGEN: unverified. The flag is meant to unpack sprites once at load instead of when drawn.
 - ACT palette entries are read in reverse (ACT 255 = SFF index 0). The format
   stores RGB only, so no alpha is written; on read, index 0 is given zero alpha
   to match how SFF palettes behave. A 772-byte ACT (Photoshop, Aseprite) ends in a

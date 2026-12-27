@@ -72,6 +72,9 @@ Verified unless noted.
 
 ### Sprites and palettes
 
+- Bug: wrong status text after editing several sprites (`MainWindow.SpriteCrop.cs`, found 2026-12-27 by reading the code).
+  Resize Canvas with a relative size never mentions unchanged, out-of-range, skipped or linked sprites: the `? :` adds
+  those notes only for an absolute size. Crop and absolute Resize Canvas can also end in ".." or contain ".;".
 - Bug: Follow palette stopped working (found 2026-11-27, cause unknown, not caused by the .act same-colors change). Seen after selecting several .act palettes, Shuffle on them, a Swap Colors on multiple selected palettes (13), and many Undos. Not seen in the log: no exception, only silent returns. Suspects: stale `_paletteOverride` or `_suppressEvents`, an active sprite filter, `RebuildPaletteList` replacing the rows (drops the multi-selection) once per palette in a multi-palette swap and its undo. FollowPalette changed after the report: 8bc1848/138e61c (11-27) changed which sprite it shows, and 05fef82 (12-05, the next commit after this entry) adds a deliberate early return when an .act's 0,0 palette is already shown, so some silent returns are now by design. Not reproduced since; don't work on it until it happens again with steps to repeat it.
 - Idea: opening a character .def could select sprite 0,0 and zoom it to fit, centered. Not decided or built.
   Open points: fit vs 100%; the canvas is hidden when another tab is active; character .defs only or all kinds.
@@ -141,12 +144,8 @@ Mouse and key conventions from other image editors (2026-11-28):
 - Export SprMaker 0.97/2.01 formats; design undecided.
 - Decide how our palette-alpha addition fits the SprMaker formats (the tools
   have no alpha beyond index 0).
-- Find out what Ikemen GO does with "decompress on load" (SFF node flag 1, tdata):
-  whether it unpacks tdata sprites once at load or on draw, whether it honors the flag
-  on every node or only compressed ones, any load-time or memory difference, and whether
-  our tdata layout matches what it reads. Notes in reference.md are unverified.
 - Save Like SprMaker 2.01 with `sprite.compress = none` writes raw sprites, which Ikemen GO refuses at
-  1-7 bits (image.go `readV2`) and MUGEN 1.1 failed to load in a test (depth unknown, see
+  1-7 bits (the whole file fails to load, image.go `decodeV2`) and MUGEN 1.1 failed to load in a test (depth unknown, see
   reference.md). Not changed; decide whether to warn, and whether real sprmake2.exe output loads.
 - Add ways to optimize SFF for size or load time. Only v2 has per-sprite format choice
   (raw, RLE8, RLE5, LZ5, PNG); v1 writes every sprite as PCX, so only palette sharing and
@@ -403,11 +402,10 @@ Built, but not tried by the maintainer yet.
 - Links to later sprites: open a file that has some (sprites_org.sff 6001?): load popup, Health Report section, Save enabled at once (641b004; the save still asks Save/Cancel), status line after; a second Save asks nothing.
 - Test hue and saturation sliders in OKLCH against HSV: zero-slider round trip, hue steadiness
   of perceived lightness, out-of-gamut colors, and the PalettePerceptualHue toggle.
-- Verify multi-selection Crop covers what the removed Crop All Sprites command did
-  (whole-file crop with links followed).
-- SFF v1 order edits: move, add, duplicate or delete a sprite between a flagged link and the
-  sprite whose palette it uses (sprites_org.sff, 6001,6 before 6001,7) — each is refused with
-  the link listed. Sort already did this; check the four share the same report.
+- Crop and links to links: link B to A and C to B, crop A, and check that C's axis moves too. From reading the code
+  (2026-12-27) it doesn't, so C would shift: `FollowTarget` (`MainWindow.SpriteCrop.cs`) only finds sprites that link
+  straight to the cropped one. Resize Canvas, Scale, Flip and Rotate use it too. If confirmed, follow the whole chain.
+  The rest of multi-selection Crop reads fine: direct links follow across the whole file, in one undo step.
 - Find Duplicate Palettes on a v1 file (kfm - old.sff, sprites_org.sff): Merge moves only runs
   that sit right after a matching run, Link is dimmed and its tip says why, and equal palettes
   elsewhere are listed under their own heading with no action. The colors look the same after
