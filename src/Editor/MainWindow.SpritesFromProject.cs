@@ -26,7 +26,7 @@ public partial class MainWindow
         try
         {
             if (_file is not { } file) return;
-            if (!await ResolvePendingPaintBeforeSwitch() || !ReferenceEquals(_file, file)) return;
+            if (!await ResolvePendingPaintBeforeSwitch() || !await SettlePendingColorAdjust() || !ReferenceEquals(_file, file)) return;
             var docs = SpriteImportSources();
             if (docs.Count == 0) return;
 
@@ -115,7 +115,7 @@ public partial class MainWindow
             // palette of this file, or one whose colors are overwritten
             var paletteFor = new Dictionary<Palette, Palette>();
             var newPalettes = new List<Palette>();
-            var paletteOverwrites = new List<(Palette Target, Rgba[] Before, Rgba[] After)>();
+            var paletteOverwrites = new Dictionary<Palette, Rgba[]>(); // this file's palette -> its new colors
             if (v1)
             {
                 foreach (var p in sourcePalettes)
@@ -131,13 +131,11 @@ public partial class MainWindow
                     if (reuse && identical.TryGetValue(p, out var same)) paletteFor[p] = same;
                 var toPlan = sourcePalettes.Where(p => !paletteFor.ContainsKey(p)).ToList();
                 var paletteSteps = ProjectImport.Plan(toPlan.Select(KeyOf).ToList(), targetPaletteKeys, choice);
+                var skippedPalettes = new List<(Palette Source, int Group, int Index)>();
                 for (int k = 0; k < toPlan.Count; k++)
                 {
                     var p = toPlan[k];
                     var step = paletteSteps[k];
-                    Palette? AtKey() =>
-                        newPalettes.FirstOrDefault(n => n.Group == step.Group && n.Index == step.Index)
-                        ?? embedded.FirstOrDefault(t => t.Group == step.Group && t.Index == step.Index);
                     switch (step.Kind)
                     {
                         case ProjectImport.StepKind.Add:
@@ -145,16 +143,30 @@ public partial class MainWindow
                             paletteFor[p] = copy;
                             newPalettes.Add(copy);
                             break;
-                        case ProjectImport.StepKind.Overwrite when AtKey() is { } target:
-                            if (newPalettes.Contains(target)) target.Colors = (Rgba[])p.Colors.Clone();
-                            else paletteOverwrites.Add((target, target.Colors, (Rgba[])p.Colors.Clone()));
+                        case ProjectImport.StepKind.Overwrite:
+                            var target = embedded.First(t => t.Group == step.Group && t.Index == step.Index);
+                            paletteOverwrites[target] = (Rgba[])p.Colors.Clone();
                             paletteFor[p] = target;
                             break;
                         default:
-                            // Skipped: its sprites use this file's palette with that key
-                            if (AtKey() is { } kept) paletteFor[p] = kept;
+                            skippedPalettes.Add((p, step.Group, step.Index));
                             break;
                     }
+                }
+                // Skipped: its sprites use the palette with that key, which a later step may have added
+                foreach (var (p, g, i) in skippedPalettes)
+                    if ((newPalettes.FirstOrDefault(n => n.Group == g && n.Index == i)
+                            ?? embedded.FirstOrDefault(t => t.Group == g && t.Index == i)) is { } kept)
+                        paletteFor[p] = kept;
+            }
+
+            // A palette's colors once the overwrites are in, read through palette links
+            Rgba[] ColorsAfter(Palette p)
+            {
+                for (var t = p; ; t = t.LinksTo)
+                {
+                    if (paletteOverwrites.TryGetValue(t, out var colors)) return colors;
+                    if (t.LinksTo is null) return t.Colors;
                 }
             }
 
@@ -180,19 +192,11 @@ public partial class MainWindow
                 var step = steps[k];
                 if (step.Kind == ProjectImport.StepKind.Skip)
                 {
-                    Skip(src, step.GroupFull ? "no free number left in its group" : "number already used");
+                    Skip(src, step.GroupFull ? "no free number left in its group" : step.Repeated ? "its number repeats in the import" : "number already used");
                     continue;
                 }
-                Sprite? target = null;
-                if (step.Kind == ProjectImport.StepKind.Overwrite)
-                {
-                    target = order.FirstOrDefault(s => s.Group == step.Group && s.Index == step.Index);
-                    if (target is null || added.Any(a => ReferenceEquals(a.Sprite, target)))
-                    {
-                        Skip(src, "its number repeats in the import");
-                        continue;
-                    }
-                }
+                var target = step.Kind == ProjectImport.StepKind.Overwrite
+                    ? order.First(s => s.Group == step.Group && s.Index == step.Index) : null;
 
                 Palette? palette = null;
                 if (src.Direct is null)
@@ -220,7 +224,7 @@ public partial class MainWindow
                         continue;
                     }
                     int needed = src.Indexed is { Length: > 0 } indexes ? indexes.Max(x => (int)x) + 1 : 0;
-                    if (needed > palette.Colors.Length)
+                    if (needed > ColorsAfter(palette).Length)
                     {
                         Skip(src, $"it uses colors past the end of palette {PaletteDisplayName(file, palette)}");
                         continue;
@@ -258,6 +262,19 @@ public partial class MainWindow
                 if (src.SharesWith is { } t && inFileOf.TryGetValue(t, out var linked) && !ReferenceEquals(linked, inFile))
                     fresh.SharesWith = linked;
 
+            // SFF v1 without palettes: the previous sprite may itself be overwritten, so read it in the final order
+            if (v1 && !include)
+            {
+                var freshOf = made.ToDictionary(m => m.InFile, m => m.Fresh);
+                Palette? previous = null;
+                foreach (var s in order)
+                {
+                    if (freshOf.TryGetValue(s, out var fresh)) fresh.Palette = previous ?? fresh.Palette;
+                    var state = fresh ?? s;
+                    if (state.SharesWith is null && state.Direct is null) previous = state.Palette ?? previous;
+                }
+            }
+
             if (made.Count == 0)
             {
                 StatusText.Text = $"No sprites imported, skipped {skipped.Count} (see errors.log).";
@@ -268,33 +285,79 @@ public partial class MainWindow
             // Only palettes an imported sprite ends up using change the file
             var used = made.Select(m => m.Fresh.Palette).OfType<Palette>().ToHashSet();
             newPalettes = newPalettes.Where(used.Contains).ToList();
-            paletteOverwrites = paletteOverwrites.Where(o => used.Contains(o.Target)).ToList();
+            paletteOverwrites = paletteOverwrites.Where(o => used.Contains(o.Key)).ToDictionary(o => o.Key, o => o.Value);
             if (!SffVersions.SupportsPaletteAlpha(file.Version)
-                && (newPalettes.Any(p => HasPaletteAlpha(p.Colors)) || paletteOverwrites.Any(o => HasPaletteAlpha(o.After))))
+                && (newPalettes.Any(p => HasPaletteAlpha(p.Colors)) || paletteOverwrites.Values.Any(HasPaletteAlpha)))
             {
                 if (!await Dialogs.PromptPaletteAlphaLoss(this, file.Version) || !ReferenceEquals(_file, file)) return;
                 foreach (var p in newPalettes) p.Colors = WithoutPaletteAlpha(p.Colors);
-                paletteOverwrites = paletteOverwrites.Select(o => (o.Target, o.Before, WithoutPaletteAlpha(o.After))).ToList();
+                paletteOverwrites = paletteOverwrites.ToDictionary(o => o.Key, o => WithoutPaletteAlpha(o.Value));
             }
-            if (RefuseV1PaletteLoss(order, "Import")) return;
 
             var after = overwrites.Select(o => (o.Target, After: SpriteSnapshot.Of(o.Fresh) with { Dirty = true })).ToList();
+            var addedStates = added.Select(a => (a.Sprite, State: SpriteSnapshot.Of(a.Sprite))).ToList();
+            var paletteStates = paletteOverwrites.Keys.Select(p => (Palette: p, State: PaletteLinkState.Capture(p))).ToList();
+            void ApplyOverwrites()
+            {
+                foreach (var (target, colors) in paletteOverwrites)
+                {
+                    target.LinksTo = null; // first, or Colors would write through to the link target
+                    target.Colors = colors.ToArray();
+                }
+                foreach (var (target, state) in after) RestoreSpriteSnapshot(target, state);
+            }
+            void RevertOverwrites()
+            {
+                foreach (var (target, state, _) in overwrites) RestoreSpriteSnapshot(target, state);
+                foreach (var (target, state) in paletteStates) state.Restore(target);
+            }
+
+            // Overwrites are tried out first, so both checks see the file as it would end up
+            var lostBefore = v1 ? SffWriter.V1LinksLosingPalette(file.Sprites).ToHashSet() : null;
+            var shortened = paletteStates.Where(p => paletteOverwrites[p.Palette].Length < p.State.Colors.Length)
+                .Select(p => p.Palette).ToHashSet();
+            bool UsesShortened(Palette? p)
+            {
+                for (; p is not null; p = p.LinksTo) if (shortened.Contains(p)) return true;
+                return false;
+            }
+            List<Sprite> tooHigh;
+            ApplyOverwrites();
+            try
+            {
+                if (RefuseV1PaletteLoss(order, "Import", lostBefore)) return;
+                tooHigh = order.Where(s => UsesShortened(s.Palette)
+                    && (s.Indexed is { } pixels ? pixels.Any(x => x >= s.Palette!.Colors.Length) : s.DecodeError is not null)).ToList();
+            }
+            finally { RevertOverwrites(); }
+            if (tooHigh.Count > 0)
+            {
+                string names = string.Join(", ", tooHigh.Take(8).Select(s => $"{s.Group},{s.Index}"))
+                    + (tooHigh.Count > 8 ? $", and {tooHigh.Count - 8} more" : "");
+                CrashLog.Error("OnImportSpritesFromProject", $"refused: overwritten palettes would be too short for sprites, or they are undecoded: {names}");
+                await Dialogs.ShowError(this, "Import Sprites from Project",
+                    $"Overwriting would shorten palettes that sprites in this file use. These sprites need more colors or could not be checked: {names}.\n\nNothing was imported.");
+                return;
+            }
+
             var imported = made.Select(m => m.InFile).ToList();
             var before = _current;
             Edit(imported.Count == 1 ? "import sprite" : $"import {imported.Count} sprites",
                 () =>
                 {
                     foreach (var p in newPalettes) file.EnsurePalette(p);
-                    foreach (var (target, _, colors) in paletteOverwrites) target.Colors = colors;
                     foreach (var (sprite, at) in added) file.Insert(at, sprite);
-                    foreach (var (target, state) in after) RestoreSpriteSnapshot(target, state);
+                    // Undo unlinks sprites as it removes them, so redo needs their links put back
+                    foreach (var (sprite, state) in addedStates) RestoreSpriteSnapshot(sprite, state);
+                    ApplyOverwrites();
+                    foreach (var target in paletteOverwrites.Keys) RetargetPaletteEditor(target, target);
                     _current = imported[^1];
                 },
                 () =>
                 {
-                    foreach (var (target, state, _) in overwrites) RestoreSpriteSnapshot(target, state);
+                    RevertOverwrites();
                     foreach (var (sprite, _) in added) file.Remove(sprite);
-                    foreach (var (target, colors, _) in paletteOverwrites) target.Colors = colors;
+                    foreach (var target in paletteOverwrites.Keys) RetargetPaletteEditor(target, target);
                     foreach (var p in newPalettes) file.Palettes.Remove(p);
                     _current = before;
                 });

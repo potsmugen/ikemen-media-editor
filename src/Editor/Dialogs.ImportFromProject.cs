@@ -123,10 +123,17 @@ public static partial class Dialogs
 
         // ---- table ---------------------------------------------------------------
         var header = new StackPanel { Orientation = Orientation.Horizontal };
+        var headerClip = new Border { ClipToBounds = true, Child = header };
         var checkAll = Box();
         ToolTip.SetTip(checkAll, $"Checks or clears the {pluralNoun} the filter shows");
 
         var list = new ListBox { SelectionMode = SelectionMode.Single, Background = ThemeBrush("ThemeListBg") };
+        // Lists don't scroll sideways by default; the header follows along
+        ScrollViewer.SetHorizontalScrollBarVisibility(list, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
+        list.AddHandler(ScrollViewer.ScrollChangedEvent, (_, e) =>
+        {
+            if (e.Source is ScrollViewer viewer) header.RenderTransform = new TranslateTransform(-viewer.Offset.X, 0);
+        });
         list.Styles.Add(new Style(x => x.OfType<ListBoxItem>())
         {
             Setters =
@@ -234,7 +241,13 @@ public static partial class Dialogs
             header.Children.Add(Cell(checkAll, checkWidth, header: true, last: false));
             for (int c = 0; c < headers.Length; c++)
             {
-                var t = new TextBlock { Text = headers[c], FontWeight = FontWeight.Bold, FontSize = cellFont, HorizontalAlignment = HorizontalAlignment.Center };
+                // A centered title over a long comment column would start out of view
+                bool left = leftAligned is not null && c < leftAligned.Length && leftAligned[c];
+                var t = new TextBlock
+                {
+                    Text = headers[c], FontWeight = FontWeight.Bold, FontSize = cellFont,
+                    HorizontalAlignment = left ? HorizontalAlignment.Left : HorizontalAlignment.Center,
+                };
                 t.Bind(TextBlock.ForegroundProperty, t.GetResourceObservable("ThemeMutedText"));
                 header.Children.Add(Cell(t, widths[c], header: true, last: c == headers.Length - 1));
             }
@@ -285,7 +298,7 @@ public static partial class Dialogs
         cancel.Click += (_, _) => { result.TrySetResult(null); dialog.Close(); };
 
         var table = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
-        table.Children.Add(header);
+        table.Children.Add(headerClip);
         Grid.SetRow(list, 1);
         table.Children.Add(list);
 

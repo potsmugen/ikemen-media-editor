@@ -980,11 +980,12 @@ public partial class MainWindow
 
     /// <summary>Refuses a sprite order that would make SFF v1 links lose their palette (a link can only
     /// use its target's or the previous sprite's) and lists them; true when refused. Only new losses
-    /// count, so a file that already has them is not blocked.</summary>
-    private bool RefuseV1PaletteLoss(IReadOnlyList<Sprite> order, string action)
+    /// count, so a file that already has them is not blocked. Pass knownLost when the sprites
+    /// already hold their new state, so the file can no longer tell which losses are old.</summary>
+    private bool RefuseV1PaletteLoss(IReadOnlyList<Sprite> order, string action, HashSet<Sprite>? knownLost = null)
     {
         if (_file is not { } file || !SffVersions.IsV1(file.Version)) return false;
-        var lostBefore = SffWriter.V1LinksLosingPalette(file.Sprites).ToHashSet();
+        var lostBefore = knownLost ?? SffWriter.V1LinksLosingPalette(file.Sprites).ToHashSet();
         var lost = SffWriter.V1LinksLosingPalette(order).Where(sprite => !lostBefore.Contains(sprite)).ToList();
         if (lost.Count == 0) return false;
 

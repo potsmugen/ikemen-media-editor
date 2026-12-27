@@ -420,11 +420,11 @@ public partial class MainWindow
     /// and fold many into a single undo/redo closure instead of one Edit()/Record() each.</summary>
     private readonly record struct SpriteSnapshot(
         Sprite? Shares, byte[]? Indexed, byte[]? Direct, int Width, int Height, bool Dirty,
-        Palette? Palette, SpriteFormat SrcFormat, byte SrcDepth, int AxisX, int AxisY)
+        Palette? Palette, SpriteFormat SrcFormat, byte SrcDepth, int AxisX, int AxisY, string? DecodeError)
     {
         public static SpriteSnapshot Of(Sprite s) =>
             new(s.SharesWith, s.Indexed, s.Direct, s.Width, s.Height, s.PixelsDirty,
-                s.Palette, s.SrcFormat, s.SrcDepth, s.AxisX, s.AxisY);
+                s.Palette, s.SrcFormat, s.SrcDepth, s.AxisX, s.AxisY, s.DecodeError);
     }
 
     private static void RestoreSpriteSnapshot(Sprite s, SpriteSnapshot v)
@@ -435,6 +435,7 @@ public partial class MainWindow
         s.SrcDepth = v.SrcDepth;
         s.AxisX = v.AxisX;
         s.AxisY = v.AxisY;
+        s.DecodeError = v.DecodeError;
     }
 
     /// <summary>
@@ -2470,7 +2471,7 @@ public partial class MainWindow
     }
 
     /// <summary>The first number above after that isn't used, else the lowest free one; 65536 when all are taken.</summary>
-    private static int NextFreeNumber(HashSet<int> used, int after) => ProjectImport.NextFreeNumber(used, after);
+    private static int NextFreeNumber(HashSet<int> used, int after) => ProjectImport.NextFreeNumber(used, after) ?? 65536;
 
     /// <summary>In SFF v2 a temp palette moves into the SFF when applied, so no duplicate is left behind.</summary>
     private static bool MovesIntoSff(SffFile file, Palette chosen) => IsTempPalette(chosen) && !SffVersions.IsV1(file.Version);

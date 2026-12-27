@@ -57,6 +57,8 @@ The right-click menu also offers **Duplicate** into the first free numbers after
 **Sprites > Import from Project…** copies sprites from another open tab after the selected sprite. Pick the tab and check the sprites (the filter works as in the list).
 With **Include palettes** on, the palettes they use come along under their keys (from an SFF v1 file, the keys a save as v2 would give them). Off, they use this file's palette with the same key, or 1,1; in SFF v1, the previous sprite's palette.
 If sprite numbers or palette keys are already used, the editor asks once: **Skip**, **Keep Both** (the next free number in the group) or **Overwrite**. A skipped palette leaves its sprites on this file's palette with that key. When an imported palette has the same colors as one already in the file, the same question offers to use that one instead.
+If overwriting would leave a palette with too few colors for sprites already using it, nothing is imported and those sprites are listed.
+When the sprites you checked repeat a number, **Overwrite** keeps the last one and lists the others as skipped.
 Links between imported sprites stay links; a sprite linked to one you did not import comes with its own pixels. True-color sprites are skipped in files that cannot store them, and so are sprites whose colors run past the end of the palette they would use.
 
 ## Paint a sprite

@@ -474,13 +474,14 @@ and constraints that are easy to miss when reading one code path in isolation.
   the target counts items added earlier in the same import, Keep both takes `NextFreeNumber` after the
   item's own number in its group, past every number another picked item has (so items the popup doesn't
   list keep theirs), and skips when the group is full. Items land after the selected one in
-  source order; overwritten ones replace the entry in place. Sounds share the WAV array with the source
+  source order; overwritten ones replace the entry in place. When a number repeats in the pick, Overwrite
+  keeps the last one and lists the earlier ones as skipped. Sounds share the WAV array with the source
   (edits replace arrays, never change them). The menu item is dimmed until another tab has sounds.
   Palettes copy as temp palettes the way Duplicate does (colors cloned, alpha kept until applied; with a
   sprite file one `Edit` step after `ActivePalette()`, without one `AddTempPalette` each), so they never
   clash. Source rows come from `PaletteRowsOf(file, standalone)`, the list's own row builder.
   Actions are copied through `AirWriter.WriteAction` and `AirParser.Parse`, so tabs never share frames; they
-  number as group 0 (Keep both: next free number after their own) and keep each source's suggested names
+  number as group 0 (Keep both: next free number after their own, up to int.MaxValue; other types stop at 65535) and keep each source's suggested names
   for the Comment column and filter.
   Sprites: the pick dialog's option is Include palettes. A v1 source's palettes take `SffWriter.V1ConvertedKeys`.
   Palette keys clash only with embedded palettes and share the sprites' one choice; Skip maps sprites to the
@@ -489,7 +490,9 @@ and constraints that are easy to miss when reading one code path in isolation.
   1,1 (v1: the previous palette-storing sprite's). Skipped and listed: no pixels, true color where the version
   can't store it (24/32-bit needs 2.0.1.0), no palette to use, indexes past the palette's end. Overwrite keeps
   the sprite object (links into it stay) via `SpriteSnapshot`. Only palettes an imported sprite uses are added
-  or overwritten; alpha asks once (`PromptPaletteAlphaLoss`); `RefuseV1PaletteLoss` guards v1 links.
+  or overwritten; alpha asks once (`PromptPaletteAlphaLoss`). An overwritten palette link becomes its own colors, as
+  in Replace. Overwrites are applied briefly and reverted before the edit, so the checks see the final state:
+  `RefuseV1PaletteLoss` guards v1 links, and a palette too short for sprites using it refuses the import.
   Palette column text comes from `SpritePaletteTexts(file)`, shared with the sprite list.
 - **Animations are text**: moving, copying or importing actions never brings, checks or
   rewrites the sprites they reference. Sprites come in through their own import. Settled; don't

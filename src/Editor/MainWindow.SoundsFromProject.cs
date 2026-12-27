@@ -62,7 +62,7 @@ public partial class MainWindow
                 var src = pick.Items[k];
                 if (step.Kind == ProjectImport.StepKind.Skip)
                 {
-                    string why = step.GroupFull ? "no free number left in its group" : "number already used";
+                    string why = step.GroupFull ? "no free number left in its group" : step.Repeated ? "its number repeats in the import" : "number already used";
                     skipped.Add($"Sound {src.Group},{src.Index} ({why})");
                     CrashLog.Error("OnImportSoundsFromProject", $"sound {src.Group},{src.Index} from {sourceName} skipped: {why}");
                     continue;
@@ -74,7 +74,6 @@ public partial class MainWindow
                 {
                     int there = after.FindIndex(s => s.Group == step.Group && s.Index == step.Index);
                     after[there] = entry; // overwritten sounds keep their place
-                    imported.Remove(imported.FirstOrDefault(s => s.Group == step.Group && s.Index == step.Index)!);
                     replaced++;
                 }
                 else

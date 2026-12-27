@@ -56,7 +56,8 @@ public partial class MainWindow
                 choice = chosen;
             }
 
-            var steps = ProjectImport.Plan(keys, existing, choice);
+            // Action numbers are 32-bit, unlike sprite and sound numbers
+            var steps = ProjectImport.Plan(keys, existing, choice, int.MaxValue);
             var before = air.Actions.ToList();
             var after = before.ToList();
             int at = _action is { } cur && after.IndexOf(cur) is var ci and >= 0 ? ci + 1 : after.Count;
@@ -69,7 +70,7 @@ public partial class MainWindow
                 var src = pick.Items[k].Action;
                 if (step.Kind == ProjectImport.StepKind.Skip)
                 {
-                    string why = step.GroupFull ? "no free number left" : "number already used";
+                    string why = step.GroupFull ? "no free number left" : step.Repeated ? "its number repeats in the import" : "number already used";
                     skipped.Add($"Action {src.Number} ({why})");
                     CrashLog.Error("OnImportActionsFromProject", $"action {src.Number} from {sourceName} skipped: {why}");
                     continue;
@@ -87,7 +88,6 @@ public partial class MainWindow
                 if (step.Kind == ProjectImport.StepKind.Overwrite)
                 {
                     int there = after.FindIndex(a => a.Number == step.Index);
-                    imported.Remove(after[there]);
                     after[there] = copy; // overwritten actions keep their place
                     replaced++;
                 }

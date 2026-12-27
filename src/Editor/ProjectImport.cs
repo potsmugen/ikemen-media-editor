@@ -11,15 +11,17 @@ internal static class ProjectImport
 {
     public enum StepKind { Add, Overwrite, Skip }
 
-    /// <summary>What happens to one picked item. GroupFull marks a Keep both that found no free number.</summary>
-    public readonly record struct Step(StepKind Kind, int Group, int Index, bool GroupFull = false);
+    /// <summary>What happens to one picked item. GroupFull marks a Keep both that found no free number,
+    /// Repeated an Overwrite left to a later picked item with the same number.</summary>
+    public readonly record struct Step(StepKind Kind, int Group, int Index, bool GroupFull = false, bool Repeated = false);
 
-    /// <summary>The first free number after `after`, wrapping to the lowest free one; 65536 when none is left.</summary>
-    public static int NextFreeNumber(HashSet<int> used, int after)
+    /// <summary>The first free number after `after` up to max, wrapping to the lowest free one; null when none is left.</summary>
+    public static int? NextFreeNumber(HashSet<int> used, int after, int max = 65535)
     {
-        for (int n = Math.Max(0, after + 1); n <= 65535; n++) if (!used.Contains(n)) return n;
-        for (int n = 0; n <= Math.Min(after, 65535); n++) if (!used.Contains(n)) return n;
-        return 65536;
+        // Counted in long, so a max of int.MaxValue cannot overflow
+        for (long n = Math.Max(0L, (long)after + 1); n <= max; n++) if (!used.Contains((int)n)) return (int)n;
+        for (long n = 0; n <= Math.Min(after, max); n++) if (!used.Contains((int)n)) return (int)n;
+        return null;
     }
 
     /// <summary>Picked keys already in the target, or repeated in the pick, in pick order and once each.</summary>
@@ -39,9 +41,10 @@ internal static class ProjectImport
     /// number follows the choice; the target counts the items this import added before it, so
     /// a repeated key in the pick is a clash too. Keep both takes the next free number in the
     /// item's group after its own that no other picked item has, so items the popup doesn't list keep their numbers.
+    /// Overwrite keeps only the last picked item of a repeated number. max is the highest number Keep both may give.
     /// </summary>
     public static List<Step> Plan(IReadOnlyList<(int Group, int Index)> picked,
-        IEnumerable<(int Group, int Index)> existing, ImportConflictChoice choice)
+        IEnumerable<(int Group, int Index)> existing, ImportConflictChoice choice, int max = 65535)
     {
         var byGroup = new Dictionary<int, HashSet<int>>();
         HashSet<int> Group(int g) => byGroup.TryGetValue(g, out var set) ? set : byGroup[g] = [];
@@ -51,9 +54,18 @@ internal static class ProjectImport
         HashSet<int> Avoid(int g) => avoid.TryGetValue(g, out var set) ? set : avoid[g] = [.. Group(g)];
         foreach (var (g, i) in picked) Avoid(g).Add(i);
 
+        var last = new Dictionary<(int, int), int>();
+        for (int k = 0; k < picked.Count; k++) last[picked[k]] = k;
+
         var steps = new List<Step>(picked.Count);
-        foreach (var (g, i) in picked)
+        for (int k = 0; k < picked.Count; k++)
         {
+            var (g, i) = picked[k];
+            if (choice == ImportConflictChoice.Overwrite && last[(g, i)] != k)
+            {
+                steps.Add(new(StepKind.Skip, g, i, Repeated: true));
+                continue;
+            }
             var used = Group(g);
             if (used.Add(i)) { steps.Add(new(StepKind.Add, g, i)); continue; }
             switch (choice)
@@ -62,8 +74,7 @@ internal static class ProjectImport
                     steps.Add(new(StepKind.Overwrite, g, i));
                     break;
                 case ImportConflictChoice.KeepBoth:
-                    int n = NextFreeNumber(Avoid(g), i);
-                    if (n > 65535) { steps.Add(new(StepKind.Skip, g, i, GroupFull: true)); break; }
+                    if (NextFreeNumber(Avoid(g), i, max) is not { } n) { steps.Add(new(StepKind.Skip, g, i, GroupFull: true)); break; }
                     used.Add(n);
                     Avoid(g).Add(n);
                     steps.Add(new(StepKind.Add, g, n));
