@@ -1697,10 +1697,11 @@ public static partial class Dialogs
     {
         var result = new TaskCompletionSource<(int Number, string Comment)?>(TaskCreationOptions.RunContinuationsAsynchronously);
         // Ikemen keys actions by int32 and reserves -1 as Copy Action's "unset" sentinel.
+        // A negative number read from the file is shown as it is, not raised to 0
         var number = new NumericUpDown
         {
-            Minimum = 0, Maximum = int.MaxValue, Increment = 1, FormatString = "0",
-            Value = Math.Max(initialNumber, 0), Width = 120,
+            Minimum = Math.Min(initialNumber, 0), Maximum = int.MaxValue, Increment = 1, FormatString = "0",
+            Value = initialNumber, Width = 120,
         };
         var comment = new TextBox { Text = initialComment, MinWidth = 260 };
         var ok = new Button { Content = "OK", MinWidth = 90, IsDefault = true };

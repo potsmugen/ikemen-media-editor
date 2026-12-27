@@ -1413,6 +1413,9 @@ summaries; treat anything marked unverified as unknown.
   `Clsn2Default: 4`) is read as the declaration's type, as MUGEN (mugen-unleashed `clsn.c`) and Ikemen GO (`anim.go` `readClsn`)
   do, written as that type, and counted (`WrongTypeClsnLines`). A standalone
   .air is saved with LF line endings (`AirFile.CrLineEndings`); a .def keeps its own.
+  An action number keeps its sign and ends at the first non-digit, as in Ikemen GO (`src/common.go` `Atoi`)
+  and MUGEN (mugen-unleashed `src/anim.c` `Anim_Parse`: `atoi`, looked up by a 32-bit key in `src/keyedarray.c`); one past
+  32 bits becomes the nearest limit (`NumberCapped`). The number dialog keeps a negative number but takes no new one.
   Swapped corners, wrong-type Clsn lines and CRLF are listed only in the
   Media Health Report; the rest (`WarnsOnSave`) get one popup before saving that counts the actions
   and points to the report; afterwards only the status bar notes it.
@@ -1625,7 +1628,8 @@ rest not). Only the first three open with a popup and the file marked changed.
   unreadable lines and Interpolate past the last frame dropped, Copy Action frames dropped, invalid
   Clsn dropped, box corners reordered, wrong-type Clsn lines retyped, bad scale/angle defaulted,
   blend alpha clamped to 256, Shift-JIS/Windows-1252 decoded and saved as UTF-8. Trace log on open;
-  named at save and in the Media Health Report (not scale/angle/blend defaults, nor the action number).
+  named at save and in the Media Health Report (not scale/angle/blend defaults).
+  An action number past 32 bits is capped (`NumberCapped`) and reported the same way.
 - **SFF v2 (`SffReader.cs`, `Decoder.cs`), silent:** palette color count taken from the data block,
   2.0.1.0 all-zero alpha loaded opaque, palette link chains flattened, true-color sprites get no
   palette link, PNG sprites cropped or padded to the node size, PNG8 own palette ignored, fully

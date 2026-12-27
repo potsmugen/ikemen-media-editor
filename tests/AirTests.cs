@@ -1069,4 +1069,34 @@ public class AirTests
 
         Assert.NotEqual(AirWriter.Write(before), AirWriter.Write(after));
     }
+
+    [Theory]
+    [InlineData("200", 200)]
+    [InlineData("000", 0)]
+    [InlineData("-5", -5)]
+    [InlineData("+7", 7)]
+    [InlineData("12abc3", 12)]
+    [InlineData("", 0)]
+    [InlineData("2147483647", int.MaxValue)]
+    [InlineData("-2147483648", int.MinValue)]
+    public void ActionNumbersReadAsTheEngineReadsThem(string written, int number)
+    {
+        var a = Assert.Single(AirParser.Parse($"[Begin Action {written}]\n0,0, 0,0, 1\n").Actions);
+        Assert.Equal(number, a.Number);
+        Assert.False(a.WarnsOnSave);
+        Assert.Contains($"[Begin Action {number}]", AirWriter.WriteAction(a));
+    }
+
+    [Theory]
+    [InlineData("2147483648", int.MaxValue)]
+    [InlineData("99999999999999999999999", int.MaxValue)]
+    [InlineData("-2147483649", int.MinValue)]
+    public void ActionNumbersPast32BitsAreCappedAndWarnOnSave(string written, int number)
+    {
+        var a = Assert.Single(AirParser.Parse($"[Begin Action {written}]\n0,0, 0,0, 1\n").Actions);
+        Assert.Equal(number, a.Number);
+        Assert.True(a.NumberCapped);
+        Assert.True(a.WarnsOnSave);
+        Assert.False(AirParser.Parse(AirWriter.WriteAction(a)).Actions[0].WarnsOnSave); // stable after one save
+    }
 }

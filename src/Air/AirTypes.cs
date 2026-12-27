@@ -219,11 +219,13 @@ public sealed class AnimationAction
     public int SwappedBoxCorners;
     /// <summary>Box lines whose type (the character after "Clsn") differs from their declaration's, such as a Clsn1 line under Clsn2Default; the engines read them as the declaration's type, and saving writes them that way.</summary>
     public int WrongTypeClsnLines;
+    /// <summary>The header's number was past the 32-bit range, so it was read, and is written, as the nearest number that fits.</summary>
+    public bool NumberCapped;
 
     /// <summary>Saving would write something the user didn't edit differently from the file.</summary>
     public bool ChangesOnSave => WarnsOnSave || SwappedBoxCorners > 0 || WrongTypeClsnLines > 0;
     /// <summary>A save change worth a popup; swapped corners are common in old files and wrong-type Clsn lines are harmless (engines read them as the declaration's type), so both are only listed in reports.</summary>
-    public bool WarnsOnSave => HasClsnLint || MovedComments > 0 || ReorderedComments > 0 || DroppedLines > 0;
+    public bool WarnsOnSave => HasClsnLint || MovedComments > 0 || ReorderedComments > 0 || DroppedLines > 0 || NumberCapped;
 
     /// <summary>
     /// The action's Clsn1Default / Clsn2Default segments, in file order (see

@@ -473,6 +473,7 @@ public partial class MainWindow
                     a.DroppedLines > 0 ? $"{a.DroppedLines} unused lines dropped" : null,
                     a.SwappedBoxCorners > 0 ? $"{a.SwappedBoxCorners} Clsn boxes reordered" : null,
                     a.WrongTypeClsnLines > 0 ? $"{a.WrongTypeClsnLines} Clsn lines retyped" : null,
+                    a.NumberCapped ? "number too large, written as the nearest that fits" : null,
                 }.Where(p => p is not null)), Jump(() => JumpToAction(a)))));
                 Section("Written differently on save", written);
             }

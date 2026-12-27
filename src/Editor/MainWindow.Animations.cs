@@ -268,7 +268,8 @@ public partial class MainWindow
         foreach (var a in _air.Actions.Where(a => a.ChangesOnSave))
             CrashLog.Trace($"[air] action {a.Number}: changes on save: {a.MisnumberedClsnLines} Clsn lines misnumbered, "
                 + $"{a.MismatchedClsnCounts} Clsn counts not matching their lines, {a.MovedComments} end-of-line comments to move onto their own line, "
-                + $"{a.ReorderedComments} comment lines to move past Clsn, Loopstart or Interpolate lines, {a.DroppedLines} unused lines to drop, {a.SwappedBoxCorners} Clsn boxes to write top-left corner first, {a.WrongTypeClsnLines} Clsn lines to write as their declaration's type");
+                + $"{a.ReorderedComments} comment lines to move past Clsn, Loopstart or Interpolate lines, {a.DroppedLines} unused lines to drop, {a.SwappedBoxCorners} Clsn boxes to write top-left corner first, {a.WrongTypeClsnLines} Clsn lines to write as their declaration's type"
+                + (a.NumberCapped ? ", number too large, read as the nearest that fits" : ""));
         foreach (var a in _air.Actions)
             if (a.FramesWithDefaultAndOwnClsn() is { Count: > 0 } both)
                 CrashLog.Trace($"[air] action {a.Number}: default and own Clsn on frame {string.Join(", ", both.Select(i => i + 1))}");
@@ -405,10 +406,10 @@ public partial class MainWindow
     private static string Plural(int n, string one, string many) => $"{n} {(n == 1 ? one : many)}";
 
     /// <summary>Actions a save would write differently without the user editing them, taken just before a save (which clears it).</summary>
-    private List<(int Number, int Misnumbered, int Mismatched, int Moved, int Reordered, int Dropped)> LintedActions() => _air is null ? []
+    private List<(int Number, int Misnumbered, int Mismatched, int Moved, int Reordered, int Dropped, bool Capped)> LintedActions() => _air is null ? []
         : _air.Actions.Where(a => a.WarnsOnSave)
             .Select(a => (a.Number, a.MisnumberedClsnLines, a.MismatchedClsnCounts, a.MovedComments, a.ReorderedComments,
-                a.DroppedLines)).ToList();
+                a.DroppedLines, a.NumberCapped)).ToList();
 
     /// <summary>For an old-encoding file: what saving converts, with a sample line to check the guess. Null otherwise.
     /// CRLF to LF isn't mentioned: nearly every old file has CRLF, so it's only in the Media Health Report.</summary>
@@ -438,13 +439,14 @@ public partial class MainWindow
 
     /// <summary>Right after a save: logs what it wrote differently without being edited and notes it in the status bar.
     /// Pass the encoding note taken before the save (the save makes the file UTF-8).</summary>
-    private void ReportClsnRewrite(List<(int Number, int Misnumbered, int Mismatched, int Moved, int Reordered, int Dropped)> linted,
+    private void ReportClsnRewrite(List<(int Number, int Misnumbered, int Mismatched, int Moved, int Reordered, int Dropped, bool Capped)> linted,
         string? encoding)
     {
         if (linted.Count == 0 && encoding is null) return;
         foreach (var x in linted)
             CrashLog.Trace($"[air] saved action {x.Number}: {x.Misnumbered} Clsn lines renumbered, {x.Mismatched} Clsn counts rewritten, "
-                + $"{x.Moved} end-of-line comments moved, {x.Reordered} comment lines moved, {x.Dropped} unused lines dropped");
+                + $"{x.Moved} end-of-line comments moved, {x.Reordered} comment lines moved, {x.Dropped} unused lines dropped"
+                + (x.Capped ? ", number too large, written as the nearest that fits" : ""));
         if (encoding is not null) CrashLog.Trace($"[air] {encoding}");
         if (linted.Count > 0) StatusText.Text += $" Adjusted {Plural(linted.Count, "action", "actions")} you did not edit.";
         if (encoding is not null) StatusText.Text += " Converted to UTF-8.";
@@ -457,6 +459,7 @@ public partial class MainWindow
         foreach (var a in _air.Actions)
         {
             a.MisnumberedClsnLines = a.MismatchedClsnCounts = a.MovedComments = a.ReorderedComments = a.DroppedLines = a.SwappedBoxCorners = a.WrongTypeClsnLines = 0; // comments are where they're written now
+            a.NumberCapped = false;
         }
     }
 
@@ -2577,7 +2580,8 @@ public partial class MainWindow
         var result = await Dialogs.PromptActionEdit(this, action.Number, initialComment, focusComment, number =>
             // Ikemen keys actions by int32 and reserves -1 as Copy Action's
             // "unset" sentinel, so negative numbers are out regardless of mode.
-            number < 0 ? "Type a whole number of 0 or more."
+            // One read from the file may stay, so its comment can still be edited
+            number < 0 && number != action.Number ? "Type a whole number of 0 or more."
             : number != action.Number && air.Find(number) is not null ? $"Action {number} already exists in this file."
             : null);
         if (result is not { } edit || !ReferenceEquals(_air, air)) return;

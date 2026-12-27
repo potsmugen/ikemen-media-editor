@@ -124,9 +124,11 @@ public static class AirParser
                         if (adjacent is not null && headerLines.Count > 0) headerLines.RemoveAt(headerLines.Count - 1);
                         file.Header.AddRange(headerLines);
                     }
+                    int number = ParseActionNumber(line, out bool capped);
                     action = new AnimationAction
                     {
-                        Number = ParseActionNumber(line),
+                        Number = number,
+                        NumberCapped = capped,
                         Comments = adjacent is { } a ? [a] : [],
                         HeaderComment = rawComment, // "[Begin Action 200] ; jab"
                     };
@@ -268,10 +270,26 @@ public static class AirParser
         : lower.Contains("blend") ? a.InterpolateBlend
         : null;
 
-    private static int ParseActionNumber(string line)
+    /// <summary>The number in an action header, read as Ikemen GO's Atoi does: an optional sign, then digits up to the
+    /// first other character, 0 if there are none. Past the 32-bit range it stops at the limit and sets capped.</summary>
+    private static int ParseActionNumber(string line, out bool capped)
     {
-        var digits = new string(line.Where(char.IsDigit).ToArray());
-        return digits.Length > 0 ? int.Parse(digits, CultureInfo.InvariantCulture) : 0;
+        capped = false;
+        var text = line.AsSpan("[Begin Action".Length).Trim();
+        bool negative = text.StartsWith("-");
+        if (negative || text.StartsWith("+")) text = text[1..];
+        long limit = negative ? -(long)int.MinValue : int.MaxValue;
+        long n = 0;
+        foreach (char c in text)
+        {
+            if (!char.IsAsciiDigit(c)) break;
+            n = n * 10 + (c - '0');
+            if (n <= limit) continue;
+            capped = true;
+            n = limit;
+            break;
+        }
+        return (int)(negative ? -n : n);
     }
 
     /// <summary>

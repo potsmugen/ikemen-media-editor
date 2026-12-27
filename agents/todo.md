@@ -320,11 +320,6 @@ no camera move on Show, frame change or playback; cursors and box handles; statu
 
 ### Other
 
-- AIR action numbers are misread: `AirParser.ParseActionNumber` keeps only the digits, so `[Begin Action -5]`
-  becomes 5 and a save writes 5, and a number above 2147483647 throws in `int.Parse`. Both engines read the sign
-  (Ikemen GO `src/common.go` `Atoi`, MUGEN `src/anim.c` `Anim_Parse`); Ikemen caps larger numbers at 2147483647.
-  Found by reading the code 2026-12-27, not reproduced. Keep negatives as read. Capping changes data on save, so it
-  needs the load warning, Media Health Report entry and Save/Cancel prompt.
 - SFF v1 character palette display (see Official tools in reference.md): decide (A) draw
   sprites on 9000,0's or 0,0's palette with pal1 when the .def's .acts are loaded, as MUGEN's
   hack does, or (B) rely on the preview override; and whether an SFF opened alone looks for
