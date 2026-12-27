@@ -321,7 +321,7 @@ public partial class MainWindow
     private async Task<bool> ConfirmLinkedSpritesChange(SffFile file, IEnumerable<Sprite> remapped)
     {
         var set = remapped.ToHashSet();
-        int linked = file.Sprites.Count(s => s.SharesWith is { } t && set.Contains(t) && !set.Contains(s));
+        int linked = file.Sprites.Count(s => !set.Contains(s) && set.Contains(PixelRoot(s)));
         if (linked == 0) return true;
         string whose = set.Count == 1 ? "the sprite's" : "the selected sprites'";
         return await Dialogs.Confirm(this, "Linked Sprites Will Change",

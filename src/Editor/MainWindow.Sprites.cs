@@ -1940,7 +1940,7 @@ public partial class MainWindow
             if (await PromptImport($"Replace {sprite.Group},{sprite.Index}", sources, 1, file, previous,
                     askPlacement: false, 0, 0, sprite.Group) is not { } choices) return;
 
-            int dependents = file.Sprites.Count(s => ReferenceEquals(s.SharesWith, sprite));
+            int dependents = file.Sprites.Count(s => !ReferenceEquals(s, sprite) && ReferenceEquals(PixelRoot(s), sprite));
             if (dependents > 0 && !await Dialogs.Confirm(this, "Linked Sprites",
                     $"{dependents} other sprite(s) link to these pixels and will change too.",
                     "Replace Anyway"))
