@@ -377,6 +377,8 @@ public sealed class AnimationAction
     /// not be read, which the engine treats as a broken action.
     /// </summary>
     public int? CopyAction;
+    /// <summary>What Copy Action named when it could not be read as a number, written back as it was; null otherwise.</summary>
+    public string? CopyActionText;
 
     /// <summary>
     /// Frame indices carrying Ikemen's interpolation hints, which smooth a value

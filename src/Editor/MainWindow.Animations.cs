@@ -2391,6 +2391,7 @@ public partial class MainWindow
             Number = number,
             LoopStart = _action.LoopStart,
             CopyAction = _action.CopyAction,
+            CopyActionText = _action.CopyActionText,
             Comments = [.. _action.Comments],
             TrailingComments = [.. _action.TrailingComments],
             HeaderComment = _action.HeaderComment,

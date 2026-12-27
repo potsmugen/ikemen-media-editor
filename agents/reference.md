@@ -1416,6 +1416,7 @@ summaries; treat anything marked unverified as unknown.
   An action number keeps its sign and ends at the first non-digit, as in Ikemen GO (`src/common.go` `Atoi`)
   and MUGEN (mugen-unleashed `src/anim.c` `Anim_Parse`: `atoi`, looked up by a 32-bit key in `src/keyedarray.c`); one past
   32 bits becomes the nearest limit (`NumberCapped`). The number dialog keeps a negative number but takes no new one.
+  A Copy Action target that can't be read as a number loads as -1 and is written back as it was (`CopyActionText`).
   Swapped corners, wrong-type Clsn lines and CRLF are listed only in the
   Media Health Report; the rest (`WarnsOnSave`) get one popup before saving that counts the actions
   and points to the report; afterwards only the status bar notes it.

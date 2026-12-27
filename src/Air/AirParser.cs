@@ -153,7 +153,10 @@ public static class AirParser
 
             if (lower.StartsWith("copy action "))
             {
-                action.CopyAction = int.TryParse(line[12..].Trim(), out int n) ? n : -1;
+                string target = line[12..].Trim();
+                bool readable = TryInt(target, out int n);
+                action.CopyAction = readable ? n : -1;
+                action.CopyActionText = readable ? null : target;
                 Prefix(keptAtEnd: true);
                 if (rawComment is not null) Moved(rawComment);
                 continue;

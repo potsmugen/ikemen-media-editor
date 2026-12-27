@@ -55,7 +55,7 @@ public static class AirWriter
 
         if (action.CopyAction is { } copy)
         {
-            sb.Append("Copy Action ").AppendLine(copy.ToString(CultureInfo.InvariantCulture));
+            sb.Append("Copy Action ").AppendLine(action.CopyActionText ?? copy.ToString(CultureInfo.InvariantCulture));
             WriteTrailingComments(sb, action);
             sb.AppendLine();
             return;

@@ -200,13 +200,13 @@ public partial class MainWindow
 
     /// <summary>Snapshot of everything a text reparse could plausibly change, for one clean undo entry.</summary>
     private readonly record struct ActionSnapshot(
-        List<AnimationElement> Elements, int LoopStart, int? CopyAction, List<string> Comments, List<string> TrailingComments, string? HeaderComment,
+        List<AnimationElement> Elements, int LoopStart, int? CopyAction, string? CopyActionText, List<string> Comments, List<string> TrailingComments, string? HeaderComment,
         List<DefaultSegment> DefaultAttackSegments, List<DefaultSegment> DefaultHurtSegments,
         SortedSet<int> InterpolateOffset, SortedSet<int> InterpolateScale,
         SortedSet<int> InterpolateAngle, SortedSet<int> InterpolateBlend);
 
     private static ActionSnapshot SnapshotAction(AnimationAction a) => new(
-        a.Elements.ToList(), a.LoopStart, a.CopyAction, a.Comments.ToList(), a.TrailingComments.ToList(), a.HeaderComment,
+        a.Elements.ToList(), a.LoopStart, a.CopyAction, a.CopyActionText, a.Comments.ToList(), a.TrailingComments.ToList(), a.HeaderComment,
         CloneSegments(a.DefaultAttackSegments), CloneSegments(a.DefaultHurtSegments),
         new SortedSet<int>(a.InterpolateOffset), new SortedSet<int>(a.InterpolateScale),
         new SortedSet<int>(a.InterpolateAngle), new SortedSet<int>(a.InterpolateBlend));
@@ -216,6 +216,7 @@ public partial class MainWindow
         action.Elements = [.. s.Elements];
         action.LoopStart = s.LoopStart;
         action.CopyAction = s.CopyAction;
+        action.CopyActionText = s.CopyActionText;
         action.Comments = [.. s.Comments];
         action.TrailingComments = [.. s.TrailingComments];
         action.HeaderComment = s.HeaderComment;

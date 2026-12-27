@@ -1099,4 +1099,16 @@ public class AirTests
         Assert.True(a.WarnsOnSave);
         Assert.False(AirParser.Parse(AirWriter.WriteAction(a)).Actions[0].WarnsOnSave); // stable after one save
     }
+
+    [Theory]
+    [InlineData("abc", -1)]
+    [InlineData("99999999999", -1)]
+    [InlineData("200", 200)]
+    public void CopyActionIsWrittenBackAsRead(string target, int number)
+    {
+        var a = Assert.Single(AirParser.Parse($"[Begin Action 5]\nCopy Action {target}\n").Actions);
+        Assert.Equal(number, a.CopyAction);
+        Assert.False(a.WarnsOnSave);
+        Assert.Contains($"Copy Action {target}\n", AirWriter.WriteAction(a).ReplaceLineEndings("\n"));
+    }
 }
