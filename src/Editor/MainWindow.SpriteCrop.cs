@@ -175,13 +175,15 @@ public partial class MainWindow
         MarkDirty();
         AfterEdit();
         ApplySpriteRowSelection(selectedRows, suppressEvents: true);
-        StatusText.Text = choice.Relative
-            ? $"Resized {changes.Count} of {selected.Count} canvas(s) by X {choice.Width}, Y {choice.Height}"
-            : $"Resized {changes.Count} of {selected.Count} canvas(s) to {choice.Width}×{choice.Height}"
-            + (unchanged > 0 ? $"; {unchanged} already that size." : "")
-            + (outOfRange.Count > 0 ? $"; {outOfRange.Count} outside the 1 to 65535 range." : "")
-            + (linked.Count > 0 ? $"; skipped {linked.Count} linked sprite(s)." : "")
-            + (shifts.Count > 0 ? $" {shifts.Count} linked sprite(s) followed." : ".");
+        string sizeText = choice.Relative
+            ? $"by X {choice.Width}, Y {choice.Height}"
+            : $"to {choice.Width}×{choice.Height}";
+        StatusText.Text = $"Resized {changes.Count} of {selected.Count} canvas(s) {sizeText}"
+            + (unchanged > 0 ? $"; {unchanged} already that size" : "")
+            + (outOfRange.Count > 0 ? $"; {outOfRange.Count} outside the 1 to 65535 range" : "")
+            + (linked.Count > 0 ? $"; skipped {linked.Count} linked sprite(s)" : "")
+            + "."
+            + (shifts.Count > 0 ? $" {shifts.Count} linked sprite(s) followed." : "");
     }
 
     /// <summary>
@@ -241,9 +243,10 @@ public partial class MainWindow
         AfterEdit();
         ApplySpriteRowSelection(selectedRows, suppressEvents: true);
         StatusText.Text = $"Cropped {changes.Count} of {selected.Count} sprite(s)"
-            + (alreadyTight > 0 ? $"; {alreadyTight} already tight." : "")
-            + (linked.Count > 0 ? $"; skipped {linked.Count} linked sprite(s)." : "")
-            + (shifts.Count > 0 ? $" {shifts.Count} linked sprite(s) followed." : ".");
+            + (alreadyTight > 0 ? $"; {alreadyTight} already tight" : "")
+            + (linked.Count > 0 ? $"; skipped {linked.Count} linked sprite(s)" : "")
+            + "."
+            + (shifts.Count > 0 ? $" {shifts.Count} linked sprite(s) followed." : "");
     }
 
     private async void OnCropSprite(object? sender, RoutedEventArgs e)
