@@ -399,10 +399,6 @@ Built, but not tried by the maintainer yet.
 - Links to later sprites: open a file that has some (sprites_org.sff 6001?): load popup, Health Report section, Save enabled at once (641b004; the save still asks Save/Cancel), status line after; a second Save asks nothing.
 - Test hue and saturation sliders in OKLCH against HSV: zero-slider round trip, hue steadiness
   of perceived lightness, out-of-gamut colors, and the PalettePerceptualHue toggle.
-- Crop and links to links: link B to A and C to B, crop A, and check that C's axis moves too. From reading the code
-  (2026-12-27) it doesn't, so C would shift: `FollowTarget` (`MainWindow.SpriteCrop.cs`) only finds sprites that link
-  straight to the cropped one. Resize Canvas, Scale, Flip and Rotate use it too. If confirmed, follow the whole chain.
-  The rest of multi-selection Crop reads fine: direct links follow across the whole file, in one undo step.
 - Find Duplicate Palettes on a v1 file (kfm - old.sff, sprites_org.sff): Merge moves only runs
   that sit right after a matching run, Link is dimmed and its tip says why, and equal palettes
   elsewhere are listed under their own heading with no action. The colors look the same after

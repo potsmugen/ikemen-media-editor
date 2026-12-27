@@ -39,7 +39,7 @@ public partial class MainWindow
     /// <summary>
     /// Moves the axis of every sprite borrowing target's pixels by (dx, dy), the
     /// way the target's own axis moved, so nothing shifts on screen and no link
-    /// is lost (sprmaker -c does the same).
+    /// is lost (sprmaker -c does the same). Links to links follow too.
     /// </summary>
     private List<AxisShift> FollowTarget(Sprite target, int dx, int dy)
     {
@@ -47,7 +47,7 @@ public partial class MainWindow
         if (_file is null || (dx == 0 && dy == 0)) return shifts;
         foreach (var s in _file.Sprites)
         {
-            if (!ReferenceEquals(s.SharesWith, target)) continue;
+            if (ReferenceEquals(s, target) || !ReferenceEquals(PixelRoot(s), target)) continue;
             int bx = s.AxisX, by = s.AxisY;
             s.AxisX += dx;
             s.AxisY += dy;

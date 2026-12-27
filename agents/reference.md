@@ -529,7 +529,8 @@ and constraints that are easy to miss when reading one code path in isolation.
   Sprite dialog places each field name above its control or options, including a separate
   Direction field. Direction and pivot choices explain their behavior with tooltips.
 - **Sprite flips** rearrange pixels without resampling; linked sprites follow their target's
-  axis and linked selections are skipped.
+  axis, links to links included, and linked selections are skipped. Crop, Resize Canvas, Resize
+  and Rotate do the same (`FollowTarget`).
 - **Sprite Resize** resamples to absolute dimensions or independent X/Y percentages, scaling
   the axis by each ratio. Nearest is the default; Area weights source coverage and keeps
   indexed sprites exact, and Bilinear blends true color only. Resize Canvas stays the
